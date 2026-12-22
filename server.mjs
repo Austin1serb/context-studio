@@ -76,7 +76,7 @@ function normalizeRolloutPath(candidate) {
 
 async function handleApi(request, response, url) {
   if (request.method === "GET" && url.pathname === "/api/config") {
-    return json(response, 200, { codexHome: codexHome(), version: "0.3.0", approxMethod: "UTF-8 bytes / 4", directWriteEnabled: allowDirectWrite });
+    return json(response, 200, { codexHome: codexHome(), version: "0.3.1", approxMethod: "UTF-8 bytes / 4", directWriteEnabled: allowDirectWrite });
   }
   if (request.method === "GET" && url.pathname === "/api/rollouts") {
     const rootPath = url.searchParams.get("root") || undefined;
@@ -160,8 +160,14 @@ function serveStatic(response, pathname) {
 }
 
 const server = http.createServer(async (request, response) => {
-  const url = new URL(request.url, `http://${host}`);
+  const authority = `${host}:${server.address().port}`;
+  if (request.headers.host !== authority ||
+      (request.headers.origin && request.headers.origin !== `http://${authority}`) ||
+      (request.method === "POST" && !/^application\/json(?:;|$)/i.test(request.headers["content-type"] || ""))) {
+    return json(response, 403, { error: { message: "Use the local URL printed by Context Studio." } });
+  }
   try {
+    const url = new URL(request.url, `http://${authority}`);
     if (url.pathname.startsWith("/api/")) await handleApi(request, response, url);
     else serveStatic(response, url.pathname);
   } catch (error) {

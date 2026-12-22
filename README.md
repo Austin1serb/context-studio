@@ -17,6 +17,36 @@
 
 </div>
 
+## English edition for Mac
+
+This fork of [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-studio) includes an English editor and a local launcher. Use Node.js 22.13 or newer for SQLite thread titles and subagent grouping. No package installation is required.
+
+### Open in a browser
+
+1. In Finder, double-click **Context Studio.command** in this checkout. You can also run `sh "Context Studio.command"` from the repository directory.
+2. Press **Return** for a preview. You can inspect history, try edits and make manual backups. Save and restore stay disabled.
+3. To write changes, stop the preview with **Control-C** in Terminal. Finish any active turns and quit ChatGPT, Codex, CLI sessions and IDE integrations using this history. Relaunch and type **EDIT**. This is an explicit offline mode. The launcher cannot verify that every client has closed.
+4. Search for a thread or expand **subagents** below a parent. Confirm the name and thread ID before editing. Choose **Tool outputs** to find file reads. **Delete entry** removes both a tool call and its result. Edit a text output to keep only the useful lines.
+5. Review **Save changes**, check the idle confirmation and save. The first save keeps the original. Use **Back up** before later edits to preserve an intermediate version. **Restore selected backup** overwrites the current version.
+6. Press **Control-C** in Terminal to stop the server before reopening Codex. Closing the browser tab alone leaves the server running.
+
+### What the editor can see
+
+The list includes up to 250 local, uncompressed `.jsonl` sessions. It skips `.jsonl.zst` files. Subagents show their locally recorded history, which can omit inherited context. Native web searches are not individually removable. The editor cannot display the entire outgoing request or prevent Codex from injecting instructions on a future turn.
+
+For a compacted conversation, check **Compacted** and **Since compaction**. Changes to **Before compaction** generally affect the archive only. Token counts for individual entries are estimates.
+
+### Optional Codex plugin
+
+The launcher works independently. To register and enable the plugin in a local Codex profile, run these commands from the checkout with a recent Codex CLI.
+
+```sh
+codex plugin marketplace add "$PWD"
+codex plugin add codex-context-studio@context-studio-local
+```
+
+Restart Codex. In a separate local controller thread, ask “Open Context Studio.” Select an idle target. Wait for the controller to confirm the save and reload before resuming the target. This requires an MCP Apps host that supports archiving, reopening and navigating local threads. If those controls are unavailable, use offline editing instead. To remove the plugin, run `codex plugin remove codex-context-studio@context-studio-local`.
+
 ## Why Context Studio?
 
 Long Codex tasks accumulate messages, reasoning state, tool transactions, skill injections, images, and compaction snapshots. Context Studio turns that opaque JSONL history into a reviewable interface—with structural guardrails around every write.
@@ -74,7 +104,7 @@ The guarded inspect, edit, backup, and restore workflows are stable on the teste
 ### Standalone inspection
 
 ```bash
-git clone https://github.com/WenhaoHe02/context-studio.git
+git clone https://github.com/Austin1serb/context-studio.git
 cd context-studio
 npm test
 npm start

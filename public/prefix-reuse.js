@@ -21,10 +21,10 @@ export function analyzePrefixReuseState({ segments = [], entries = [], edits = n
   if (firstIndex < 0) {
     return {
       kind: dirty ? "inactive" : "unchanged",
-      badge: dirty ? "当前前缀未变" : "未修改",
+      badge: dirty ? "Prefix intact" : "Unchanged",
       preservedTokens: totalTokens,
       ratio: totalTokens ? 100 : 0,
-      detail: dirty ? "改动只位于 compact 前归档，不改变当前模型输入。" : "尚未修改当前模型可见历史。",
+      detail: dirty ? "Only archived entries changed. The current model input is unchanged." : "Active history is unchanged.",
     };
   }
 
@@ -39,12 +39,12 @@ export function analyzePrefixReuseState({ segments = [], entries = [], edits = n
   const ratio = totalTokens ? (preservedTokens / totalTokens) * 100 : 0;
   return {
     kind: suffixOnly ? "suffix" : "broken",
-    badge: suffixOnly ? "仅修改尾部" : "中间前缀变化",
+    badge: suffixOnly ? "Tail only" : "Prefix changed",
     preservedTokens,
     ratio,
     detail: suffixOnly
-      ? `变化从“${first.label}”开始，之后没有保留的旧条目；前面的精确前缀仍有复用机会。`
-      : `首个变化在“${first.label}”，其后的旧条目必须从这里重新计算。`,
+      ? `Everything from “${first.label}” onward changed. Earlier input may still be cached.`
+      : `The first change is at “${first.label}”. Later entries may need to be processed again.`,
   };
 }
 

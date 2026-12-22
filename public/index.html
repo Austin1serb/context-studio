@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en-US">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,17 +12,17 @@
         <div class="brand-mark">C</div>
         <div>
           <h1>Context Studio</h1>
-          <p>最好的 Human-in-the-loop</p>
+          <p id="modeLabel">Review and edit Codex history</p>
         </div>
       </div>
       <div class="top-actions">
-        <button id="browserButton" class="button primary" title="在系统浏览器中打开高速工作台">↗ 浏览器工作台</button>
-        <button id="fullscreenButton" class="button ghost" title="在 Codex 中全屏显示">⛶ 全屏</button>
-        <span id="dirtyBadge" class="badge hidden">有未保存修改</span>
-        <button id="themeToggle" class="button ghost" title="切换主题">☀ 亮色</button>
-        <button id="backupButton" class="button ghost" disabled>手动备份</button>
-        <button id="reloadButton" class="button ghost" disabled>重新载入</button>
-        <button id="saveButton" class="button primary" disabled>保存并备份</button>
+        <button id="browserButton" class="button primary" title="Open this editor in your default browser">↗ Open in browser</button>
+        <button id="fullscreenButton" class="button ghost" title="Use full screen in Codex">⛶ Full screen</button>
+        <span id="dirtyBadge" class="badge hidden">Unsaved changes</span>
+        <button id="themeToggle" class="button ghost" title="Switch color theme">☀ Light</button>
+        <button id="backupButton" class="button ghost" disabled>Back up</button>
+        <button id="reloadButton" class="button ghost" disabled>Reload</button>
+        <button id="saveButton" class="button primary" disabled>Save changes</button>
       </div>
     </header>
 
@@ -30,25 +30,25 @@
       <aside class="sidebar panel">
         <div class="panel-heading">
           <div>
-            <span class="eyebrow">ROLLUTS</span>
-            <h2>任务记录</h2>
+            <span class="eyebrow">SESSIONS</span>
+            <h2>Threads</h2>
           </div>
-          <button id="refreshButton" class="icon-button" title="刷新">↻</button>
+          <button id="refreshButton" class="icon-button" title="Refresh">↻</button>
         </div>
         <label class="search-box">
           <span>⌕</span>
-          <input id="searchInput" type="search" placeholder="搜索路径或线程…" />
+          <input id="searchInput" type="search" placeholder="Search threads or paths…" />
         </label>
         <div id="rolloutList" class="rollout-list">
-          <div class="empty">正在读取 Codex sessions…</div>
+          <div class="empty">Loading Codex sessions…</div>
         </div>
       </aside>
 
       <section class="editor panel">
         <div id="emptyEditor" class="empty-editor">
           <div class="empty-icon">↯</div>
-          <h2>选择一个空闲任务</h2>
-          <p>结构记录会被锁定；只有用户、助手文本和成对工具输出可编辑。</p>
+          <h2>Choose an idle thread</h2>
+          <p>Edit messages and paired text outputs. Structural records stay locked.</p>
         </div>
 
         <div id="editorContent" class="hidden">
@@ -68,28 +68,28 @@
           <div class="toolbar">
             <div class="filter-stack">
               <div class="filter-row">
-                <span class="filter-label">来源</span>
-                <div class="segmented" role="group" aria-label="上下文来源">
-                  <button class="segment scope-segment active" data-scope="compact">Compact 内容</button>
-                  <button class="segment scope-segment" data-scope="post-compact">Compact 后新增</button>
-                  <button class="segment scope-segment" data-scope="pre-compact">Compact 前原始</button>
+                <span class="filter-label">Source</span>
+                <div class="segmented" role="group" aria-label="Context source">
+                  <button class="segment scope-segment active" data-scope="compact">Compacted</button>
+                  <button class="segment scope-segment" data-scope="post-compact">Since compaction</button>
+                  <button class="segment scope-segment" data-scope="pre-compact">Before compaction</button>
                 </div>
               </div>
               <div class="filter-row">
-                <span class="filter-label">类型</span>
-                <div class="segmented" role="group" aria-label="内容类型">
-                  <button class="segment type-segment active" data-filter="all">全部</button>
-                  <button class="segment type-segment" data-filter="editable">可修改</button>
-                  <button class="segment type-segment" data-filter="message">消息</button>
-                  <button class="segment type-segment" data-filter="tool-output">工具输出</button>
-                  <button class="segment type-segment" data-filter="deletable">可删除</button>
-                  <button class="segment type-segment" data-filter="locked">只读</button>
+                <span class="filter-label">Type</span>
+                <div class="segmented" role="group" aria-label="Entry type">
+                  <button class="segment type-segment active" data-filter="all">All</button>
+                  <button class="segment type-segment" data-filter="editable">Editable</button>
+                  <button class="segment type-segment" data-filter="message">Messages</button>
+                  <button class="segment type-segment" data-filter="tool-output">Tool outputs</button>
+                  <button class="segment type-segment" data-filter="deletable">Deletable</button>
+                  <button class="segment type-segment" data-filter="locked">Read-only</button>
                 </div>
               </div>
             </div>
             <label class="inline-search">
               <span>⌕</span>
-              <input id="entrySearch" type="search" placeholder="搜索当前上下文" />
+              <input id="entrySearch" type="search" placeholder="Search context" />
             </label>
           </div>
           <div id="entryList" class="entry-list"></div>
@@ -100,74 +100,74 @@
         <div class="panel-heading">
           <div>
             <span class="eyebrow">TOKEN BUDGET</span>
-            <h2>上下文预算</h2>
+            <h2>Context usage</h2>
           </div>
         </div>
         <div class="budget-ring-wrap">
           <div id="budgetRing" class="budget-ring">
-            <div><strong id="budgetPercent">—</strong><span>修改后输入占用</span></div>
+            <div><strong id="budgetPercent">—</strong><span>After edits</span></div>
           </div>
         </div>
         <div class="metric-list">
-          <div><span>完整日志可见历史</span><strong id="historyTokens">—</strong></div>
-          <div><span>当前有效历史</span><strong id="editedTokens">—</strong></div>
-          <div><span>有效历史已减少</span><strong id="savedTokens" class="positive">—</strong></div>
-          <div><span>外部/注入上下文估算</span><strong id="externalTokens">—</strong></div>
-          <div class="total"><span>修改后输入估算</span><strong id="projectedTokens">—</strong></div>
+          <div><span>Full history</span><strong id="historyTokens">—</strong></div>
+          <div><span>Active history</span><strong id="editedTokens">—</strong></div>
+          <div><span>Tokens saved</span><strong id="savedTokens" class="positive">—</strong></div>
+          <div><span>Other input (est.)</span><strong id="externalTokens">—</strong></div>
+          <div class="total"><span>Projected input</span><strong id="projectedTokens">—</strong></div>
         </div>
-        <p id="budgetNote" class="section-note budget-note">基于最近一次真实输入校准；不会把 compact 前的旧历史重复计入。</p>
+        <p id="budgetNote" class="section-note budget-note">Based on the last request. Older history is counted only once.</p>
 
         <div class="inspector-section prefix-reuse-section">
           <div class="section-title-row">
             <div>
               <span class="eyebrow">PREFIX REUSE</span>
-              <h3>前缀复用影响</h3>
+              <h3>Cache impact</h3>
             </div>
-            <span id="prefixReuseBadge" class="badge">未修改</span>
+            <span id="prefixReuseBadge" class="badge">Unchanged</span>
           </div>
           <div class="prefix-reuse-card">
             <strong id="prefixReuseTokens">—</strong>
-            <span id="prefixReuseRatio">本地有效历史前缀</span>
-            <p id="prefixReuseDetail">修改内容后实时判断。</p>
+            <span id="prefixReuseRatio">Shared prefix</span>
+            <p id="prefixReuseDetail">Estimates update as you edit.</p>
           </div>
-          <p class="section-note">按模型可见 JSONL 的实际顺序估算。外部系统提示、工具 schema、插件/skill 注入和服务端缓存是否仍驻留不可见，因此不能保证真实命中。</p>
+          <p class="section-note">Estimated from the order of saved messages. System prompts, tools, skills and server cache state can affect actual cache hits.</p>
         </div>
 
         <div class="inspector-section">
-          <h3>上次服务端统计</h3>
-          <div id="actualUsage" class="actual-usage muted">选择任务后显示</div>
+          <h3>Reported usage</h3>
+          <div id="actualUsage" class="actual-usage muted">Choose a thread to view usage.</div>
         </div>
         <div class="inspector-section">
-          <h3>备份版本</h3>
-          <select id="backupVersions" class="backup-select" disabled>
-            <option value="">暂无备份</option>
+          <h3>Backups</h3>
+          <select id="backupVersions" aria-label="Backup version" class="backup-select" disabled>
+            <option value="">No backups yet</option>
           </select>
-          <button id="restoreButton" class="button ghost full-button" disabled>恢复所选版本</button>
-          <p class="section-note">首次保存修改会自动保留初始版本；之后仅手动备份。</p>
+          <button id="restoreButton" class="button ghost full-button" disabled>Restore selected backup</button>
+          <p class="section-note">The first save backs up the original. Use Back up to keep later versions.</p>
         </div>
         <div class="inspector-section">
-          <h3>保存保护</h3>
+          <h3>Save checks</h3>
           <ul id="guardrailList" class="guardrails">
-            <li>文件哈希竞态检查</li>
-            <li>活动 turn 检测</li>
-            <li>工具调用配对校验</li>
-            <li>自动备份与原子替换</li>
+            <li>Check for changes on disk</li>
+            <li>Check for a running turn</li>
+            <li>Match tool calls and results</li>
+            <li>Keep the original and replace atomically</li>
           </ul>
         </div>
       </aside>
     </main>
 
     <div id="toast" class="toast hidden" role="status"></div>
-    <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="confirmModal" aria-labelledby="saveTitle" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal">
         <span class="eyebrow">FINAL CHECK</span>
-        <h2>保存到原 rollout？</h2>
-        <p>Context Studio 会先创建备份，再用经过验证的新文件原子替换原 JSONL。</p>
+        <h2 id="saveTitle">Update this thread?</h2>
+        <p>Saving replaces the session file after validation. Only the first save automatically backs up the original.</p>
         <div id="saveSummary" class="save-summary"></div>
-        <label class="confirm-check"><input id="idleConfirm" type="checkbox" /> 我确认 Codex 当前没有处理这个任务</label>
+        <label class="confirm-check"><input id="idleConfirm" type="checkbox" /> I confirm Codex is idle on this thread.</label>
         <div class="modal-actions">
-          <button id="cancelSave" class="button ghost">取消</button>
-          <button id="confirmSave" class="button danger" disabled>创建备份并保存</button>
+          <button id="cancelSave" class="button ghost">Cancel</button>
+          <button id="confirmSave" class="button danger" disabled>Save changes</button>
         </div>
       </div>
     </div>

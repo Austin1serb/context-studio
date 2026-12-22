@@ -21,7 +21,7 @@ test("reports an edit to the final model-visible item as suffix-only", () => {
     activeTokens: 20,
   });
   assert.equal(result.kind, "suffix");
-  assert.equal(result.badge, "仅修改尾部");
+  assert.equal(result.badge, "Tail only");
   assert.ok(result.preservedTokens > 12);
 });
 

@@ -26,6 +26,7 @@ const JsonRpcError = { METHOD_NOT_FOUND: -32601, INVALID_PARAMS: -32602, INTERNA
 const browserToken = crypto.randomBytes(24).toString("hex");
 const pendingBrowserPrompts = [];
 let browserStudioUrl = null;
+let browserServer;
 
 function send(message) {
   process.stdout.write(`${JSON.stringify(message)}\n`);
@@ -234,7 +235,7 @@ const tools = [
     description: "Read rollout summaries and backups for the embedded Context Studio UI.",
     inputSchema: {
       type: "object",
-      properties: { action: { type: "string", enum: ["rollouts", "open", "backups", "stage_status"] }, path: { type: "string" }, requestId: { type: "string" } },
+      properties: { action: { type: "string", enum: ["rollouts", "open", "entry", "backups", "stage_status", "browser_prompts", "browser_prompt_ack"] }, entryId: { type: "string" }, promptId: { type: "string" }, path: { type: "string" }, requestId: { type: "string" } },
       required: ["action"],
       additionalProperties: false,
     },
@@ -422,8 +423,6 @@ async function startBrowserStudio() {
   return server;
 }
 
-await startBrowserStudio();
-
 async function handle(message) {
   const { id, method, params } = message;
   if (method === "initialize") {
@@ -439,6 +438,9 @@ async function handle(message) {
     if (typeof params?.uri !== "string" || !COMPATIBLE_TEMPLATE_URI.test(params.uri)) {
       throw Object.assign(new Error("Unknown UI resource."), { code: "UNKNOWN_RESOURCE" });
     }
+    // Listing tools must not start a browser server. Only an open editor needs it.
+    browserServer ??= startBrowserStudio();
+    await browserServer;
     result(id, { contents: [{ uri: params.uri, mimeType: MIME, text: widgetHtml(), _meta: { ui: { prefersBorder: false } } }] });
   } else if (method === "tools/list") result(id, { tools });
   else if (method === "tools/call") result(id, await callTool(params?.name, params?.arguments || {}));
@@ -446,6 +448,11 @@ async function handle(message) {
 }
 
 const lines = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+lines.once("close", async () => {
+  const server = await browserServer?.catch(() => null);
+  server?.close();
+  server?.closeAllConnections();
+});
 lines.on("line", (line) => {
   if (!line.trim()) return;
   let message;

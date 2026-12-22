@@ -56,7 +56,11 @@ test("MCP server advertises the embedded app and guarded commit tools", async (c
   assert.match(resource.contents[0].text, /ui\/request-display-mode/);
   assert.match(resource.contents[0].text, /__CONTEXT_STUDIO_OPEN_BROWSER__/);
   assert.match(resource.contents[0].text, /Context Studio/);
-  assert.match(resource.contents[0].text, /缓存命中率/);
+  assert.match(resource.contents[0].text, /Cache hit rate/);
+  assert.match(resource.contents[0].text, /lang="en-US"/);
+  assert.doesNotMatch(resource.contents[0].text, /\p{Script=Han}/u);
+  const actions = byName.get("context_studio_read").inputSchema.properties.action.enum;
+  for (const action of ["entry", "browser_prompts", "browser_prompt_ack"]) assert.ok(actions.includes(action));
   assert.match(resource.contents[0].text, /function analyzePrefixReuseState/);
   assert.doesNotMatch(resource.contents[0].text, /import\s+\{[^}]*analyzePrefixReuseState/);
   const moduleScript = resource.contents[0].text.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];

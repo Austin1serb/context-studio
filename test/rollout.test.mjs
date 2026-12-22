@@ -247,6 +247,17 @@ test("serialization preserves untouched JSONL bytes exactly", () => {
   assert.match(output, /Updated/);
 });
 
+test("sub-millisecond file times respect the configured quiet period", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "studio-mtime-"));
+  const filePath = path.join(dir, "rollout.jsonl");
+  fs.writeFileSync(filePath, fixture());
+  const future = new Date(Date.now() + 1000);
+  fs.utimesSync(filePath, future, future);
+  const args = { filePath, expectedHash: readRollout(filePath).hash, patches: [] };
+  assert.throws(() => safeSave(args), { code: "NOT_QUIET" });
+  assert.doesNotThrow(() => safeSave({ ...args, quietPeriodMs: 0 }));
+});
+
 test("safe save creates a backup and rejects stale hashes", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "context-studio-"));
   const filePath = path.join(dir, "rollout.jsonl");
