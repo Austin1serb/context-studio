@@ -76,7 +76,7 @@ function normalizeRolloutPath(candidate) {
 
 async function handleApi(request, response, url) {
   if (request.method === "GET" && url.pathname === "/api/config") {
-    return json(response, 200, { codexHome: codexHome(), version: "0.3.1", approxMethod: "UTF-8 bytes / 4", directWriteEnabled: allowDirectWrite });
+    return json(response, 200, { codexHome: codexHome(), version: "0.3.2", approxMethod: "UTF-8 bytes / 4", directWriteEnabled: allowDirectWrite });
   }
   if (request.method === "GET" && url.pathname === "/api/rollouts") {
     const rootPath = url.searchParams.get("root") || undefined;

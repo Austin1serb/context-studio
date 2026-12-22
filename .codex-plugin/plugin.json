@@ -1,6 +1,6 @@
 {
   "name": "codex-context-studio",
-  "version": "0.3.1+english.1",
+  "version": "0.3.2+english.1",
   "description": "Safely inspect, edit, and budget Codex rollout context while Codex is idle.",
   "author": {
     "name": "Wenhao He"

@@ -135,7 +135,7 @@ function renderRollouts() {
   }
   const itemButton = (item, child = false) => {
     const card = `<button class="rollout-item ${child ? "subagent-item" : ""} ${state.current?.path === item.path ? "active" : ""}" data-path="${escapeHtml(item.path)}">
-    <div class="title">${escapeHtml(item.title || "Untitled thread")}</div>
+    <div class="title" title="${escapeHtml(item.title || "Untitled thread")}">${escapeHtml(item.title || "Untitled thread")}</div>
     <div class="sub"><span><i class="status-dot ${item.status?.idle ? "" : "active"}"></i>${item.status?.idle ? "Idle" : "Running"}${child ? " · Local history" : ""}</span><span>${fmtTime(item.mtimeMs)}</span></div>
     <div class="sub"><span>${fmtBytes(item.size)}</span><span>${escapeHtml((item.threadId || "").slice(0, 8))}</span></div>
   </button>`;
@@ -212,6 +212,24 @@ function renderScopeControls() {
   document.querySelectorAll(".type-segment").forEach((button) => button.classList.toggle("active", state.filter === button.dataset.filter));
 }
 
+function validationLabel(validation) {
+  if (validation.ok) return "Validated";
+  const labels = {
+    "invalid-json": "Unreadable JSON",
+    "missing-session-meta": "Missing session header",
+    "invalid-history-base": "Invalid inherited history",
+    "invalid-ordinal": "Unexpected record number",
+    "orphan-tool-output": "Missing tool call",
+    "duplicate-tool-pair": "Duplicate tool call or result",
+    "orphan-compacted-tool-output": "Missing compacted tool call",
+    "duplicate-compacted-tool-pair": "Duplicate compacted tool call or result",
+  };
+  const issues = validation.issues.filter((issue) => issue.severity === "error");
+  return [...new Set(issues.map(({ code, line }) =>
+    (labels[code] || "Invalid structure") + (line ? ` (line ${line})` : "")
+  ))].slice(0, 2).join(" · ") || "Invalid structure";
+}
+
 function renderStatusOnly() {
   const doc = state.current;
   if (!doc) return;
@@ -225,7 +243,9 @@ function renderStatusOnly() {
   els.idleBadge.className = `badge ${doc.status.idle ? "ok" : "bad"}`;
   els.threadId.title = doc.meta.threadId || "unknown";
   els.threadId.textContent = `Thread ${els.threadId.title}`;
-  els.validationBadge.innerHTML = doc.stale ? '<span class="badge bad">File changed. Reload to continue.</span>' : doc.validation.ok ? '<span class="badge ok">Validated</span>' : '<span class="badge bad">Invalid structure</span>';
+  els.validationBadge.className = `badge ${doc.stale || !doc.validation.ok ? "bad" : "ok"}`;
+  els.validationBadge.textContent = doc.stale ? "File changed. Reload to continue." : validationLabel(doc.validation);
+  els.validationBadge.title = doc.meta.historyBase ? "Validation covers the local records only. Earlier history is inherited." : "";
   els.reloadButton.disabled = false;
   els.backupButton.disabled = !doc.status.idle || doc.stale;
   updateDirtyState();

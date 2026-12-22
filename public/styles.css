@@ -257,6 +257,7 @@ button { color: inherit; }
 .file-header > div:first-child { flex: 1; }
 .file-title-row h2, #threadId { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .file-meta { max-width: 38%; }
+#validationBadge { max-width: 100%; white-space: normal; text-align: right; }
 .file-path { max-width: 100%; }
 .toolbar { flex-wrap: wrap; gap: 8px; }
 .inline-search { flex: 1 1 160px; }

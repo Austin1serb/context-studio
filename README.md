@@ -19,7 +19,7 @@
 
 ## English edition for Mac
 
-This fork of [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-studio) includes an English editor and a local launcher. Use Node.js 22.13 or newer for SQLite thread titles and subagent grouping. No package installation is required.
+This fork of [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-studio) includes an English editor and a local launcher. Use Node.js 24 for SQLite thread titles and for checking dependencies in compressed sessions. No package installation is required.
 
 ### Open in a browser
 
@@ -31,6 +31,10 @@ This fork of [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-s
 6. Press **Control-C** in Terminal to stop the server before reopening Codex. Closing the browser tab alone leaves the server running.
 
 ### What the editor can see
+
+The sidebar uses the saved Codex thread name. If no name is available, it falls back to the subagent label, title or opening prompt. Hover over a truncated name to see it in full.
+
+For paginated sessions, the editor preserves the starting record number declared by Codex. Validation covers the records stored in this file. Before a save or restore, the editor checks local and archived session headers, including compressed files. It blocks changes to records another session inherits. You can still edit later records. If validation fails, the thread header shows the reason and a line number when available.
 
 The list includes up to 250 local, uncompressed `.jsonl` sessions. It skips `.jsonl.zst` files. Subagents show their locally recorded history, which can omit inherited context. Native web searches are not individually removable. The editor cannot display the entire outgoing request or prevent Codex from injecting instructions on a future turn.
 
