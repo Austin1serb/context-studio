@@ -157,6 +157,8 @@ button { color: inherit; }
 .segment:disabled { opacity: .38; cursor: not-allowed; }
 
 .entry-list { flex: 1; overflow: auto; padding: 18px 20px 120px; }
+.fork-divider { display: flex; align-items: center; gap: 12px; max-width: 900px; margin: 0 auto 16px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.fork-divider::before, .fork-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .entry-card { position: relative; margin: 0 auto 12px; max-width: 900px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 90%, var(--bg)); overflow: hidden; }
 .entry-card.changed { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent); }
 .entry-card.locked { opacity: .8; }

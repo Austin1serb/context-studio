@@ -194,6 +194,7 @@ async function openRollout(filePath, force = false) {
     state.filter = "all";
     renderRollouts();
     renderCurrent();
+    if (!force) els.entryList.scrollTop = 0;
     await loadBackups();
   } catch (error) { showToast(error.message, true); }
 }
@@ -201,7 +202,7 @@ async function openRollout(filePath, force = false) {
 function renderCurrent() {
   const doc = state.current;
   const hints = [];
-  if (doc.meta.inheritsHistory) hints.push("Only local entries are shown. Earlier history lives in another conversation.");
+  if (doc.meta.inheritsHistory && !doc.meta.isFork) hints.push("Only local entries are shown. Earlier history lives in another conversation.");
   if (doc.historyError) hints.push("Read-only. " + doc.historyError);
   else if (doc.sharedRange) hints.push("Another session uses part of this history. Locked entries are read-only.");
   const note = $("#historyNote");
@@ -292,7 +293,9 @@ function renderEntries() {
   state.page = Math.min(Math.max(1, state.page), totalPages);
   const pageStart = (state.page - 1) * state.pageSize;
   const entries = matchedEntries.slice(pageStart, pageStart + state.pageSize);
-  els.entryList.innerHTML = entries.map((entry) => {
+  const divider = state.current.meta.isFork && state.page === 1
+    ? '<div class="fork-divider" role="separator" aria-label="After fork">After fork</div>' : "";
+  els.entryList.innerHTML = divider + entries.map((entry) => {
     const text = currentText(entry);
     const changed = state.edits.has(entry.id);
     const deleted = state.deletions.has(entry.id);
