@@ -1,0 +1,25 @@
+---
+summary: "Explain the After fork divider, invalid starting ordinals, shared prefixes, whole-file locks and output edits that cannot delete their tool call."
+paths:
+  - lib/shared-history.mjs
+  - lib/rollout.mjs
+  - lib/discovery.mjs
+  - public/app.js
+---
+
+# Forks and shared history
+
+## Reading a segment
+
+In [rollout.mjs](../../../lib/rollout.mjs), `firstLocalOrdinal` starts paginated validation at `history_base.end_ordinal_exclusive` or zero when no base exists. A missing or malformed boundary cannot be inferred from the first item. Count nonblank records. Physical line indexes still include blank lines.
+
+[renderEntries](../../../public/app.js) adds **After fork** on the first page of an explicit fork. It marks the visible local section. The actual split can precede the first local record. No ancestor transcript is loaded. A Shared pill describes the reverse relationship, where another session depends on this one.
+
+## Why an action is locked
+
+1. [indexHistory](../../../lib/shared-history.mjs) reads headers under both session roots, including archived and compressed files. Display may reuse cached headers. Save and restore rescan independently.
+2. `sharedRange` ignores references ending at or before this segment's start. Across later references it takes the maximum ordinal and byte limits independently. `protectedPrefix` protects complete referenced records and at least the referenced byte count.
+3. `markSharedEntries` applies those limits to summary copies. Check the local record, any mirrored Desktop message and all lines affected by [deletion](entries.md). A local output can allow text edits while removal would delete a shared call.
+4. `checkSharedHistory` compares original and proposed prefix bytes. If dependency headers cannot be checked or the boundary exceeds available data, affected paginated sessions can become entirely read-only. Investigate the dependency before touching validation.
+
+Reproduce with [history fixtures](../../../test/history-and-titles.test.mjs). Keep the source unchanged while adding a child to test lock refresh. Include compressed dependents, multibyte text and conflicting [restores](../writes/persistence.md).

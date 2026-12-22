@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "pages": {
+    "pages/editor.md": {
+      "fingerprint": "sha256:724eb59fd8e268473f3bbec1b700943f0e4823aa2d946f7fb9d4ff02bf6021fb"
+    },
+    "pages/history/budget.md": {
+      "fingerprint": "sha256:441a87265587864021d2e52e781f367b26b94e98333d40c8fbb58a5180574870"
+    },
+    "pages/history/discovery.md": {
+      "fingerprint": "sha256:b3d07b9d3b3fff74ae468582478d66cc1696d2fedbb3e0b0732fd9e05f007bc3"
+    },
+    "pages/history/entries.md": {
+      "fingerprint": "sha256:42315b72bce78900a61e94e6bdd24e587839babf51f0531f8de86d443e91ce12"
+    },
+    "pages/history/shared-history.md": {
+      "fingerprint": "sha256:48ce272921256d7a52a5a4f6deb30f783041ce4cb4de29a9bb749170ed3413cd"
+    },
+    "pages/hosts.md": {
+      "fingerprint": "sha256:3ddaff81c70817c514b862d798561ac12dea87150ea1a3302809576287341810"
+    },
+    "pages/writes/controller.md": {
+      "fingerprint": "sha256:d42ad11e00e97b2592b6163cb11d5d4ae5e31192125f6f820b766aba725ac604"
+    },
+    "pages/writes/persistence.md": {
+      "fingerprint": "sha256:434f2ce4f9d976c0a617c864413ad479ff42a72b33ade6a0a023e0d294429751"
+    }
+  }
+}
