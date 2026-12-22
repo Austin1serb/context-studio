@@ -116,6 +116,17 @@ function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
 }
 
+function historyLabels(item) {
+  const labels = [];
+  if (item.isFork) labels.push(["Forked", "Branched from another conversation."]);
+  else if (item.inheritsHistory) labels.push(["Inherited", "Earlier history comes from another conversation."]);
+  if (item.sharedRange?.error) labels.push(["Read-only", item.sharedRange.error]);
+  else if (item.sharedRange) labels.push(["Shared", item.sharedRange.bytes > item.size
+    ? "This session is read-only because the shared history extends beyond this file."
+    : "Another session uses part of this history. Shared entries are locked."]);
+  return labels;
+}
+
 function renderRollouts() {
   const q = els.searchInput.value.trim().toLowerCase();
   const byId = new Map(state.rollouts.map((item) => [item.threadId, item]));
@@ -126,7 +137,7 @@ function renderRollouts() {
     childrenByParent.get(item.parentThreadId).push(item);
   }
   const roots = state.rollouts.filter((item) => !item.parentThreadId || !byId.has(item.parentThreadId));
-  const matches = (item) => `${item.title} ${item.cwd} ${item.threadId} ${item.agentNickname || ""} ${item.agentPath || ""}`.toLowerCase().includes(q);
+  const matches = (item) => `${item.title} ${item.cwd} ${item.threadId} ${item.agentNickname || ""} ${item.agentPath || ""} ${historyLabels(item).map(([label]) => label).join(" ")}`.toLowerCase().includes(q);
   const groups = roots.map((root) => ({ root, children: (childrenByParent.get(root.threadId) || []).sort((a, b) => b.mtimeMs - a.mtimeMs) }))
     .filter(({ root, children }) => !q || matches(root) || children.some(matches));
   if (!groups.length) {
@@ -134,10 +145,12 @@ function renderRollouts() {
     return;
   }
   const itemButton = (item, child = false) => {
+    const pills = historyLabels(item).map(([label, hint]) =>
+      `<span class="history-pill ${label.toLowerCase()}" title="${escapeHtml(hint)}">${label}</span>`).join("");
     const card = `<button class="rollout-item ${child ? "subagent-item" : ""} ${state.current?.path === item.path ? "active" : ""}" data-path="${escapeHtml(item.path)}">
     <div class="title" title="${escapeHtml(item.title || "Untitled thread")}">${escapeHtml(item.title || "Untitled thread")}</div>
     <div class="sub"><span><i class="status-dot ${item.status?.idle ? "" : "active"}"></i>${item.status?.idle ? "Idle" : "Running"}${child ? " · Local history" : ""}</span><span>${fmtTime(item.mtimeMs)}</span></div>
-    <div class="sub"><span>${fmtBytes(item.size)}</span><span>${escapeHtml((item.threadId || "").slice(0, 8))}</span></div>
+    <div class="sub"><span>${fmtBytes(item.size)}</span><span>${pills}</span><span>${escapeHtml((item.threadId || "").slice(0, 8))}</span></div>
   </button>`;
     return child ? `<div class="subagent-row">${card}</div>` : card;
   };
@@ -158,9 +171,11 @@ function renderRollouts() {
 }
 
 async function openRollout(filePath, force = false) {
+  const previous = state.current;
   if (!force && (state.edits.size || state.deletions.size) && !confirm("Discard your unsaved changes?")) return;
   try {
     const data = await api("/api/open", { method: "POST", body: JSON.stringify({ path: filePath }) });
+    if (force && (previous !== state.current || state.edits.size || state.deletions.size)) return;
     const indexed = state.rollouts.find((item) => item.path === filePath);
     els.entrySearch.value = state.query = "";
     data.title = indexed?.title || "Untitled thread";
@@ -185,6 +200,13 @@ async function openRollout(filePath, force = false) {
 
 function renderCurrent() {
   const doc = state.current;
+  const hints = [];
+  if (doc.meta.inheritsHistory) hints.push("Only local entries are shown. Earlier history lives in another conversation.");
+  if (doc.historyError) hints.push("Read-only. " + doc.historyError);
+  else if (doc.sharedRange) hints.push("Another session uses part of this history. Locked entries are read-only.");
+  const note = $("#historyNote");
+  note.textContent = hints.join(" ");
+  note.hidden = !hints.length;
   els.emptyEditor.classList.add("hidden");
   els.editorContent.classList.remove("hidden");
   renderStatusOnly();
@@ -244,12 +266,12 @@ function renderStatusOnly() {
   els.threadId.title = doc.meta.threadId || "unknown";
   els.threadId.textContent = `Thread ${els.threadId.title}`;
   els.validationBadge.className = `badge ${doc.stale || !doc.validation.ok ? "bad" : "ok"}`;
-  els.validationBadge.textContent = doc.stale ? "File changed. Reload to continue." : validationLabel(doc.validation);
+  els.validationBadge.textContent = doc.stale ? "History changed. Reload to continue." : validationLabel(doc.validation);
   els.validationBadge.title = doc.meta.historyBase ? "Validation covers the local records only. Earlier history is inherited." : "";
   els.reloadButton.disabled = false;
   els.backupButton.disabled = !doc.status.idle || doc.stale;
   updateDirtyState();
-  if (doc.stale) els.budgetNote.textContent = "This file changed on disk. Reload to refresh the estimate.";
+  if (doc.stale) els.budgetNote.textContent = "The file or its shared history changed. Reload to refresh the estimate.";
 }
 
 function currentText(entry) { return state.edits.has(entry.id) ? state.edits.get(entry.id) : entry.text; }
@@ -285,9 +307,12 @@ function renderEntries() {
           : null;
     const source = state.current.contextStats?.hasCompaction ? entry.sourceLabel : null;
     const meta = [source, desktopSync, entry.phase, entry.turnId ? `turn ${entry.turnId.slice(0, 8)}` : null, entry.contentPartCount > 1 ? `${entry.contentPartCount} parts` : null].filter(Boolean).join(" · ");
-    return `<article class="entry-card ${changed ? "changed" : ""} ${deleted ? "deleted" : ""} ${entry.archived ? "archived" : ""} ${entry.editable || entry.deletable ? "" : "locked"}" data-id="${escapeHtml(entry.id)}">
+    const lock = entry.sharedLocked ? (state.current.historyError ? "Read-only" : "Shared · Locked")
+      : entry.sharedDeleteLocked ? "Shared link · Cannot delete" : "";
+    const badge = lock ? `<span class="history-pill shared" title="${escapeHtml(entry.lockedReason)}">🔒 ${lock}</span>` : "";
+    return `<article class="entry-card ${entry.sharedLocked ? "shared-locked" : ""} ${changed ? "changed" : ""} ${deleted ? "deleted" : ""} ${entry.archived ? "archived" : ""} ${entry.editable || entry.deletable ? "" : "locked"}" data-id="${escapeHtml(entry.id)}">
       <div class="entry-head">
-        <div class="entry-identity"><span class="role ${escapeHtml(entry.role)}">${escapeHtml(title)}</span><span class="entry-meta">${escapeHtml(meta)}</span></div>
+        <div class="entry-identity"><span class="role ${escapeHtml(entry.role)}">${escapeHtml(title)}</span>${badge}<span class="entry-meta">${escapeHtml(meta)}</span></div>
         <div class="entry-actions"><span class="token-pill">${deleted ? "Pending deletion · " : ""}≈ ${fmtNumber(currentEntryTokens(entry))} tokens</span><button class="mini-button restore ${changed ? "" : "hidden"}">Reset text</button>${entry.deletable ? `<button class="mini-button delete">${deleted ? "Undo deletion" : "Delete entry"}</button>` : ""}</div>
       </div>
       ${entry.textOmitted
@@ -438,7 +463,7 @@ function renderBudget() {
   const inactiveChanges = [...new Set([...state.edits.keys(), ...state.deletions])]
     .filter((id) => !state.current.entries.find((entry) => entry.id === id)?.inActiveContext).length;
   if (state.current.stale) {
-    els.budgetNote.textContent = "This file changed on disk. Reload to refresh the estimate.";
+    els.budgetNote.textContent = "The file or its shared history changed. Reload to refresh the estimate.";
   } else if (!measuredInput) {
     els.budgetNote.textContent = "No measured input yet. Estimates will update when Codex records token usage.";
   } else {
@@ -448,7 +473,7 @@ function renderBudget() {
 }
 
 function updateRestoreState() {
-  els.restoreButton.disabled = !canSave || !state.backups.length || Boolean(state.edits.size || state.deletions.size || !state.current?.status.idle || state.current?.stale);
+  els.restoreButton.disabled = !canSave || !state.backups.length || Boolean(state.edits.size || state.deletions.size || !state.current?.status.idle || state.current?.stale || state.current?.historyError);
 }
 
 function updateDirtyState() {
@@ -551,7 +576,8 @@ async function synchronizeCurrentFromIndex() {
   state.current.agentPath = indexed.agentPath || null;
   state.current.parentThreadId = indexed.parentThreadId || null;
   state.current.status = indexed.status;
-  const changed = indexed.mtimeMs !== state.current.mtimeMs || indexed.size !== state.current.size;
+  const changed = indexed.mtimeMs !== state.current.mtimeMs || indexed.size !== state.current.size ||
+    JSON.stringify(indexed.sharedRange) !== JSON.stringify(state.current.sharedRange);
   if (changed) {
     if (indexed.status.idle && !state.edits.size && !state.deletions.size) await openRollout(state.current.path, true);
     else { state.current.stale = true; renderStatusOnly(); }

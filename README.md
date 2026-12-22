@@ -34,6 +34,8 @@ This fork of [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-s
 
 The sidebar uses the saved Codex thread name. If no name is available, it falls back to the subagent label, title or opening prompt. Hover over a truncated name to see it in full.
 
+Search for **Forked** to find explicit forks or **Inherited** for other sessions that load earlier history from another thread. **Shared** marks a source that another session depends on. A fork can also be a source. The editor shows only the local records. A gold bar and lock mark protected entries. Use **Editable**, **Deletable** or **Read-only** to filter them. If only a tool call is shared, you can still edit its local text output, but deleting the pair is disabled.
+
 For paginated sessions, the editor preserves the starting record number declared by Codex. Validation covers the records stored in this file. Before a save or restore, the editor checks local and archived session headers, including compressed files. It blocks changes to records another session inherits. You can still edit later records. If validation fails, the thread header shows the reason and a line number when available.
 
 The list includes up to 250 local, uncompressed `.jsonl` sessions. It skips `.jsonl.zst` files. Subagents show their locally recorded history, which can omit inherited context. Native web searches are not individually removable. The editor cannot display the entire outgoing request or prevent Codex from injecting instructions on a future turn.

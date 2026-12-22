@@ -86,11 +86,85 @@ test("archived compressed dependents also protect against a conflicting restore"
   const { root, filePath, current, save, id } = workspace(t);
   const inherited = { thread_id: "sample", end_ordinal_exclusive: 91, end_byte_offset: 300 };
   fs.writeFileSync(path.join(root, "archived_sessions", "child.jsonl.zst"), zlib.zstdCompressSync(Buffer.from(fixture(inherited, 91, "child"))));
+  assert.ok(readRollout(filePath).summary.entries[0].sharedLocked);
   const buffer = Buffer.from(fixture().replace("Keep this", "Different"));
   const backup = createManualBackup({ sourcePath: filePath, buffer, threadId: "sample" });
   assert.throws(() => restoreBackup({ filePath, expectedHash: current.hash, threadId: "sample", backupId: backup.id }), { code: "SHARED_HISTORY" });
   assert.throws(() => save([], [id("tool")]), { code: "SHARED_HISTORY" });
   assert.equal(fs.readFileSync(filePath, "utf8"), fixture());
+});
+
+test("sidebar distinguishes forks, inherited history and same-thread continuations", (t) => {
+  const { root, filePath } = workspace(t);
+  const childPath = path.join(root, "sessions", "child.jsonl");
+  const source = () => discoverRollouts().find((item) => item.path === filePath);
+  assert.equal(source().inheritsHistory, true);
+  assert.equal(source().isFork, false);
+  assert.equal(source().sharedRange, null);
+  const ref = { thread_id: "sample", end_ordinal_exclusive: 90, end_byte_offset: 0 };
+  fs.writeFileSync(childPath, fixture(ref, 90, "child").replace('"id":"child"', '"id":"child","forked_from_id":"sample"'));
+  const fork = discoverRollouts().find((item) => item.path === childPath);
+  assert.ok(fork.isFork && fork.inheritsHistory && !fork.sharedRange);
+  assert.deepEqual(source().sharedRange, readRollout(filePath).summary.sharedRange);
+  assert.equal(source().sharedRange.cutoff, 90);
+  fs.unlinkSync(childPath);
+  assert.equal(source().sharedRange, null);
+  fs.writeFileSync(filePath, fixture({ ...base, thread_id: "sample" }));
+  assert.ok(!source().isFork && !source().inheritsHistory && !source().sharedRange);
+});
+
+test("a shared tool call blocks deletion but its local output can still be edited", (t) => {
+  const { root, filePath, save, id } = workspace(t);
+  const ref = { thread_id: "sample", end_ordinal_exclusive: 91, end_byte_offset: 0 };
+  fs.writeFileSync(path.join(root, "archived_sessions", "child.jsonl"), fixture(ref, 91, "child"));
+  const [user, tool, assistant] = readRollout(filePath).summary.entries;
+  assert.ok(user.sharedLocked && !user.editable && !user.deletable);
+  assert.ok(tool.sharedDeleteLocked && tool.editable && !tool.deletable);
+  assert.ok(assistant.editable && assistant.deletable);
+  const { summary } = save([{ id: id("tool"), text: "Local result" }]);
+  assert.equal(summary.entries[1].text, "Local result");
+  assert.ok(summary.entries[0].sharedLocked);
+});
+
+test("locks include linked display events and their compacted copies", (t) => {
+  const { root, filePath } = workspace(t);
+  const lines = fixture().trim().split("\n").map(JSON.parse);
+  lines[1].payload = { type: "user_message", message: "Keep this" };
+  lines.push({ ordinal: 94, type: "compacted", payload: { message: "", replacement_history: [lines[2].payload] } });
+  fs.writeFileSync(filePath, lines.map(line => JSON.stringify(line)).join("\n") + "\n");
+  const ref = { thread_id: "sample", end_ordinal_exclusive: 89, end_byte_offset: 0 };
+  fs.writeFileSync(path.join(root, "sessions", "child.jsonl"), fixture(ref, 89, "child"));
+  const users = readRollout(filePath).summary.entries.filter(entry => entry.role === "user");
+  assert.equal(users.length, 2);
+  assert.ok(users.every(entry => entry.sharedLocked && !entry.editable && !entry.deletable));
+});
+
+test("byte boundaries handle blank lines and UTF-8, and unreadable headers fail closed", (t) => {
+  const { root, filePath } = workspace(t);
+  const source = fixture().replace("Keep this", "🌲").replace("\n", "\n\n");
+  fs.writeFileSync(filePath, source);
+  const bytes = Buffer.byteLength(source.split("\n").slice(0, 4).join("\n") + "\n");
+  const ref = { thread_id: "sample", end_ordinal_exclusive: 88, end_byte_offset: bytes };
+  const child = path.join(root, "sessions", "child.jsonl");
+  fs.writeFileSync(child, fixture(ref, 88, "child"));
+  const [user, tool] = readRollout(filePath).summary.entries;
+  assert.ok(user.sharedLocked && tool.deletable);
+  fs.writeFileSync(child, "{");
+  const summary = readRollout(filePath).summary;
+  assert.ok(summary.historyError && summary.entries.every(entry => !entry.editable && !entry.deletable));
+  assert.throws(() => safeSave({ filePath, expectedHash: summary.hash, patches: [{ id: tool.id, text: "x" }], quietPeriodMs: 0 }), { code: "SHARED_HISTORY" });
+});
+
+test("oversized headers stay in sync and out-of-range dependencies lock the entire file", (t) => {
+  const { root, filePath } = workspace(t);
+  const ref = { thread_id: "sample", end_ordinal_exclusive: 95, end_byte_offset: 0 };
+  fs.writeFileSync(filePath, fixture().replace('"id":"sample"', '"id":"sample","padding":"' + "x".repeat(300000) + '"'));
+  fs.writeFileSync(path.join(root, "sessions", "child.jsonl"), fixture(ref, 95, "child"));
+  const summary = readRollout(filePath).summary;
+  const row = discoverRollouts().find(item => item.threadId === "sample");
+  assert.deepEqual(row.sharedRange, summary.sharedRange);
+  assert.match(summary.historyError, /extends beyond/);
+  assert.ok(summary.entries.every(entry => entry.sharedLocked && !entry.editable && !entry.deletable));
 });
 
 test("a restore cannot change which history segment a session inherits", (t) => {

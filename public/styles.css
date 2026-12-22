@@ -116,6 +116,10 @@ button { color: inherit; }
 .rollout-item.active { background: var(--selected); border-color: var(--selected-border); }
 .rollout-item .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 760; }
 .rollout-item .sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; color: var(--muted); font-size: 10px; }
+.history-pill { display: inline-block; white-space: nowrap; border-radius: 12px; padding: 2px 6px; color: var(--accent); background: color-mix(in srgb, currentColor 11%, transparent); font-size: 10px; font-weight: 700; }
+.history-pill + .history-pill { margin-left: 4px; }
+.history-pill.shared, .history-pill.read-only { color: var(--warning); }
+#historyNote { padding: 8px 20px; color: var(--muted); background: var(--panel-2); font-size: 11px; line-height: 1.45; }
 .subagent-toggle { position: absolute; left: 10px; bottom: 14px; z-index: 2; border: 0; background: transparent; color: var(--accent); padding: 3px 5px; font-size: 9px; font-weight: 800; cursor: pointer; }
 .subagent-toggle:hover { text-decoration: underline; }
 .subagent-list { margin: -2px 0 8px 14px; padding-left: 10px; border-left: 1px solid var(--selected-border); }
@@ -156,12 +160,13 @@ button { color: inherit; }
 .entry-card { position: relative; margin: 0 auto 12px; max-width: 900px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 90%, var(--bg)); overflow: hidden; }
 .entry-card.changed { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent); }
 .entry-card.locked { opacity: .8; }
+.entry-card.shared-locked { border-left: 3px solid var(--warning); opacity: 1; }
 .entry-card.deleted { border-color: color-mix(in srgb, var(--danger) 50%, var(--line)); opacity: .58; }
 .entry-card.deleted .locked-text, .entry-card.deleted textarea { text-decoration: line-through; }
 .entry-card.archived { opacity: .78; }
 .entry-card.archived:focus-within, .entry-card.archived:hover { opacity: 1; }
 .entry-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--panel-2); border-bottom: 1px solid var(--line-soft); }
-.entry-identity { display: flex; align-items: center; gap: 8px; }
+.entry-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; overflow-wrap: anywhere; min-width: 0; }
 .role { font-size: 10px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; }
 .role.user { color: var(--blue); }
 .role.assistant { color: var(--accent); }
