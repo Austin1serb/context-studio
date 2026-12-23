@@ -10,8 +10,7 @@ function nonEmpty(value: unknown): value is string {
 export function validRequest(input: unknown): input is Request {
   if (!record(input)) return false;
   const { method, data } = input;
-  if (method === "config" || method === "rollouts") return data === undefined;
-  if (method === "enableOffline") return data === "EDIT";
+  if (method === "rollouts") return data === undefined;
   if (!record(data) || !nonEmpty(data.path) || !data.path.endsWith(".jsonl")) return false;
   if (method === "open" || method === "backups") return true;
   if (method === "entry") return nonEmpty(data.entryId);

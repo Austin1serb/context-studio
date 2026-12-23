@@ -1,30 +1,12 @@
-import { ChevronDown, ChevronRight, GitBranch, Message, RefreshClockwise } from "@nebutra/icons";
+import { ChevronRight, GitBranch } from "@nebutra/icons";
 import { useState } from "react";
 import type { Rollout } from "../shared/studio";
-import { fmtBytes } from "./budget";
-import { IconButton, SearchInput, StatusDot } from "./ui/controls";
-
-function labels(item: Rollout) {
-  const result: Array<[string, string]> = [];
-  if (item.isFork) result.push(["Forked", "Branched from another conversation."]);
-  else if (item.inheritsHistory)
-    result.push(["Inherited", "Earlier history comes from another conversation."]);
-  if (item.sharedRange?.error) result.push(["Read-only", item.sharedRange.error]);
-  else if (item.sharedRange)
-    result.push([
-      "Shared",
-      (item.sharedRange.bytes ?? 0) > item.size
-        ? "This session is read-only because the shared history extends beyond this file."
-        : "Another session uses part of this history. Shared entries are locked.",
-    ]);
-  return result;
-}
+import { SearchInput } from "./ui/controls";
 
 interface SidebarProps {
   items: Rollout[] | null;
   error: string | null;
   active?: string;
-  refresh: () => void;
   open: (item: Rollout) => void;
   busy: boolean;
 }
@@ -37,14 +19,21 @@ function matches(item: Rollout, query: string) {
     item.threadId,
     item.agentNickname,
     item.agentPath,
-    ...labels(item).map(([label]) => label),
+    item.isFork ? "Forked" : item.inheritsHistory ? "Inherited" : "",
+    item.sharedRange?.error ? "Read-only" : item.sharedRange ? "Shared" : "",
   ]
     .join(" ")
     .toLowerCase()
     .includes(query);
 }
 
-const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
+function elapsed(ms: number) {
+  const minutes = Math.floor((Date.now() - ms) / 60000);
+  if (minutes < 1) return "Now";
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}h`;
+  return `${Math.floor(minutes / 1440)}d`;
+}
 const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 function day(ms: number) {
   const value = new Date(ms);
@@ -62,8 +51,7 @@ function Thread({
 }: Pick<SidebarProps, "active" | "open" | "busy"> & { item: Rollout; child?: boolean }) {
   if (item.error) {
     return (
-      <div className="rollout-item" title={item.error}>
-        <div className="title">{item.name}</div>
+      <div className="rollout-item">
         <div className="sub">Unable to read thread</div>
       </div>
     );
@@ -77,28 +65,12 @@ function Thread({
       data-path={item.path}
       disabled={busy}
       onClick={() => open(item)}
-      title={`${title}\n${item.threadId ?? ""}\n${item.path}`}
+      title={title}
     >
-      <span className="thread-icon">
-        {item.isFork || child ? <GitBranch size={15} /> : <Message size={15} />}
-      </span>
+      {(child || item.isFork) && <GitBranch size={14} />}
       <span className="title">{title}</span>
       <span className="thread-info text-label-12">
-        <StatusDot tone={item.status.idle ? "green" : "amber"} />
-        {item.status.idle ? "Idle" : "Running"}
-        <span>·</span>
-        {time.format(item.mtimeMs)}
-        <span>·</span>
-        {fmtBytes(item.size)}
-      </span>
-      <span className="thread-meta text-label-12">
-        <code>{item.threadId?.slice(-8)}</code>
-        {child && <span>Local</span>}
-        {labels(item).map(([label, hint]) => (
-          <span key={label} title={hint}>
-            {label}
-          </span>
-        ))}
+        {item.status.idle ? elapsed(item.mtimeMs) : "Running"}
       </span>
     </button>
   );
@@ -127,26 +99,19 @@ function groupThreads(items: Rollout[], query: string) {
     );
 }
 
-export function Sidebar({ items, error, refresh, ...threadProps }: SidebarProps) {
+export function Sidebar({ items, error, ...threadProps }: SidebarProps) {
   const [search, setSearch] = useState("");
-  const [expanded, setExpanded] = useState(new Set<string>());
+  const [expanded, setExpanded] = useState(new Map<string, boolean>());
   const query = search.trim().toLowerCase();
   const groups = groupThreads(items ?? [], query);
   const hint = error ?? (items ? "No matching threads" : "Loading Codex sessions…");
-  function toggle(id: string) {
-    const next = new Set(expanded);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setExpanded(next);
-  }
   return (
     <nav className="sidebar" aria-label="Codex threads">
       <div className="panel-heading">
-        <h2 className="text-heading-16">Threads</h2>
+        <h2 className="text-heading-16" id="thread-heading">
+          Threads
+        </h2>
         {items && <span className="count">{groups.length}</span>}
-        <IconButton id="refreshButton" label="Refresh threads" onClick={refresh}>
-          <RefreshClockwise size={15} />
-        </IconButton>
       </div>
       <SearchInput
         id="searchInput"
@@ -154,7 +119,10 @@ export function Sidebar({ items, error, refresh, ...threadProps }: SidebarProps)
         placeholder="Search threads…"
         shortcut="⌘ K"
         value={search}
-        onChange={setSearch}
+        onChange={(value) => {
+          setSearch(value);
+          setExpanded(new Map());
+        }}
       />
       <div id="rolloutList" className="rollout-list">
         {error || !groups.length ? (
@@ -163,7 +131,7 @@ export function Sidebar({ items, error, refresh, ...threadProps }: SidebarProps)
           groups.map(({ root, subagents }, index) => {
             const id = root.threadId ?? root.path;
             const visible =
-              expanded.has(id) || Boolean(query && subagents.some((item) => matches(item, query)));
+              expanded.get(id) ?? Boolean(query && subagents.some((item) => matches(item, query)));
             const description = `${subagents.length} ${subagents.length === 1 ? "subagent" : "subagents"}`;
             return (
               <div key={root.path} className="thread-group">
@@ -179,22 +147,24 @@ export function Sidebar({ items, error, refresh, ...threadProps }: SidebarProps)
                       data-parent={id}
                       aria-expanded={visible}
                       aria-label={`${visible ? "Collapse" : "Expand"} ${description}`}
-                      onClick={() => toggle(id)}
+                      onClick={() => setExpanded(new Map(expanded).set(id, !visible))}
                     >
-                      {visible ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                      <ChevronRight size={13} />
                       {description}
                     </button>
                   )}
                 </div>
-                {visible && (
-                  <div className="subagent-list">
-                    {subagents
-                      .filter((child) => !query || matches(child, query) || matches(root, query))
-                      .map((child) => (
-                        <div key={child.path} className="subagent-row">
-                          <Thread item={child} child {...threadProps} />
-                        </div>
-                      ))}
+                {subagents.length > 0 && (
+                  <div className="subagent-fold" inert={!visible} aria-hidden={!visible}>
+                    <div className="subagent-list">
+                      {subagents
+                        .filter((child) => !query || matches(child, query) || matches(root, query))
+                        .map((child) => (
+                          <div key={child.path} className="subagent-row">
+                            <Thread item={child} child {...threadProps} />
+                          </div>
+                        ))}
+                    </div>
                   </div>
                 )}
               </div>

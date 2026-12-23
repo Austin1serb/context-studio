@@ -23,7 +23,7 @@ async function checkSender(app) {
       try {
         await other.loadURL(editor.webContents.getURL());
         return await other.webContents.executeJavaScript(
-          "window.studio.config().then(() => 'allowed', error => error.message)",
+          "window.studio.rollouts().then(() => 'allowed', error => error.message)",
         );
       } finally {
         other.destroy();
@@ -34,14 +34,14 @@ async function checkSender(app) {
   assert.match(result, /sender|unauthorized|untrusted/i);
 }
 
-async function checkPreview(page, studio, file) {
-  const { hash, entries, meta } = await studio.open({ path: file });
+async function checkBridge(page, studio, file) {
+  const { hash, entries } = await studio.open({ path: file });
   const target = entries.find((entry) => entry.editable && entry.text === "Original");
   assert.ok(target);
   const update = {
     path: file,
     expectedHash: hash,
-    patches: [{ id: target.id, text: "Preview must not persist" }],
+    patches: [{ id: target.id, text: "Invalid payload must not persist" }],
     deletions: [],
   };
   const { backup } = await page.evaluate((args) => window.studio.createBackup(args), {
@@ -49,25 +49,8 @@ async function checkPreview(page, studio, file) {
     expectedHash: hash,
   });
   assert.equal(backup.kind, "manual");
-  await assert.rejects(studio.save(update), /offline|preview|disabled/i);
-  await assert.rejects(
-    studio.restore({
-      path: file,
-      expectedHash: hash,
-      threadId: meta.threadId,
-      backupId: backup.id,
-    }),
-    /offline|preview|disabled/i,
-  );
-  await assert.rejects(page.evaluate(() => window.studio.enableOffline("wrong")));
-  assert.equal(
-    await page.evaluate(async () => (await window.studio.config()).directWriteEnabled),
-    false,
-  );
-  assert.equal(
-    await page.evaluate(async () => (await window.studio.enableOffline("EDIT")).directWriteEnabled),
-    true,
-  );
+  assert.equal(await page.evaluate(() => "enableOffline" in window.studio), false);
+  await assert.rejects(studio.save({ ...update, expectedHash: "outdated" }), /changed|race/i);
   await assert.rejects(studio.save({ ...update, patches: 42 }), /invalid|patches|arguments/i);
 }
 
@@ -82,7 +65,7 @@ export async function startElectron(env, file) {
   });
   try {
     const page = await app.firstWindow({ timeout: 10000 });
-    await page.waitForFunction(() => typeof window.studio?.config === "function", null, {
+    await page.waitForFunction(() => typeof window.studio?.open === "function", null, {
       timeout: 5000,
     });
     assert.equal(await page.evaluate(() => typeof window.require), "undefined");
@@ -97,8 +80,8 @@ export async function startElectron(env, file) {
     const outside = path.join(env.HOME, "outside.jsonl");
     await copyFile(file, outside);
     await assert.rejects(studio.open({ path: outside }), /session path/i);
-    await checkPreview(page, studio, file);
-    console.log("PASS Electron sender, preview and payload checks");
+    await checkBridge(page, studio, file);
+    console.log("PASS Electron sender, manual backup and payload checks");
     return studio;
   } catch (err) {
     await app.close();

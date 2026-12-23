@@ -13,7 +13,7 @@ Use macOS with Node 24 and ChatGPT installed. The [shared script](../../scripts/
 
 - From the repo root, `npm run test:codex` exercises the browser HTTP API.
 - From `packages/electron/` after `npm ci`, `npm run test:codex` builds the app and runs those assertions through the renderer's [actual preload bridge](../../packages/electron/scripts/codex-adapter.mjs). Check both adapters after changing the engine.
-- In the same package, `npm run check` also tests both themes at 768px and 1440px, the component playground, local fonts, keyboard navigation, React controls, close and quit prompts, and a draft that becomes stale when a compressed dependent appears. See the [desktop instructions](../../packages/electron/README.md).
+- In the same package, `npm run check` also tests system appearance at 420px, 768px and 1440px, drawer placement, reduced motion, subagent and entry expansion, draft retention, active compaction, manual and automatic backups, local fonts, keyboard navigation, React controls, close and quit prompts, and a draft that becomes stale when a compressed dependent appears. See the [desktop instructions](../../packages/electron/README.md).
 
 ## Where to debug
 

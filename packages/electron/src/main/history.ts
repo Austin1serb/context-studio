@@ -1,36 +1,23 @@
-import { realpathSync, statSync } from "node:fs";
-import { join, sep } from "node:path";
 import { parentPort } from "node:worker_threads";
 import {
   createManualBackup,
-  ensureOriginalBackup,
+  createVersion,
   listBackups,
   removeBackupFiles,
   restoreBackup,
 } from "../../../../lib/backups.mjs";
-import { codexHome, discoverRollouts } from "../../../../lib/discovery.mjs";
+import { discoverRollouts } from "../../../../lib/discovery.mjs";
 import { readRollout, safeSave } from "../../../../lib/rollout.mjs";
-import { compactUiSummary, findUiEntry } from "../../../../lib/ui-summary.mjs";
+import { checkStudioWrite, sessionFile, studioSummary } from "../../../../lib/studio.mjs";
+import { findUiEntry } from "../../../../lib/ui-summary.mjs";
 import type { Job, Reply, Request, Save, Snapshot } from "../shared/studio";
 
 // JS defaults of [] and null otherwise infer never[] and null for these options.
 type SaveOptions = Omit<Save, "path"> & {
   filePath: string;
-  backupWriter?: (args: Parameters<typeof ensureOriginalBackup>[0]) => string;
+  backupWriter?: (args: Parameters<typeof createVersion>[0]) => string;
 };
 const save = safeSave as (options: SaveOptions) => ReturnType<typeof safeSave>;
-
-// The worker owns authorization and serializes writes with polling and reads.
-let directWriteEnabled = false;
-
-function sessionFile(path: string) {
-  const root = realpathSync(join(codexHome(), "sessions"));
-  const file = realpathSync(path);
-  if (!file.startsWith(root + sep) || !file.endsWith(".jsonl") || !statSync(file).isFile()) {
-    throw new Error("Invalid session path");
-  }
-  return file;
-}
 
 function manualBackup(filePath: string, { expectedHash, label }: Snapshot & { label?: string }) {
   const current = readRollout(filePath);
@@ -56,40 +43,39 @@ function manualBackup(filePath: string, { expectedHash, label }: Snapshot & { la
 }
 
 function run({ method, data }: Request) {
-  if (method === "config") return { directWriteEnabled };
-  if (method === "enableOffline") {
-    if (data !== "EDIT") throw new Error("Type EDIT to enable offline editing.");
-    directWriteEnabled = true;
-    return { directWriteEnabled };
-  }
   if (method === "rollouts") return { rollouts: discoverRollouts({ limit: 250 }) };
-  if ((method === "save" || method === "restore") && !directWriteEnabled)
-    throw new Error("Preview only. Close Codex and enable offline editing to save or restore.");
   const filePath = sessionFile(data.path);
   switch (method) {
     case "open":
-      return compactUiSummary(readRollout(filePath).summary);
+      return studioSummary(readRollout(filePath).summary);
     case "entry":
       return findUiEntry(readRollout(filePath).summary, data.entryId);
     case "backups":
       return { backups: listBackups(readRollout(filePath).summary.meta.threadId) };
     case "createBackup":
       return manualBackup(filePath, data);
-    case "save":
-      return save({
+    case "save": {
+      checkStudioWrite();
+      const result = save({
         filePath,
         expectedHash: data.expectedHash,
         patches: data.patches,
         deletions: data.deletions,
-        backupWriter: (args) => ensureOriginalBackup(args).dataPath,
+        backupWriter: createVersion,
       });
-    case "restore":
-      return restoreBackup({
+      return { ...result, summary: studioSummary(result.summary) };
+    }
+    case "restore": {
+      checkStudioWrite();
+      const result = restoreBackup({
+        versioned: true,
         filePath,
         expectedHash: data.expectedHash,
         threadId: data.threadId,
         backupId: data.backupId,
       });
+      return { ...result, summary: studioSummary(result.summary) };
+    }
   }
 }
 

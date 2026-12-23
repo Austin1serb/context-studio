@@ -1,5 +1,12 @@
-import { Check, ChevronDown, Cross, MagnifyingGlass, Moon, Sun } from "@nebutra/icons";
-import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
+import { Check, ChevronDown, ChevronRight, Cross, MagnifyingGlass } from "@nebutra/icons";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 type Size = "small" | "medium" | "large";
 type Tone = "gray" | "blue" | "green" | "amber" | "red";
@@ -121,18 +128,6 @@ export function Checkbox({ children, ...props }: ComponentProps<"input">) {
     </label>
   );
 }
-export function ThemeToggle({ dark, toggle }: { dark: boolean; toggle: () => void }) {
-  return (
-    <IconButton
-      id="themeToggle"
-      label={`Switch to ${dark ? "light" : "dark"} theme`}
-      onClick={toggle}
-    >
-      {dark ? <Sun /> : <Moon />}
-    </IconButton>
-  );
-}
-
 // Keep the invoking element mounted until the dialog closes, including on Escape.
 export function Modal({
   id,
@@ -144,7 +139,7 @@ export function Modal({
   id?: string;
   headingId: string;
   close: () => void;
-  children: ReactNode;
+  children: (dismiss: () => void) => ReactNode;
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -157,15 +152,28 @@ export function Modal({
       if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
   }, []);
+  async function dismiss() {
+    const dialog = ref.current;
+    if (!dialog?.open || dialog.hasAttribute("data-closing")) return;
+    dialog.setAttribute("data-closing", "");
+    dialog.inert = true;
+    // Keep the native top layer and its focus trap until exit finishes.
+    await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+    if (dialog.open) close();
+  }
   return (
     <dialog
       id={id}
       ref={ref}
       className={`ui-modal material-modal ${className}`}
       aria-labelledby={headingId}
-      onCancel={close}
+      onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        void dismiss();
+      }}
     >
-      {children}
+      {children(() => void dismiss())}
     </dialog>
   );
 }
@@ -188,5 +196,58 @@ export function EmptyState({
       {description && <p className="text-copy-14">{description}</p>}
       {children}
     </div>
+  );
+}
+
+export function Disclosure({
+  open,
+  toggle,
+  summary,
+  actions,
+  children,
+}: {
+  open: boolean;
+  toggle: () => void;
+  summary: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  const id = useId();
+  // Large editor fields are created on first use. Keep their selection and size on close.
+  const [visited, setVisited] = useState(open);
+  return (
+    <>
+      <div className="ui-disclosure-head">
+        <button
+          type="button"
+          className="ui-disclosure-trigger"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => {
+            setVisited(true);
+            toggle();
+          }}
+        >
+          <ChevronRight size={15} aria-hidden="true" className="ui-chevron" />
+          {summary}
+        </button>
+        {actions}
+      </div>
+      <div id={id} className="ui-disclosure-body" inert={!open} aria-hidden={!open}>
+        <div>{(visited || open) && children}</div>
+      </div>
+    </>
+  );
+}
+
+export function UsageMeter({ percent }: { percent: number }) {
+  return (
+    <meter
+      className="ui-usage-meter"
+      aria-label="Estimated context usage"
+      min={0}
+      max={100}
+      value={percent}
+    />
   );
 }

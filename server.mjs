@@ -3,9 +3,10 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parentPort } from "node:worker_threads";
+import { parentPort, workerData } from "node:worker_threads";
 import {
 	createManualBackup,
+	createVersion,
 	ensureOriginalBackup,
 	listBackups,
 	removeBackupFiles,
@@ -13,6 +14,7 @@ import {
 } from "./lib/backups.mjs";
 import { codexHome, discoverRollouts } from "./lib/discovery.mjs";
 import { approxTokens, readRollout, safeSave } from "./lib/rollout.mjs";
+import { checkStudioWrite, sessionFile, studioSummary } from "./lib/studio.mjs";
 import { compactUiSummary, findUiEntry } from "./lib/ui-summary.mjs";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +22,7 @@ const publicDir = path.join(root, "public");
 const host = "127.0.0.1";
 const requestedPort = Number(process.env.CONTEXT_STUDIO_PORT || 43117);
 const shouldOpen = process.argv.includes("--open");
+const studio = workerData?.studio === true;
 const allowDirectWrite = process.env.CONTEXT_STUDIO_ALLOW_DIRECT_WRITE === "1";
 
 const mime = {
@@ -73,6 +76,7 @@ function readBody(request, limit = 12 * 1024 * 1024) {
 }
 
 function requireDirectWriteOverride() {
+	if (studio) return checkStudioWrite();
 	if (allowDirectWrite) return;
 	throw Object.assign(
 		new Error(
@@ -91,6 +95,7 @@ function normalizeRolloutPath(candidate) {
 			code: "INVALID_PATH",
 		});
 	}
+	if (studio) return sessionFile(candidate);
 	const resolved = path.resolve(candidate);
 	const stat = fs.statSync(resolved);
 	if (!stat.isFile())
@@ -101,6 +106,9 @@ function normalizeRolloutPath(candidate) {
 }
 
 async function handleApi(request, response, url) {
+	if (studio && request.method === "POST" && request.headers["x-context-studio"] !== "1") {
+		return json(response, 403, { error: { message: "Invalid Studio request." } });
+	}
 	if (request.method === "GET" && url.pathname === "/api/config") {
 		return json(response, 200, {
 			codexHome: codexHome(),
@@ -110,7 +118,7 @@ async function handleApi(request, response, url) {
 		});
 	}
 	if (request.method === "GET" && url.pathname === "/api/rollouts") {
-		const rootPath = url.searchParams.get("root") || undefined;
+		const rootPath = studio ? undefined : url.searchParams.get("root") || undefined;
 		return json(response, 200, {
 			rollouts: discoverRollouts({ root: rootPath, limit: 250 }),
 		});
@@ -118,7 +126,7 @@ async function handleApi(request, response, url) {
 	if (request.method === "POST" && url.pathname === "/api/open") {
 		const body = await readBody(request);
 		const filePath = normalizeRolloutPath(body.path);
-		return json(response, 200, compactUiSummary(readRollout(filePath).summary));
+		return json(response, 200, (studio ? studioSummary : compactUiSummary)(readRollout(filePath).summary));
 	}
 	if (request.method === "POST" && url.pathname === "/api/entry") {
 		const body = await readBody(request);
@@ -159,8 +167,9 @@ async function handleApi(request, response, url) {
 			expectedHash: body.expectedHash,
 			patches: body.patches,
 			deletions: Array.isArray(body.deletions) ? body.deletions : [],
-			backupWriter: (args) => ensureOriginalBackup(args).dataPath,
+			backupWriter: studio ? createVersion : (args) => ensureOriginalBackup(args).dataPath,
 		});
+		if (studio) result.summary = studioSummary(result.summary);
 		return json(response, 200, result);
 	}
 	if (request.method === "GET" && url.pathname === "/api/backups") {
@@ -216,11 +225,13 @@ async function handleApi(request, response, url) {
 		const body = await readBody(request);
 		const filePath = normalizeRolloutPath(body.path);
 		const result = restoreBackup({
+			versioned: studio,
 			filePath,
 			expectedHash: body.expectedHash,
 			threadId: body.threadId,
 			backupId: body.backupId,
 		});
+		if (studio) result.summary = studioSummary(result.summary);
 		return json(response, 200, result);
 	}
 	return json(response, 404, {

@@ -6,6 +6,7 @@ paths:
   - public/styles.css
   - public/prefix-reuse.js
   - lib/ui-summary.mjs
+  - lib/studio.mjs
   - server.mjs
   - packages/electron/src/renderer/
 ---
@@ -14,9 +15,9 @@ paths:
 
 ## Electron editor
 
-[useStudio](../../packages/electron/src/renderer/useStudio.ts) owns draft maps, the session poll, stale checks and the unload guard. [Editor](../../packages/electron/src/renderer/Editor.tsx) owns filters, pagination and expanded text. Changing a filter must preserve offscreen edits. Check the [desktop UI test](../../packages/electron/scripts/check-desktop.mjs) when changing these behaviors.
+[useStudio](../../packages/electron/src/renderer/useStudio.ts) owns draft maps, the session poll, stale checks and the unload guard. [Editor](../../packages/electron/src/renderer/Editor.tsx) owns filters, incremental scrolling and entry disclosure. Entries start collapsed. The header toggles the text independently of deletion and reset. Collapsing a draft retains its edits. Both React hosts receive active entries including protected and compacted content. The full-history total includes inactive entries. [Settings and info](../../packages/electron/src/renderer/Details.tsx) hold backups and copyable identifiers. Changing a filter must preserve offscreen edits. Check the [desktop UI test](../../packages/electron/scripts/check-desktop.mjs) when changing these behaviors.
 
-Use the [project Geist skill](../../.agents/skills/geist/SKILL.md) for desktop visuals and interaction conventions. The [shared controls](../../packages/electron/src/renderer/ui/controls.tsx) are exercised in the [playground](../../packages/electron/src/renderer/Playground.tsx). Open **Design system** at the bottom of Threads to check light and dark appearance without closing the loaded document.
+Use the [project Geist skill](../../.agents/skills/geist/SKILL.md) for desktop visuals and interaction conventions. The [shared controls](../../packages/electron/src/renderer/ui/controls.tsx) are exercised in the [playground](../../packages/electron/src/renderer/Playground.tsx). In development, open the **Design system** book icon beside Settings to check light and dark appearance without closing the loaded document. The Transitions tab demonstrates the shared disclosure, modal and drawer with system motion preferences.
 
 ## Browser reference
 

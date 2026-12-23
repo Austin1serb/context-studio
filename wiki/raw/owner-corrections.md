@@ -23,3 +23,7 @@ Reuse the JavaScript history engine off the main thread until desktop parity wit
 ## 2026-12-23 — Redesign before engine conversion
 
 Complete the Geist design system, componentization and full desktop redesign before starting the history engine's TypeScript migration.
+
+## 2026-12-23 — Simplify the React editor
+
+Remove the explicit offline editing mode. Keep manual backups in Settings, full-history token counts and active read-only context. Move IDs and paths to copyable conversation info. Keep subagents collapsed with animated disclosure and follow the system theme.

@@ -23,9 +23,21 @@ Import primitives from [ui/controls.tsx](../../../../packages/electron/src/rende
 
 Use [Modal](https://vercel.com/geist/modal) with a visible heading, a matching headingId and an explicit cancel action. The native dialog manages modality. The shared wrapper handles Escape and restores focus. Follow the [Web Interface Guidelines](https://vercel.com/design/guidelines) for keyboard reachability, visible focus, reduced motion, truncation and feedback. Use the [empty state](https://vercel.com/geist/empty-state) pattern for an explanatory title and one useful action.
 
+## Motion
+
+Measured in Chromium in both themes from the official examples, using the running animations and their computed keyframes on open and close.
+
+- [Collapse](https://vercel.com/geist/collapse) changes height and rotates its chevron 90° over 200ms with `cubic-bezier(0.4, 0, 0.2, 1)`.
+- [Modal](https://vercel.com/geist/modal) fades from zero opacity and scales from 0.96 to 1 over 300ms with `cubic-bezier(0.175, 0.885, 0.32, 1.1)`. The backdrop fades to 0.8 opacity. Reverse on exit.
+- [Drawer](https://vercel.com/geist/drawer) moves from below the viewport in 500ms. Its backdrop fades over 300ms. Both use `cubic-bezier(0.32, 0.72, 0, 1)`.
+
+Local adaptations use CSS grid rows for variable-height disclosures, a horizontal slide for the left drawer and a fade for full-screen panels. Use the motion variables in `ui/foundations.css` and the shared Disclosure and Modal components. Keep the native dialog open through exit and only dismiss the topmost dialog on Escape. Disable motion under `prefers-reduced-motion: reduce`. Verify both directions in the playground’s Transitions tab.
+
+## Application shell
+
 These layout dimensions and behaviors are specific to Context Studio.
 
-- A 64px toolbar shows identity, editing mode and document actions. Read system appearance on first launch and persist the user's choice. Keep offline write access explicit.
-- Threads uses a 284px rail, reduced to 256px at 1230px. Group [rows](https://vercel.com/geist/entity) by recency. Preserve subagent disclosure, search by title, path or ID, and ⌘K access.
-- Use the center for the document header, source selector, filters, scrollable entries and [pagination](https://vercel.com/geist/pagination). Source and filter buttons expose pressed state. The playground uses tablist semantics with arrow, Home and End keys. Respect editor container breakpoints at 730px and 550px independently of window width.
-- The 304px inspector holds usage, cache impact and backups. It becomes a drawer at 1140px. Threads becomes a drawer at 820px. Keep overflow local, allow long paths to truncate, retain access to full values and keep close controls visible.
+- Keep the toggle, logo and Context Studio name in the persistent 60px header above both columns. The header also contains the conversation title, info, reload and Save. Follow system appearance, including changes during a session. Show running, dirty, stale or invalid state only when it matters.
+- Use a 284px Threads rail and a drawer below the header at 820px and below. Group rows by recency. Keep subagents collapsed by default and animate their disclosure with the shared transition, respecting reduced motion. Support ⌘K search.
+- Show token estimates without approximation symbols. Pair the active count and limit with a segmented meter up to 144px wide. Keep the full-history total, then All, Messages and Tool outputs with search. Load entries progressively as the user scrolls. Start every entry collapsed. Put editing actions beside the disclosure button and retain text when collapsed. Preserve active read-only content, compacted context and drafts across filters. Keep internal IDs and paths in the info dialog and copy the unabridged values.
+- Keep manual backup and version history in Settings. Use the book icon in development for the component playground. The playground uses tablist semantics with arrow, Home and End keys.

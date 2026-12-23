@@ -1,19 +1,21 @@
-import { Cross, Layers, Moon, Sun, Window } from "@nebutra/icons";
+import { Cross, Layers, Window } from "@nebutra/icons";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 import {
   Badge,
   Button,
   Checkbox,
+  Disclosure,
   IconButton,
   Input,
   Modal,
   SearchInput,
   Select,
   StatusDot,
+  UsageMeter,
 } from "./ui/controls";
 import "./playground.css";
 
-const tabs = ["Controls", "Typography", "Colors", "Materials"] as const;
+const tabs = ["Controls", "Typography", "Colors", "Materials", "Transitions"] as const;
 type Tab = (typeof tabs)[number];
 const sizes = ["small", "medium", "large"] as const;
 const variants = ["primary", "secondary", "tertiary", "danger"] as const;
@@ -117,6 +119,12 @@ function Controls({ open }: { open: () => void }) {
           ))}
         </div>
       </Specimen>
+      <Specimen name="Usage meter">
+        <div className="pg-line">
+          <UsageMeter percent={76.4} />
+          76.4%
+        </div>
+      </Specimen>
       <Specimen name="Dialog">
         <div className="pg-line">
           <Button onClick={open}>
@@ -216,13 +224,69 @@ function Materials() {
   );
 }
 
+function Transitions({ open }: { open: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  return (
+    <>
+      <Specimen name="Collapse">
+        <div className="material-medium pg-disclosure">
+          <Disclosure
+            open={expanded}
+            toggle={() => setExpanded(!expanded)}
+            summary={<span>Toggle details</span>}
+          >
+            <p>Height and chevron rotation change together.</p>
+          </Disclosure>
+        </div>
+        <code>200 ms · cubic-bezier(0.4, 0, 0.2, 1)</code>
+      </Specimen>
+      <Specimen name="Modal">
+        <div className="pg-line">
+          <Button onClick={open}>
+            <Window />
+            Open dialog
+          </Button>
+        </div>
+        <code>300 ms · cubic-bezier(0.175, 0.885, 0.32, 1.1)</code>
+      </Specimen>
+      <Specimen name="Drawer">
+        <div className="pg-line">
+          <Button onClick={() => setDrawer(true)}>Open drawer</Button>
+        </div>
+        <code>500 ms · cubic-bezier(0.32, 0.72, 0, 1)</code>
+        <p>The backdrop fades over 300 ms.</p>
+      </Specimen>
+      <p className="text-copy-13">These examples follow your system’s reduced motion setting.</p>
+      {drawer && (
+        <Modal
+          className="drawer pg-drawer"
+          headingId="pg-drawer-title"
+          close={() => setDrawer(false)}
+        >
+          {(dismiss) => (
+            <div className="modal-body">
+              <div className="detail-heading">
+                <h2 id="pg-drawer-title" className="text-heading-16">
+                  Drawer
+                </h2>
+                <IconButton label="Close drawer" onClick={dismiss}>
+                  <Cross />
+                </IconButton>
+              </div>
+              <p>Press Escape to close.</p>
+            </div>
+          )}
+        </Modal>
+      )}
+    </>
+  );
+}
 interface PlaygroundProps {
-  dark: boolean;
-  toggle: () => void;
   close: () => void;
 }
 
-export function Playground({ dark, toggle, close }: PlaygroundProps) {
+export function Playground({ close }: PlaygroundProps) {
   const [tab, setTab] = useState<Tab>("Controls");
   const [example, setExample] = useState(false);
   function activate(next: Tab) {
@@ -246,69 +310,75 @@ export function Playground({ dark, toggle, close }: PlaygroundProps) {
   return (
     <>
       <Modal className="playground" headingId="pg-title" close={close}>
-        <header className="pg-header">
-          <div className="pg-wrap pg-top">
-            <Layers size={18} />
-            <h1 className="text-heading-16" id="pg-title">
-              Design system
-            </h1>
-            <IconButton label={`Switch to ${dark ? "light" : "dark"} theme`} onClick={toggle}>
-              {dark ? <Sun /> : <Moon />}
-            </IconButton>
-            <IconButton label="Close design system" onClick={close}>
-              <Cross />
-            </IconButton>
-          </div>
-          <div className="pg-wrap pg-tabs" role="tablist" aria-label="Design system examples">
+        {(dismiss) => (
+          <>
+            <header className="pg-header">
+              <div className="pg-wrap pg-top">
+                <Layers size={18} />
+                <h1 className="text-heading-16" id="pg-title">
+                  Design system
+                </h1>
+                <IconButton label="Close design system" onClick={dismiss}>
+                  <Cross />
+                </IconButton>
+              </div>
+              <div className="pg-wrap pg-tabs" role="tablist" aria-label="Design system examples">
+                {tabs.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    role="tab"
+                    className="text-button-14"
+                    id={`pg-${name}`}
+                    aria-selected={name === tab}
+                    tabIndex={name === tab ? 0 : -1}
+                    aria-controls={`pg-view-${name}`}
+                    onKeyDown={switchTab}
+                    onClick={() => activate(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </header>
             {tabs.map((name) => (
-              <button
+              <div
                 key={name}
-                type="button"
-                role="tab"
-                className="text-button-14"
-                id={`pg-${name}`}
-                aria-selected={name === tab}
-                tabIndex={name === tab ? 0 : -1}
-                aria-controls={`pg-view-${name}`}
-                onKeyDown={switchTab}
-                onClick={() => activate(name)}
+                className="pg-wrap pg-view"
+                id={`pg-view-${name}`}
+                role="tabpanel"
+                tabIndex={name === "Controls" ? -1 : 0}
+                aria-labelledby={`pg-${name}`}
+                hidden={tab !== name}
               >
-                {name}
-              </button>
+                {name === "Controls" && <Controls open={() => setExample(true)} />}
+                {name === "Typography" && <Typography />}
+                {name === "Colors" && <Colors />}
+                {name === "Materials" && <Materials />}
+                {name === "Transitions" && <Transitions open={() => setExample(true)} />}
+              </div>
             ))}
-          </div>
-        </header>
-        {tabs.map((name) => (
-          <div
-            key={name}
-            className="pg-wrap pg-view"
-            id={`pg-view-${name}`}
-            role="tabpanel"
-            tabIndex={name === "Controls" ? -1 : 0}
-            aria-labelledby={`pg-${name}`}
-            hidden={tab !== name}
-          >
-            {name === "Controls" && <Controls open={() => setExample(true)} />}
-            {name === "Typography" && <Typography />}
-            {name === "Colors" && <Colors />}
-            {name === "Materials" && <Materials />}
-          </div>
-        ))}
+          </>
+        )}
       </Modal>
       {example && (
         <Modal headingId="pg-sample-heading" close={() => setExample(false)}>
-          <div className="modal-body">
-            <h2 id="pg-sample-heading" className="text-heading-20">
-              Dialog preview
-            </h2>
-            <p>Use Tab to move between actions or Escape to close.</p>
-          </div>
-          <div className="modal-actions">
-            <Button onClick={() => setExample(false)}>Cancel</Button>
-            <Button variant="primary" onClick={() => setExample(false)}>
-              Done
-            </Button>
-          </div>
+          {(dismiss) => (
+            <>
+              <div className="modal-body">
+                <h2 id="pg-sample-heading" className="text-heading-20">
+                  Dialog preview
+                </h2>
+                <p>Use Tab to move between actions or Escape to close.</p>
+              </div>
+              <div className="modal-actions">
+                <Button onClick={dismiss}>Cancel</Button>
+                <Button variant="primary" onClick={dismiss}>
+                  Done
+                </Button>
+              </div>
+            </>
+          )}
         </Modal>
       )}
     </>

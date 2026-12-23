@@ -1,4 +1,4 @@
-import { MagnifyingGlass, RefreshClockwise } from "@nebutra/icons";
+import { MagnifyingGlass } from "@nebutra/icons";
 import { Button, EmptyState } from "./ui/controls";
 
 export function StudioMark() {
@@ -61,17 +61,7 @@ function ThreadLayers() {
   );
 }
 
-export function Welcome({
-  search,
-  empty,
-  refresh,
-  offline,
-}: {
-  search: () => void;
-  empty: boolean;
-  refresh: () => void;
-  offline: boolean;
-}) {
+export function Welcome({ search, empty }: { search: () => void; empty: boolean }) {
   return (
     <div id="emptyEditor">
       <EmptyState
@@ -79,18 +69,11 @@ export function Welcome({
         title={empty ? "No threads yet" : "Open a thread"}
         description={
           empty
-            ? "Start a conversation in Codex, then refresh to see it here."
-            : offline
-              ? "Choose an idle Codex thread to edit its local history."
-              : "Select a Codex thread to inspect its context, preview edits, and manage backups."
+            ? "Start a conversation in Codex and it will appear here."
+            : "Choose a conversation to view and edit its current context."
         }
       >
-        {empty ? (
-          <Button onClick={refresh}>
-            <RefreshClockwise />
-            Refresh threads
-          </Button>
-        ) : (
+        {!empty && (
           <Button variant="primary" onClick={search}>
             <MagnifyingGlass />
             Search threads<kbd>⌘ K</kbd>

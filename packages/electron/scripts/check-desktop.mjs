@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { setTimeout as delay } from "node:timers/promises";
 import { zstdCompressSync } from "node:zlib";
 import electronPath from "electron";
 import { _electron as electron } from "playwright-core";
@@ -33,7 +34,34 @@ function seed() {
   db.exec(
     "CREATE TABLE threads(id TEXT, name TEXT); INSERT INTO threads VALUES('sample','Fixture title')",
   );
+  db.exec(
+    "INSERT INTO threads VALUES('child','Compacted subagent'); CREATE TABLE thread_spawn_edges(parent_thread_id TEXT, child_thread_id TEXT, status TEXT); INSERT INTO thread_spawn_edges VALUES('sample','child','completed')",
+  );
   db.close();
+  const message = (role, text) => ({
+    type: "message",
+    role,
+    content: [{ type: "input_text", text }],
+  });
+  const child = [
+    { type: "session_meta", payload: { id: "child" } },
+    { type: "response_item", payload: message("user", "Before compaction") },
+    {
+      type: "compacted",
+      payload: {
+        replacement_history: [
+          message("developer", "Protected context"),
+          message("user", "Compacted prompt"),
+        ],
+      },
+    },
+    { type: "response_item", payload: message("user", "Current prompt") },
+  ];
+  fs.writeFileSync(
+    path.join(sessions, "child.jsonl"),
+    `${child.map((record) => JSON.stringify(record)).join("\n")}\n`,
+  );
+
   return lines;
 }
 
@@ -63,9 +91,19 @@ async function checkDraftGuard(app, page) {
 
 async function checkLayout(page, width) {
   await page.setViewportSize({ width, height: 900 });
-  await page.waitForFunction((expected) => window.innerWidth === expected, width);
+  await page.waitForFunction(
+    (expected) =>
+      window.innerWidth === expected && Boolean(document.querySelector("aside")) === expected > 820,
+    width,
+  );
   const overflow = await page.evaluate(async () => {
     await document.fonts.ready;
+    await Promise.allSettled(
+      document
+        .querySelector(".workspace")
+        .getAnimations()
+        .map((animation) => animation.finished),
+    );
     const viewport = document.documentElement.clientWidth;
     const problems = [];
     for (const element of document.querySelectorAll("html, body, #root, header, main")) {
@@ -87,6 +125,11 @@ async function checkLayout(page, width) {
 async function checkEscape(page, trigger, content) {
   await page.locator(trigger).press("Enter");
   await page.locator(content).waitFor();
+  if (trigger === "#toggleThreads") {
+    const header = await page.locator(".document-bar").boundingBox();
+    const drawer = await page.locator("dialog.drawer").boundingBox();
+    assert.ok(drawer.y >= header.y + header.height);
+  }
   await page.keyboard.press("Tab");
   await page.keyboard.press("Escape");
   await page.locator(content).waitFor({ state: "hidden" });
@@ -94,43 +137,69 @@ async function checkEscape(page, trigger, content) {
 }
 
 async function checkAppearance(page) {
-  const theme = () => page.locator("html").getAttribute("data-theme");
-  const initialTheme = await theme();
-  assert.ok(["light", "dark"].includes(initialTheme));
-  for (const width of [768, 1440]) {
-    await checkLayout(page, width);
-    await page.locator("#themeToggle").press("Space");
-    assert.equal(await theme(), initialTheme === "light" ? "dark" : "light");
-    await checkLayout(page, width);
-    await page.click("#themeToggle");
-    assert.equal(await theme(), initialTheme);
-    if (width === 768) {
-      await checkEscape(page, "#toggleThreads", "#searchInput");
-      await checkEscape(page, "#toggleInspector", "#restoreButton");
+  for (const width of [420, 768, 1440]) {
+    for (const colorScheme of ["dark", "light"]) {
+      await page.emulateMedia({ colorScheme });
+      await page.locator(`html[data-theme="${colorScheme}"]`).waitFor();
+      await checkLayout(page, width);
     }
+    if (width <= 768) await checkEscape(page, "#toggleThreads", "#searchInput");
   }
-  await page.click("#playgroundButton");
-  await page.getByRole("button", { name: /Open Dialog/i }).click();
-  await page.locator("#pg-sample-heading").waitFor();
+  assert.equal(
+    await page
+      .locator("#offlineButton,#themeToggle,#playgroundButton,.pagination,#filePath,#threadId")
+      .count(),
+    0,
+  );
+  await checkEscape(page, '[aria-label="Conversation info"]', "#info-title");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Conversation info" }).click();
+  assert.equal(
+    await page
+      .locator("dialog")
+      .evaluate((el) => getComputedStyle(el).transitionDuration.split(", ")[0]),
+    "0s",
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  assert.equal(
+    await page
+      .locator(".info-row code")
+      .allTextContents()
+      .then((values) => values.includes(file)),
+    true,
+  );
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value) => {
+          window.copied = value;
+        },
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Copy JSONL file path" }).click();
+  assert.equal(await page.evaluate(() => window.copied), file);
   await page.keyboard.press("Escape");
-  await page.locator("#pg-sample-heading").waitFor({ state: "hidden" });
-  await page.getByRole("tab", { name: "Controls" }).press("ArrowRight");
-  assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Typography");
+  await page.locator("#info-title").waitFor({ state: "hidden" });
+  await checkEscape(page, "#settingsButton", "#settings-title");
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready;
+    await Promise.allSettled(
+      document
+        .querySelector(".workspace")
+        .getAnimations()
+        .map((animation) => animation.finished),
+    );
     return Array.from(document.fonts)
       .filter((font) => font.status === "loaded")
       .map((font) => font.family);
   });
   assert.ok(fonts.includes("Geist") && fonts.includes("Geist Mono"));
-  await page.keyboard.press("End");
-  await page.locator(".pg-materials").waitFor();
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(() => document.activeElement?.id === "playgroundButton");
   await page.keyboard.press("Meta+k");
   await page.waitForFunction(() => document.activeElement?.id === "searchInput");
   const thread = page.getByRole("button", { name: /Fixture title/ });
   await thread.press("Enter");
+  await page.locator(".entry-card .ui-disclosure-trigger").first().click();
   await page.locator("textarea").first().waitFor();
 }
 
@@ -139,40 +208,101 @@ async function exercise(app, lines) {
   page.setDefaultTimeout(6000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].hide());
+  await app.evaluate(({ BrowserWindow }) => {
+    const [editor] = BrowserWindow.getAllWindows();
+    editor.webContents.setBackgroundThrottling(false);
+    editor.hide();
+  });
+  const toggle = page.getByRole("button", { name: "Expand 1 subagent" });
+  await toggle.waitFor();
+  const child = page.getByRole("button", { name: /Compacted subagent/ });
+  assert.equal(await child.count(), 0);
+  await toggle.click();
+  await child.click();
+  const toggles = page.locator(".entry-card .ui-disclosure-trigger");
+  await toggles.first().waitFor();
+  assert.equal(await page.locator('.entry-card [aria-expanded="true"]').count(), 0);
+  assert.equal(await page.locator(".entry-card textarea,.entry-card .locked-text").count(), 0);
+  for (const button of await toggles.all()) await button.click();
+  await page.getByText("Protected context", { exact: true }).waitFor();
+  assert.deepEqual(
+    await page.locator("textarea").evaluateAll((nodes) => nodes.map((n) => n.value)),
+    ["Compacted prompt", "Current prompt"],
+  );
+  assert.ok(await page.locator("#historyTokens").isVisible());
   await page.getByText("Fixture title", { exact: true }).first().click();
+
   const first = page.locator("textarea").first();
+  await page.locator("#fileTitle").filter({ hasText: "Fixture title" }).waitFor();
+  assert.equal(await toggles.first().getAttribute("aria-expanded"), "false");
+  const card = page.locator(".entry-card").first();
+  await card.getByRole("button", { name: "Delete entry" }).click();
+  assert.equal(await toggles.first().getAttribute("aria-expanded"), "false");
+  await card.getByRole("button", { name: "Undo deletion" }).click();
+  await toggles.first().press("Enter");
   assert.equal(await first.inputValue(), "Message 0");
+  await page.click("#toggleThreads");
+  assert.ok(await page.locator("#studioTitle").isVisible());
+  await page.click("#toggleThreads");
+  assert.ok(!(await page.locator(".usage-line").innerText()).includes("Context"));
+  assert.ok(!(await page.locator("#editorContent").innerText()).includes("\u2248"));
   await checkAppearance(page);
   await first.fill("Local draft");
+  await toggles.first().press("Space");
+  assert.equal(await toggles.first().getAttribute("aria-expanded"), "false");
+  await first.waitFor({ state: "hidden" });
+  await toggles.first().click();
+  assert.equal(await first.inputValue(), "Local draft");
+  await page.click("#reloadButton");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.locator("#confirm-title").waitFor({ state: "hidden" });
+  assert.equal(await first.inputValue(), "Local draft");
   await checkLayout(page, 768);
   await checkLayout(page, 1440);
-  await page.click("[data-page-action=next]");
-  assert.equal(await first.inputValue(), "Message 40");
-  await page.click("[data-page-action=prev]");
+  await page.locator("#entryList").evaluate((list) => {
+    list.scrollTop = list.scrollHeight;
+  });
+  await toggles.nth(41).click();
+  assert.equal(
+    await page.locator(".entry-card").nth(41).locator("textarea").inputValue(),
+    "Message 41",
+  );
   await page.click("[data-filter=tool-output]");
   await page.click("[data-filter=all]");
   assert.equal(await first.inputValue(), "Local draft");
-  assert.ok(await page.isDisabled("#saveButton"));
+  assert.ok(await page.isEnabled("#saveButton"));
   await checkDraftGuard(app, page);
-  await checkEscape(page, "#offlineButton", "#offlineInput");
-  assert.ok(await page.isDisabled("#saveButton"));
-  await page.click("#offlineButton");
-  await page.fill("#offlineInput", "EDIT");
-  await page.click("#confirmOffline");
-  await page.waitForSelector("#saveButton:enabled");
-  await checkEscape(page, "#saveButton", "#idleConfirm");
+  await page.click("#settingsButton");
+  assert.ok(await page.isDisabled("#backupButton"));
+  await page.keyboard.press("Escape");
+  await page.locator("#settings-title").waitFor({ state: "hidden" });
   assert.equal(await first.inputValue(), "Local draft");
-  assert.equal(fs.readFileSync(file, "utf8"), lines.join(""));
   await page.click("#saveButton");
-  assert.ok(await page.isDisabled("#confirmSave"));
-  await page.check("#idleConfirm");
-  await page.click("#confirmSave");
-  await page.waitForSelector("#restoreButton:enabled");
+  await page.getByText("Changes saved.", { exact: true }).waitFor();
   assert.match(fs.readFileSync(file, "utf8"), /Local draft/);
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.click("#restoreButton");
+  await page.click("#settingsButton");
+  await page.click("#backupButton");
+  await page.getByText("Manual backup", { exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#settings-title").waitFor({ state: "hidden" });
+  await first.fill("Second edit");
+  // Respect the history engine’s quiet period after the first save.
+  await delay(Math.max(0, fs.statSync(file).mtimeMs + 2550 - Date.now()));
+  await page.keyboard.press("Meta+s");
+  await page.waitForFunction(() => !document.querySelector("#dirtyBadge"));
+  assert.match(fs.readFileSync(file, "utf8"), /Second edit/);
+  await page.click("#settingsButton");
+  await page.getByText("Automatic backup", { exact: true }).waitFor();
+  await page
+    .locator("li")
+    .filter({ hasText: "Original" })
+    .getByRole("button", { name: "Restore" })
+    .click();
+  await page.getByRole("button", { name: "Restore version" }).click();
   await page.getByText("Backup restored.", { exact: true }).waitFor();
+  assert.equal(await page.getByText("Automatic backup", { exact: true }).count(), 2);
+  await page.keyboard.press("Escape");
+  await page.locator("#settings-title").waitFor({ state: "hidden" });
   assert.equal(await first.inputValue(), "Message 0");
   assert.equal(fs.readFileSync(file, "utf8"), lines.join(""));
   await first.fill("Local draft");
@@ -217,7 +347,7 @@ try {
   });
   await exercise(app, lines);
   console.log(
-    "PASS SQLite discovery, both themes at 768/1440px, playground, Geist fonts, keyboard navigation, Escape and focus return, filters, pagination, close/quit, offline save/restore and stale draft after compressed fork",
+    "PASS SQLite discovery, system themes at 420/768/1440px, conversation info, Geist fonts, reduced motion, entry disclosures, keyboard navigation, Escape and focus return, filters, infinite scroll, close/quit, settings, versioned save/restore and stale draft after compressed fork",
   );
 } finally {
   if (app) {

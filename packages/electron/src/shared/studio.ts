@@ -46,14 +46,6 @@ export interface Entry {
   textLength?: number;
   sourceLabel?: string;
 }
-export interface PrefixSegment {
-  key: string;
-  label: string;
-  tokens: number;
-  editId: string | null;
-  deleteId: string | null;
-}
-type Usage = { input_tokens: number; cached_input_tokens: number; output_tokens: number };
 export interface Summary {
   path: string;
   size: number;
@@ -78,21 +70,17 @@ export interface Summary {
   entries: Entry[];
   validation: { ok: boolean; issues: { code: string; severity: string; line?: number }[] };
   contextStats: {
-    hasCompaction: boolean;
     activeVisibleTokens: number;
-    prefixSegments: PrefixSegment[];
   };
   tokenStats: { editableTokens: number; allVisibleTokens: number };
   usage?: {
-    last_token_usage?: Usage;
-    reference_input_usage?: Usage;
-    total_token_usage?: Usage;
+    input?: number;
     model_context_window?: number;
   } | null;
 }
 export interface Backup {
   id: string;
-  kind: "original" | "manual";
+  kind: "original" | "manual" | "automatic";
   createdAt: string;
   size: number;
 }
@@ -102,8 +90,6 @@ export type Snapshot = FileRequest & { expectedHash: string };
 export type Save = Snapshot & { patches: Patch[]; deletions: string[] };
 export type Restore = Snapshot & { threadId: string; backupId: string };
 export interface Studio {
-  config(): Promise<{ directWriteEnabled: boolean }>;
-  enableOffline(confirmation: string): Promise<{ directWriteEnabled: boolean }>;
   rollouts(): Promise<{ rollouts: Rollout[] }>;
   open(request: FileRequest): Promise<Summary>;
   entry(request: FileRequest & { entryId: string }): Promise<{ id: string; text: string }>;

@@ -4,6 +4,7 @@ paths:
   - lib/rollout.mjs
   - lib/transcript.mjs
   - lib/backups.mjs
+  - lib/studio.mjs
   - lib/safe-replace.mjs
   - lib/shared-history.mjs
   - server.mjs
@@ -11,7 +12,7 @@ paths:
 
 # Save, backup and restore
 
-[Server routes](../../../server.mjs) require offline editing for save and restore. Preview can create manual backups. Check [launch modes](../hosts.md) for disabled controls.
+Electron and its live browser renderer perform conflict checks on each write. The [legacy reference](../../../server.mjs) keeps its separate preview switch. Check [launch modes](../hosts.md) for disabled controls.
 
 For an indexed chat, Save and Restore change the current rollout JSONL and that segment’s rows in `thread_history_1.sqlite`. They read `state_5.sqlite` to verify the active path. Legacy sessions use the file alone. See [what Codex reads on resume](../history/model-context.md) and [how transcript sync works](transcript.md).
 
@@ -21,9 +22,9 @@ For an indexed chat, Save and Restore change the current rollout JSONL and that 
 
 ## Backups and restore
 
-The save route passes `ensureOriginalBackup` to save. It keeps the first original per session path. Indexed backups include a hashed `.index.json` sidecar containing just this segment's items and turns. Indexed restore refuses older file-only backups, so the first synced save keeps a restorable version alongside any older original. Later intermediate states require manual backups. Calling `safeSave` directly without that writer creates a sibling file backup instead.
+Both React hosts use `createVersion` before a save or restore. The first version is the original, then automatic versions retain intermediate states. Manual backups are available in Settings. The legacy browser save route passes `ensureOriginalBackup` to save. It keeps the first original per session path. Indexed backups include a hashed `.index.json` sidecar containing just this segment's items and turns. Indexed restore refuses older file-only backups, so the first synced save keeps a restorable version alongside any older original. Only the legacy reference requires manual backups for intermediate states. Calling `safeSave` directly without that writer creates a sibling file backup instead.
 
-[readBackup](../../../lib/backups.mjs) resolves a version from metadata and checks directory containment, length, digest, structure and thread ID. Restore also checks the target hash and idle state, requires matching history mode and base, then validates the shared prefix. Restore replaces the current file without automatically preserving an intermediate version.
+[readBackup](../../../lib/backups.mjs) resolves a version from metadata and checks directory containment, length, digest, structure and thread ID. Restore also checks the target hash and idle state, requires matching history mode and base, then validates the shared prefix. Only the legacy reference restores without an automatic recovery point.
 
 ## Replacement
 

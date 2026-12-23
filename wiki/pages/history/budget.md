@@ -2,6 +2,7 @@
 summary: "Reconcile visible, active and measured tokens. Debug prefix reuse, archived edits and tool pair deletion estimates."
 paths:
   - lib/rollout.mjs
+  - packages/electron/src/renderer/budget.ts
   - public/prefix-reuse.js
   - public/app.js
 ---
@@ -9,6 +10,10 @@ paths:
 # Token estimates and prefix reuse
 
 [deriveContextStats](../../../lib/rollout.mjs) estimates active history from the latest compacted base plus eligible later response items. `tokenStats.allVisibleTokens` includes earlier transcript cards. Summing cards double counts some compacted material and misses items without cards.
+
+The [React estimate](../../../packages/electron/src/renderer/budget.ts) adds the active draft token difference to the last measured input or the local active estimate, and separately to full history. The React hosts omit cache analysis and inactive entries.
+
+## Legacy browser reference
 
 [renderBudget](../../../public/app.js) keeps the difference between active history and represented active cards, then adds edited card estimates. Filters only change what is displayed. Compare the last positive input usage with the original active estimate to understand the residual attributed to other input. That residual cannot identify inherited messages or reconstruct the next model request.
 

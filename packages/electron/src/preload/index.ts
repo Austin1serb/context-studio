@@ -9,8 +9,6 @@ function invoke<K extends keyof Studio>(
 }
 
 const studio: Studio = {
-  config: () => invoke("config"),
-  enableOffline: (confirmation) => invoke("enableOffline", confirmation),
   rollouts: () => invoke("rollouts"),
   open: (request) => invoke("open", request),
   entry: (request) => invoke("entry", request),

@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Backup, Entry, Rollout, Summary } from "../shared/studio";
 
+export interface Confirmation {
+  title: string;
+  description: string;
+  action: string;
+  accept: () => void;
+  close: () => void;
+}
 export interface Draft {
   edits: Map<string, string>;
   deletions: Set<string>;
@@ -61,7 +68,7 @@ export function useStudio() {
   const [backups, setBackups] = useState<Backup[]>([]);
   const [items, setItems] = useState<Rollout[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [offline, setOffline] = useState(false);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const { notice, notify, fail } = useToasts();
@@ -69,13 +76,6 @@ export function useStudio() {
   useDirtyGuard(dirty);
   const polling = useRef(false);
   const generation = useRef(0);
-
-  useEffect(() => {
-    window.studio
-      .config()
-      .then((data) => setOffline(data.directWriteEnabled))
-      .catch(fail);
-  }, [fail]);
 
   // Typing must cancel a pending automatic reload, but not a backup listing.
   const backupRequest = useRef(0);
@@ -190,8 +190,15 @@ export function useStudio() {
   }
 
   function open({ path }: { path: string }) {
-    if (dirty && !window.confirm("Discard your unsaved changes?")) return;
-    void run(async () => replace(await window.studio.open({ path }), true));
+    const load = () => void run(async () => replace(await window.studio.open({ path }), true));
+    if (!dirty) return load();
+    setConfirmation({
+      title: "Discard unsaved changes?",
+      description: "Your edits to this conversation will be lost.",
+      action: "Discard changes",
+      accept: load,
+      close: () => setConfirmation(null),
+    });
   }
 
   function backup() {
@@ -209,26 +216,27 @@ export function useStudio() {
 
   const stale = Boolean(current?.stale);
   const idle = Boolean(current?.status.idle && !busy && !stale);
-  const canSave = Boolean(offline && idle && dirty && current?.validation.ok);
-  const canRestore = Boolean(offline && idle && !dirty && backups.length && !current?.historyError);
+  const canSave = Boolean(idle && dirty && current?.validation.ok && !current.historyError);
+  const canRestore = Boolean(idle && !dirty && backups.length && !current?.historyError);
 
   function restore(backupId: string) {
     if (!current || !canRestore || !backupId) return;
-    if (
-      !window.confirm(
-        "Replace this thread with the selected backup? This will overwrite the current version without making another backup.",
-      )
-    )
-      return;
-    void run(async () => {
-      const result = await window.studio.restore({
-        path: current.path,
-        expectedHash: current.hash,
-        threadId: current.meta.threadId,
-        backupId,
-      });
-      replace(result.summary, false);
-      notify("Backup restored.", true);
+    setConfirmation({
+      title: "Restore this version?",
+      description: "The current conversation will be backed up before it is replaced.",
+      action: "Restore version",
+      close: () => setConfirmation(null),
+      accept: () =>
+        void run(async () => {
+          const result = await window.studio.restore({
+            path: current.path,
+            expectedHash: current.hash,
+            threadId: current.meta.threadId,
+            backupId,
+          });
+          replace(result.summary, false);
+          notify("Backup restored.", true);
+        }),
     });
   }
 
@@ -242,18 +250,8 @@ export function useStudio() {
         deletions: [...draft.deletions],
       });
       replace(result.summary, false);
-      notify(
-        result.synced
-          ? "Saved and synced to the local Codex transcript."
-          : `Saved. Original backup: ${result.backupPath}`,
-      );
+      notify("Changes saved.");
     });
-  }
-
-  function enableOffline(confirmation: string) {
-    void run(async () =>
-      setOffline((await window.studio.enableOffline(confirmation)).directWriteEnabled),
-    );
   }
 
   return {
@@ -262,8 +260,8 @@ export function useStudio() {
     items,
     error,
     notice,
+    confirmation,
     busy,
-    offline,
     idle,
     dirty,
     stale,
@@ -271,6 +269,6 @@ export function useStudio() {
     canRestore,
     backups,
     draft,
-    actions: { open, refresh, backup, restore, save, edit, toggleDeletion, enableOffline, fail },
+    actions: { open, backup, restore, save, edit, toggleDeletion, fail },
   };
 }

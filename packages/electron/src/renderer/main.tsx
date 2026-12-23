@@ -1,90 +1,39 @@
 import {
   BookOpen,
-  ClockRewind,
   Cross,
-  Eye,
   FloppyDisk,
-  Pencil,
+  Information,
   RefreshClockwise,
+  SettingsGear,
   SidebarLeft,
-  SidebarRight,
 } from "@nebutra/icons";
-import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { ConfirmationDialog, ConversationInfo, Settings } from "./Details";
 import { Editor } from "./Editor";
-import { Inspector } from "./Inspector";
-import { Playground } from "./Playground";
 import { Sidebar } from "./Sidebar";
-import { Badge, Button, IconButton, Modal, ThemeToggle } from "./ui/controls";
+import { Badge, Button, IconButton, Modal } from "./ui/controls";
 import { useStudio } from "./useStudio";
 import { StudioMark, Welcome } from "./Welcome";
 import "./styles.css";
 
-const browserDev = import.meta.env.DEV && import.meta.env.MODE === "browser";
-if (browserDev) {
+if (import.meta.env.DEV && import.meta.env.MODE === "browser") {
   window.studio = (await import("./browser")).browserStudio;
 }
+const Playground = import.meta.env.DEV
+  ? lazy(async () => ({ default: (await import("./Playground")).Playground }))
+  : null;
 
-const themeKey = "context-studio-theme";
-function useTheme() {
-  const [dark, setDark] = useState(
-    () =>
-      (localStorage.getItem(themeKey) ??
-        (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")) === "dark",
-  );
-  useLayoutEffect(() => {
-    const theme = dark ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem(themeKey, theme);
-  }, [dark]);
-  return { dark, toggle: () => setDark(!dark) };
-}
-function useCompact(width: number) {
-  const [media] = useState(() => matchMedia(`(max-width: ${width}px)`));
-  const [compact, setCompact] = useState(media.matches);
+function useMedia(query: string) {
+  const [media] = useState(() => matchMedia(query));
+  const [matches, setMatches] = useState(media.matches);
   useEffect(() => {
-    function update() {
-      setCompact(media.matches);
-    }
+    const update = () => setMatches(media.matches);
     media.addEventListener("change", update);
+    update();
     return () => media.removeEventListener("change", update);
   }, [media]);
-  return compact;
-}
-
-function Panel({
-  side,
-  compact,
-  show,
-  close,
-  children,
-}: {
-  side: "left" | "right";
-  compact: boolean;
-  show: boolean;
-  close: () => void;
-  children: ReactNode;
-}) {
-  const name = side === "left" ? "Threads" : "Inspector";
-  if (!compact)
-    return (
-      <aside hidden={!show} className={`panel-${side}`} aria-label={name}>
-        {children}
-      </aside>
-    );
-  if (!show) return null;
-  return (
-    <Modal className={`drawer drawer-${side}`} headingId="drawerLabel" close={close}>
-      <div className="drawer-bar">
-        <strong id="drawerLabel">{name}</strong>
-        <IconButton label="Close panel" onClick={close}>
-          <Cross />
-        </IconButton>
-      </div>
-      <div className={`panel-${side}`}>{children}</div>
-    </Modal>
-  );
+  return matches;
 }
 
 function App() {
@@ -96,236 +45,205 @@ function App() {
     items,
     error,
     notice,
-    offline,
+    confirmation,
     busy,
     idle,
     dirty,
-    stale,
     canSave,
     canRestore,
     actions,
   } = useStudio();
-  const theme = useTheme();
-  const [dialog, setDialog] = useState<"offline" | "save" | null>(null);
-  const [playground, setPlayground] = useState(false);
-  const active = items?.find((i) => i.path === current?.path);
+  const dark = useMedia("(prefers-color-scheme: dark)");
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
+  const narrow = useMedia("(max-width: 820px)");
+  const [hidden, setHidden] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [panel, setPanel] = useState<"settings" | "info" | "playground" | null>(null);
+  const active = items?.find((item) => item.path === current?.path);
   const title = active?.title || current?.title || "Untitled thread";
-  const narrow = useCompact(820);
-  const medium = useCompact(1140);
-  const [hideThreads, setHideThreads] = useState(false);
-  const [hideInspector, setHideInspector] = useState(false);
-  const [drawer, setDrawer] = useState<"left" | "right" | null>(null);
-  const threads = narrow ? drawer === "left" : !hideThreads;
-  const inspector = medium ? drawer === "right" : !hideInspector;
-  const close = () => setDrawer(null);
+  const close = () => setPanel(null);
   useEffect(() => {
-    if ((!narrow && drawer === "left") || (!medium && drawer === "right")) setDrawer(null);
-  }, [narrow, medium, drawer]);
+    if (!narrow) setDrawer(false);
+  }, [narrow]);
   function search() {
-    if (narrow) setDrawer("left");
-    else setHideThreads(false);
+    if (narrow) setDrawer(true);
+    else setHidden(false);
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#searchInput")?.select());
   }
   useEffect(() => {
-    function shortcut(e: KeyboardEvent) {
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.key.toLowerCase() === "k" &&
-        !document.querySelector("dialog[open]")
-      ) {
-        e.preventDefault();
-        search();
+    function shortcut(event: KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey) || document.querySelector("dialog[open]")) return;
+      switch (event.key.toLowerCase()) {
+        case "k":
+          event.preventDefault();
+          search();
+          break;
+        case "s":
+          event.preventDefault();
+          actions.save();
+          break;
+        case ",":
+          event.preventDefault();
+          setPanel("settings");
+          break;
       }
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   });
-  return (
+
+  const side = (dismiss?: () => void) => (
     <>
-      <header className="topbar">
-        <div className="brand">
+      {dismiss && (
+        <IconButton className="drawer-close" label="Close panel" onClick={dismiss}>
+          <Cross />
+        </IconButton>
+      )}
+      <Sidebar
+        items={items}
+        active={current?.path}
+        error={error}
+        busy={busy}
+        open={(item) => {
+          actions.open(item);
+          dismiss?.();
+        }}
+      />
+      <div className="sidebar-footer">
+        <Button
+          variant="tertiary"
+          size="small"
+          id="settingsButton"
+          onClick={() => setPanel("settings")}
+        >
+          <SettingsGear /> Settings
+        </Button>
+        {Playground && (
           <IconButton
-            id="toggleThreads"
-            aria-expanded={threads}
-            label="Toggle threads"
-            onClick={() => (narrow ? setDrawer("left") : setHideThreads(!hideThreads))}
+            id="playgroundButton"
+            label="Design system"
+            onClick={() => setPanel("playground")}
           >
-            <SidebarLeft size={18} />
+            <BookOpen />
           </IconButton>
-          <span className="divider" />
+        )}
+      </div>
+    </>
+  );
+  const message = notice && (
+    <div role="status" id="toast" className={`material-menu toast ${notice.error ? "error" : ""}`}>
+      {notice.text}
+    </div>
+  );
+  return (
+    <main className="workspace" data-compact={narrow} data-collapsed={hidden}>
+      <header className="document-bar">
+        <IconButton
+          id="toggleThreads"
+          aria-expanded={narrow ? drawer : !hidden}
+          label="Toggle threads"
+          onClick={() => (narrow ? setDrawer(true) : setHidden(!hidden))}
+        >
+          <SidebarLeft size={18} />
+        </IconButton>
+        <div className="brand">
           <StudioMark />
-          <h1 className="text-heading-16">Context Studio</h1>
-          <Badge
-            id="modeLabel"
-            tone={offline ? "amber" : "gray"}
-            title={
-              offline
-                ? "Keep Codex closed until you quit Context Studio."
-                : "Save and restore disabled. Manual backups are available."
-            }
-          >
-            {offline ? <Pencil size={12} /> : <Eye size={14} />}{" "}
-            {offline ? "Offline editing" : "Preview"}
-          </Badge>
+          <h1 className="text-heading-16" id="studioTitle">
+            Context Studio
+          </h1>
         </div>
-        <div className="top-actions">
-          {dirty && (
-            <span id="dirtyBadge" className="text-label-13">
-              <span />
-              Unsaved changes
-            </span>
-          )}
-          {!offline && (
-            <Button
-              size="small"
-              id="offlineButton"
-              onClick={() => setDialog("offline")}
-              disabled={busy || browserDev}
-              aria-label="Enable offline editing"
-              title={
-                browserDev
-                  ? "Open the desktop app to enable offline editing"
-                  : "Enable offline editing"
-              }
-            >
-              <Pencil size={14} />
-              <span>Enable offline editing</span>
-            </Button>
-          )}
-          {current && (
-            <>
-              <Button
-                size="small"
-                id="backupButton"
-                disabled={!idle}
-                onClick={actions.backup}
-                title="Create a backup"
-                aria-label="Back up"
-              >
-                <ClockRewind size={15} />
-                <span>Back up</span>
-              </Button>
+        {current && (
+          <>
+            <div className="document-title">
+              <h2 className="text-heading-16" id="fileTitle" title={title}>
+                {title}
+              </h2>
+              <IconButton label="Conversation info" onClick={() => setPanel("info")}>
+                <Information size={16} />
+              </IconButton>
+              {!current.status.idle && <Badge tone="amber">Running</Badge>}
+            </div>
+            <div className="document-actions">
+              {dirty && (
+                <span id="dirtyBadge" title="Unsaved changes">
+                  Unsaved changes
+                </span>
+              )}
               <IconButton
                 id="reloadButton"
-                label="Reload thread"
+                label="Reload conversation"
                 disabled={busy}
                 onClick={() => actions.open(current)}
               >
-                <RefreshClockwise />
+                <RefreshClockwise size={16} />
               </IconButton>
               <Button
-                size="small"
                 id="saveButton"
                 variant="primary"
-                title={offline ? "Save changes" : "Close Codex and enable offline editing to save."}
-                aria-label="Save changes"
+                size="small"
                 disabled={!canSave}
-                onClick={() => setDialog("save")}
+                onClick={actions.save}
+                title="Save changes (⌘S)"
               >
                 <FloppyDisk size={14} />
-                <span>Save changes</span>
+                <span>Save</span>
               </Button>
-            </>
-          )}
-          <span className="divider" />
-          <ThemeToggle {...theme} />
-          {current && (
-            <IconButton
-              id="toggleInspector"
-              label="Toggle inspector"
-              aria-expanded={inspector}
-              onClick={() => (medium ? setDrawer("right") : setHideInspector(!hideInspector))}
-            >
-              <SidebarRight size={18} />
-            </IconButton>
-          )}
-        </div>
-      </header>
-      <main className="workspace">
-        <Panel side="left" compact={narrow} show={threads} close={close}>
-          <Sidebar
-            items={items}
-            active={current?.path}
-            error={error}
-            refresh={() => void actions.refresh()}
-            open={(item) => {
-              actions.open(item);
-              close();
-            }}
-            busy={busy}
-          />
-          <div className="sidebar-footer">
-            <Button
-              variant="tertiary"
-              size="small"
-              id="playgroundButton"
-              onClick={() => setPlayground(true)}
-            >
-              <BookOpen />
-              Design system
-            </Button>
-          </div>
-        </Panel>
-        <section className="editor" aria-label="Thread editor">
-          {current ? (
-            <Editor
-              key={revision}
-              doc={current}
-              title={title}
-              subagent={Boolean(active?.isSubagent)}
-              draft={draft}
-              busy={busy}
-              edit={actions.edit}
-              toggleDeletion={actions.toggleDeletion}
-              fail={actions.fail}
-            />
-          ) : (
-            <Welcome
-              search={search}
-              offline={offline}
-              empty={items?.length === 0}
-              refresh={() => void actions.refresh()}
-            />
-          )}
-        </section>
-        {current && (
-          <Panel side="right" compact={medium} show={inspector} close={close}>
-            <Inspector
-              current={current}
-              stale={stale}
-              {...draft}
-              backups={backups}
-              canRestore={canRestore}
-              restore={actions.restore}
-            />
-          </Panel>
+            </div>
+          </>
         )}
-      </main>
-      {notice && (
-        <div
-          role="status"
-          id="toast"
-          className={`material-menu toast ${notice.error ? "error" : ""} ${notice.centered ? "centered" : ""}`}
+      </header>
+      {narrow ? (
+        drawer && (
+          <Modal className="drawer" headingId="thread-heading" close={() => setDrawer(false)}>
+            {side}
+          </Modal>
+        )
+      ) : (
+        <aside className="panel-left" aria-label="Threads" inert={hidden} aria-hidden={hidden}>
+          <div className="sidebar-inner">{side()}</div>
+        </aside>
+      )}
+      <section className="editor" aria-label="Thread editor">
+        {current ? (
+          <Editor
+            key={revision}
+            doc={current}
+            draft={draft}
+            busy={busy}
+            edit={actions.edit}
+            toggleDeletion={actions.toggleDeletion}
+            fail={actions.fail}
+          />
+        ) : (
+          <Welcome search={search} empty={items?.length === 0} />
+        )}
+      </section>
+      {panel !== "settings" && message}
+      {current && panel === "info" && <ConversationInfo doc={current} close={close} />}
+      {panel === "settings" && (
+        <Settings
+          title={current ? title : null}
+          close={close}
+          idle={idle}
+          dirty={dirty}
+          backups={backups}
+          canRestore={canRestore}
+          backup={actions.backup}
+          restore={actions.restore}
         >
-          {notice.text}
-        </div>
+          {message}
+        </Settings>
       )}
-      {dialog && (
-        <ConfirmDialog
-          mode={dialog}
-          doc={current}
-          draft={draft}
-          title={title}
-          canSave={canSave}
-          close={() => setDialog(null)}
-          save={actions.save}
-          enable={actions.enableOffline}
-        />
+      {panel === "playground" && Playground && (
+        <Suspense fallback={null}>
+          <Playground close={close} />
+        </Suspense>
       )}
-      {playground && <Playground {...theme} close={() => setPlayground(false)} />}
-    </>
+      {confirmation && <ConfirmationDialog {...confirmation} />}
+    </main>
   );
 }
 const root = document.getElementById("root");
-if (!root) throw new Error("Editor root missing");
-createRoot(root).render(<App />);
+if (root) createRoot(root).render(<App />);

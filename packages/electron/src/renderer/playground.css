@@ -184,3 +184,19 @@
     gap: 16px;
   }
 }
+
+.pg-disclosure {
+  width: min(420px, 100%);
+  overflow: hidden;
+}
+.pg-disclosure p {
+  padding: 0 16px 16px;
+}
+#pg-view-Transitions :is(code, p) {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pg-drawer {
+  --bar-height: 0px;
+}
