@@ -23,4 +23,4 @@ Avoid deleting index rows to force a rebuild. In the bundled engine, clearing th
 
 User input IDs can differ from the display IDs. Match unique text within the turn when needed. Command results use the call ID because the model output can include extra execution details. Ambiguous matches, realtime sessions and stale indexes block the write. See [backups](persistence.md) for snapshot requirements.
 
-Run [transcript tests](../../../test/transcript.test.mjs) and exercise Save in an isolated Codex home with a loopback mock model. Compare `thread/items/list` after restart and inspect the next model request after resuming. Verify that editing a fork leaves the parent unchanged.
+Run [transcript tests](../../../test/transcript.test.mjs) for index invariants and [the bundled Codex test](../codex-tests.md) for restart, replay and fork behavior.

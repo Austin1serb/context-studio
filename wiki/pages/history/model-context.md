@@ -36,4 +36,6 @@ A [fork at a turn](https://github.com/openai/codex/blob/254fb6369c0ee81c68cdcf0c
 
 ## Evidence from the Mac
 
+Run [the disposable Codex test](../codex-tests.md) to recheck this behavior after upgrades.
+
 Five disposable chats used ChatGPT’s bundled Codex `0.180.0-alpha.5` and a local mock model. After restart, the next request reflected each JSONL edit or deletion. The app-server transcript kept the original reply even when every JSONL copy changed. Synced saves updated both. These checks exercised the engine and app-server API. The desktop window was outside the test.

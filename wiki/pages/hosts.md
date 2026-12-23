@@ -19,6 +19,8 @@ The server listens on 127.0.0.1 and accepts requests regardless of Host or Origi
 
 ## Reproduce in isolation
 
+For real conversations with a mock model, run [the bundled Codex test](codex-tests.md). The setup below uses synthetic files.
+
 [Home resolution](../../lib/home.mjs) uses `CODEX_HOME` or the user's Codex directory. Use Node 24 for built-in SQLite and Zstandard support. Missing SQLite can silently change [sidebar titles](history/discovery.md). Missing decompression can block shared history checks.
 
 Run in a temporary shell from the checkout.
