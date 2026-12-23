@@ -1,5 +1,5 @@
 ---
-summary: "Launch Electron or the reference server, diagnose preview and offline editing, and isolate the Codex home."
+summary: "Launch Electron, its live React browser preview, or the reference server. Diagnose preview and offline editing and isolate the Codex home."
 paths:
   - Context Studio.command
   - server.mjs
@@ -8,6 +8,8 @@ paths:
   - packages/electron/src/main/
   - packages/electron/src/preload/
   - packages/electron/src/shared/
+  - packages/electron/scripts/dev-browser.mjs
+  - packages/electron/src/renderer/browser.ts
 ---
 
 # Desktop and browser launch modes
@@ -15,6 +17,10 @@ paths:
 ## Electron
 
 See [desktop setup](../../packages/electron/README.md). The renderer calls named preload methods. The main process checks the window, frame, URL and payload. The [history worker](../../packages/electron/src/main/history.ts) runs synchronous operations and enforces preview and session paths. The desktop app ignores the browser's direct write flag. Close every Codex client before typing `EDIT` in the offline dialog. Quit Studio before reopening Codex.
+
+## Live React preview
+
+From `packages/electron`, run `npm run dev:browser` and use the URL printed by Vite. The [launcher](../../packages/electron/scripts/dev-browser.mjs) runs the existing server in a worker on a free loopback port and proxies `/api/` to it. In browser development mode only, [the HTTP adapter](../../packages/electron/src/renderer/browser.ts) supplies the renderer's `window.studio` methods. The HTTP server reads write authorization at startup. Verify native behavior separately in Electron.
 
 ## Browser reference
 

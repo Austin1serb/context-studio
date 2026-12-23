@@ -1,40 +1,41 @@
 {
-  "name": "context-studio",
-  "version": "0.3.3",
-  "description": "Local Codex history editor for macOS",
-  "main": "out/main/index.js",
-  "scripts": {
-    "dev": "electron-vite dev",
-    "start": "electron .",
-    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
-    "lint": "biome check --error-on-warnings .",
-    "format": "biome format --write .",
-    "build": "npm run typecheck && electron-vite build",
-    "test": "npm run build && node --no-warnings scripts/check-desktop.mjs",
-    "test:codex": "npm run build && node --no-warnings ../../scripts/check-codex.mjs --electron",
-    "check": "npm run lint && npm test"
-  },
-  "type": "module",
-  "productName": "Context Studio",
-  "license": "MIT",
-  "private": true,
-  "devDependencies": {
-    "@biomejs/biome": "2.6.12",
-    "@tailwindcss/vite": "4.3.5",
-    "@types/node": "24.19.5",
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.4.0",
-    "electron": "45.8.2",
-    "electron-vite": "6.0.0",
-    "playwright-core": "1.66.1",
-    "tailwindcss": "4.3.5",
-    "typescript": "7.1.2",
-    "vite": "8.4.5"
-  },
-  "dependencies": {
-    "@nebutra/icons": "5.0.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  }
+	"name": "context-studio",
+	"version": "0.3.3",
+	"description": "Local Codex history editor for macOS",
+	"main": "out/main/index.js",
+	"scripts": {
+		"dev": "electron-vite dev",
+		"dev:browser": "node scripts/dev-browser.mjs",
+		"start": "electron .",
+		"typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+		"lint": "biome check --error-on-warnings .",
+		"format": "biome format --write .",
+		"build": "npm run typecheck && electron-vite build",
+		"test": "npm run build && node --no-warnings scripts/check-desktop.mjs",
+		"test:codex": "npm run build && node --no-warnings ../../scripts/check-codex.mjs --electron",
+		"check": "npm run lint && npm test"
+	},
+	"type": "module",
+	"productName": "Context Studio",
+	"license": "MIT",
+	"private": true,
+	"devDependencies": {
+		"@biomejs/biome": "2.6.12",
+		"@tailwindcss/vite": "4.3.5",
+		"@types/node": "24.19.5",
+		"@types/react": "19.3.4",
+		"@types/react-dom": "19.3.0",
+		"@vitejs/plugin-react": "6.4.0",
+		"electron": "45.8.2",
+		"electron-vite": "6.0.0",
+		"playwright-core": "1.66.1",
+		"tailwindcss": "4.3.5",
+		"typescript": "7.1.2",
+		"vite": "8.4.5"
+	},
+	"dependencies": {
+		"@nebutra/icons": "5.0.0",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	}
 }

@@ -21,6 +21,11 @@ import { useStudio } from "./useStudio";
 import { StudioMark, Welcome } from "./Welcome";
 import "./styles.css";
 
+const browserDev = import.meta.env.DEV && import.meta.env.MODE === "browser";
+if (browserDev) {
+  window.studio = (await import("./browser")).browserStudio;
+}
+
 const themeKey = "context-studio-theme";
 function useTheme() {
   const [dark, setDark] = useState(
@@ -175,9 +180,13 @@ function App() {
               size="small"
               id="offlineButton"
               onClick={() => setDialog("offline")}
-              disabled={busy}
+              disabled={busy || browserDev}
               aria-label="Enable offline editing"
-              title="Enable offline editing"
+              title={
+                browserDev
+                  ? "Open the desktop app to enable offline editing"
+                  : "Enable offline editing"
+              }
             >
               <Pencil size={14} />
               <span>Enable offline editing</span>

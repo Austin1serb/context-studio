@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <title>Context Studio</title>
+  <style>path { fill: #171717 } @media (prefers-color-scheme: dark) { path { fill: #ededed } }</style>
+  <path d="M14 1 28 8.5 14 16 0 8.5zM0 14l3.4-1.8L14 17.9l10.6-5.7L28 14l-14 7.5zM0 19.5l3.4-1.8L14 23.4l10.6-5.7 3.4 1.8L14 27z"/>
+</svg>

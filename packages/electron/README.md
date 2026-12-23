@@ -10,6 +10,14 @@ npm run dev
 
 The first launch downloads the Electron runtime. For a standalone window without the Vite development server, run `npm run build` and then `npm start`. The build writes to `out/`.
 
+## Develop in a browser
+
+From `packages/electron`, run `npm run dev:browser` and open the local URL Vite prints (usually [127.0.0.1:5174](http://127.0.0.1:5174/)). React and CSS changes update live. Ctrl+C stops both Vite and its local API worker.
+
+This uses the same React renderer as Electron. The [browser adapter](src/renderer/browser.ts) calls the existing HTTP API through Vite. No separate server command is needed. The original browser UI remains available via `npm start` at the repository root.
+
+The server uses your local Codex home and starts in preview by default. You can inspect threads and edit drafts. The HTTP server fixes write access at launch, so the in-app offline switch is disabled in the browser. Use an isolated `CODEX_HOME` for testing changes to disk. Use `npm run dev` to check Electron-specific behavior such as native dialogs, quit handling and the preload bridge.
+
 ## Using the editor
 
 Each launch starts in preview. You can inspect threads, draft edits and create manual backups. To save or restore, quit ChatGPT and every other Codex client, select **Enable offline editing**, and type `EDIT`. This is your confirmation that the clients are closed. Keep them closed until you quit Context Studio. Never edit the same thread in both editors at once.

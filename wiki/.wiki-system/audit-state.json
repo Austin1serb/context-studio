@@ -2,10 +2,10 @@
   "version": 1,
   "pages": {
     "pages/codex-tests.md": {
-      "fingerprint": "sha256:b255bcede711f0ff28e635ecd5651be24260588f3ea4a3d7c385d29be27cbc34"
+      "fingerprint": "sha256:7fdebcd5a86660353e0a33c6b545c856170fc75cdda0ec529999220f28b47cc6"
     },
     "pages/editor.md": {
-      "fingerprint": "sha256:1db5f95589e42625e6d22955353ee9637bd4bbb868395df2e950f977040ab8ac"
+      "fingerprint": "sha256:ffb5c55169164cd66886f29869ce2fae1e7a6d0b32512284b794e6e705536c0e"
     },
     "pages/history/budget.md": {
       "fingerprint": "sha256:ad0ab12b858e0e274c1396bd98ba81c9ca0b93cc2f280dc4cef35f929ad55d65"
@@ -20,10 +20,10 @@
       "fingerprint": "sha256:392877f0d0efa7fdca425c6b6c1bd4d57d6c95ff7a3d8456c593c27616fbb3e2"
     },
     "pages/hosts.md": {
-      "fingerprint": "sha256:2511f589b50bce7133e9029f8cb633b7976def359997c0d163db4bddec61c8f1"
+      "fingerprint": "sha256:2495cc3dd8a94812b37793c5afa26c395999fd796ea13f843507ef452b5d1bdc"
     },
     "pages/writes/persistence.md": {
-      "fingerprint": "sha256:c0e52ed93e5fa0d299a47bd2b6622df29262c8bc895ea9307490bc37bcb143bc"
+      "fingerprint": "sha256:ec3a834aff2155daedd0f8f95087ab84d69f1d2f824a0804a4102be2fea2ec7c"
     },
     "pages/writes/transcript.md": {
       "fingerprint": "sha256:9d7d26e9c3d8f2771b11c7212d85a80b7e516f603b5d84c6078893e516420813"

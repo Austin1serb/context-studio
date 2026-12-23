@@ -15,6 +15,6 @@ Work in [packages/electron/src/renderer](../../../packages/electron/src/renderer
 
 ## Verification
 
-From `packages/electron`, run `npm run dev`. Open **Design system** at the foot of Threads. Check the relevant controls in light and dark, then check the real editor with disposable data. Inspect focus, disabled and error states, long labels, scrolling and keyboard interactions. Exercise the drawers at 768px and the full layout at 1440px.
+From `packages/electron`, use `npm run dev:browser` for live browser iteration and `npm run dev` to check the desktop app. Open **Design system** at the foot of Threads. Check the relevant controls in light and dark, then check the real editor with disposable data. Inspect focus, disabled and error states, long labels, scrolling and keyboard interactions. Exercise the drawers at 768px and the full layout at 1440px.
 
 Run `npm run check` for Biome, strict types, a build and the isolated desktop checks. Use [the Codex scenarios](../../../wiki/pages/codex-tests.md) when changes affect persistence, IPC or replay. Never use private conversation contents in fixtures or screenshots.
