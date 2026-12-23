@@ -19,7 +19,7 @@
 
 ## English edition for Mac
 
-This fork of [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-studio) includes an English editor and a local launcher. Use Node.js 24 for SQLite thread titles and for checking dependencies in compressed sessions. No package installation is required.
+This fork of [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-studio) includes an English editor and a local launcher. Use Node.js 24 for SQLite thread titles, transcript sync and checking dependencies in compressed sessions. No package installation is required.
 
 ### Open in a browser
 
@@ -56,7 +56,7 @@ Long Codex tasks accumulate messages, reasoning state, tool transactions, skill 
 - **Context separated by source** — the latest replacement history, post-compaction additions, and pre-compaction source records each have their own view, followed by independent type filters.
 - **Context-aware editing** — edit user/assistant text and matched string tool outputs; structural records stay locked.
 - **Delete complete entries** including eligible reasoning records, paired tool calls and results, and pure skill fragments after the latest compaction.
-- **Keep transcript copies in sync** when editing or deleting matched compacted messages. Stop the editor and reopen Codex to load the saved history.
+- **Save changes** updates the local history file, matching display events and the Codex transcript index for paginated sessions. Stop the editor and reopen ChatGPT or Codex to load the saved history. If the index is stale, the match is ambiguous or the transcript uses an unsupported format, Save stops and explains why.
 - **Official token calibration** — combine per-item estimates with Codex `token_count` events.
 - **Visible cache hit rates** — see official latest-request and cumulative hit rates directly in the sidebar, with cached and uncached input tokens separated.
 - **Prefix-reuse impact preview** — detect whether edits only touch the active prompt tail, and show the first changed item plus the estimated reusable local-history prefix in tokens and percent.
@@ -146,7 +146,7 @@ The prefix-reuse preview compares replacement history and the post-compaction su
 
 ## Backups
 
-- The first successful edit creates one immutable original snapshot.
+- The first save keeps the original for that session file. Indexed sessions also save a copy of that segment’s transcript rows. A file-only backup from an older version cannot restore an indexed chat. The first synced save keeps a new restorable version alongside it.
 - Later saves do **not** create automatic backup versions.
 - Manual backup creates an explicit version.
 - Restore does not create another backup automatically.
@@ -175,6 +175,7 @@ Never expose the HTTP server or a Codex session directory to a LAN or the public
 public/                 Browser UI
 server.mjs              Standalone localhost server
 lib/rollout.mjs         Parser, classifier, token accounting, serializer
+lib/transcript.mjs      Local Codex transcript synchronization
 lib/backups.mjs         Immutable original and manual versions
 lib/discovery.mjs       Task discovery and lifecycle checks
 test/                   Synthetic rollout safety tests

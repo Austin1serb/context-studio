@@ -510,7 +510,7 @@ async function save() {
     renderCurrent();
     await loadRollouts();
     await loadBackups();
-    showToast(`Saved. Original backup: ${result.backupPath}`);
+    showToast(result.synced ? "Saved and synced to the local Codex transcript." : `Saved. Original backup: ${result.backupPath}`);
   } catch (error) {
     els.modal.classList.add("hidden");
     showToast(`${error.code || "SAVE_FAILED"}: ${error.message}`, true);

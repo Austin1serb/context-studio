@@ -17,6 +17,8 @@ A compacted edit can also affect the Desktop transcript. The raw counterpart hel
 
 ## Adding a record type
 
+For paginated sessions, `linkCompletedItems` pairs the raw card with its completed event and any matching final reply in the turn completion. Compacted entries reuse the links on their raw counterpart. Check [transcript sync](../writes/transcript.md) before adding a new display format.
+
 - Define edit and delete permissions independently in both projections. Structured parts can share one line with editable text. Preserve untouched parts. Encrypted reasoning can only be removed as a whole when eligible.
 - `applyPatches` redistributes edited text across existing parts. `applyDeletions` collects raw line indexes and nested array indexes before filtering. Removing a tool result also removes its paired call and related events. Renumber paginated ordinals from the declared base.
 - Keep validation, serialization and [token accounting](budget.md) consistent. Unmodified records retain their raw JSON. A [shortened UI preview](../../../lib/ui-summary.mjs) must never become replacement content.

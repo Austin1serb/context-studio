@@ -2,25 +2,28 @@
   "version": 1,
   "pages": {
     "pages/editor.md": {
-      "fingerprint": "sha256:f1c0ce925b5af9c510cd1a3dd7112222f519604f801f69a3231efa487ddacea1"
+      "fingerprint": "sha256:fb4c90c128c01d271ef59527ef03fd9ab0baceff65c130652c825d78af1b1951"
     },
     "pages/history/budget.md": {
-      "fingerprint": "sha256:453f26a767769063ab707a561dd40c86c365b348a6199bb66e8fbd0ac9b32bd1"
+      "fingerprint": "sha256:ad0ab12b858e0e274c1396bd98ba81c9ca0b93cc2f280dc4cef35f929ad55d65"
     },
     "pages/history/discovery.md": {
-      "fingerprint": "sha256:715401336bde12d7ed9251c913b1691c911161ac42bd662d0292639028fbc982"
+      "fingerprint": "sha256:3d744d889ecb7d927b93a44d1fc7d1b78fec286100291961f343c170631cb259"
     },
     "pages/history/entries.md": {
-      "fingerprint": "sha256:6d8c6432dbef0de92061d32a057ec327447a702b279f52c62671ee19116a7775"
+      "fingerprint": "sha256:b5686dd30e09bb4967470bd876072348cde98cfb105c9103e72e417f2e3a35d4"
     },
     "pages/history/shared-history.md": {
-      "fingerprint": "sha256:d46e062c0850af10559748dedc471a0533daf17eedd42b3cabca8363f6bd5984"
+      "fingerprint": "sha256:3c2aef1384df46e7f40213d7d763b1755bf74196d1f389cdcf00ea461ba7148a"
     },
     "pages/hosts.md": {
-      "fingerprint": "sha256:21a4167ecba3677172cf079473af0fae96e4f50cc098c24abab4257accaa504e"
+      "fingerprint": "sha256:3a390d9adae8f1bd7a20efe8a5cc5ed76164ffe827d861f4d7bc461247ffeb2b"
     },
     "pages/writes/persistence.md": {
-      "fingerprint": "sha256:96d1cf447c67431ff15bcf11dd9571ea4743cec1881f2031d91894aec7ad7e57"
+      "fingerprint": "sha256:b6ebe3c80a8c09bb892bee209d55644f4591207d6a31735f634d8a2fe757522d"
+    },
+    "pages/writes/transcript.md": {
+      "fingerprint": "sha256:9d7d26e9c3d8f2771b11c7212d85a80b7e516f603b5d84c6078893e516420813"
     }
   }
 }

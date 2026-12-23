@@ -21,3 +21,7 @@ A fork can itself supply history to another thread. Locking every fork would pre
 ## 2026-12-22 | Use one local browser editor
 
 The owner uses the standalone website and chose offline editing over running a separate Codex task to coordinate live reloads. This keeps one server and one write path. The editor cannot unload a conversation held by a running client, so saves and restores require closing Codex first.
+
+## 2026-12-22 | Sync the local transcript on save
+
+Keep transcript sync even though [editing active JSONL alone changed the next model request](pages/history/model-context.md). The old reply remained visible through the app-server API. Continuing the thread advanced the index checkpoint but left earlier turn positions stale. Codex reuses those positions for forks and reverts. Save therefore updates the selected segment’s display records and index together.

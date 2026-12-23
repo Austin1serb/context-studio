@@ -1,5 +1,5 @@
 ---
-summary: "Find a conversation, diagnose inheritance and locks, change how messages and tools map to records, or check compaction and token estimates."
+summary: "Trace what Codex sends to the model after a JSONL edit, find a conversation, diagnose shared locks, or check entry mappings, compaction and token estimates."
 ---
 # History
 
@@ -9,3 +9,4 @@ summary: "Find a conversation, diagnose inheritance and locks, change how messag
 - [Forks and shared history](./shared-history.md) — Explain the After fork divider, invalid starting ordinals, shared prefixes, whole-file locks and output edits that cannot delete their tool call.
 - [Session discovery](./discovery.md) — Debug missing sessions, incorrect sidebar titles, parent grouping, running status and the difference between a subagent and a fork.
 - [Token estimates and prefix reuse](./budget.md) — Reconcile visible, active and measured tokens. Debug prefix reuse, archived edits and tool pair deletion estimates.
+- [What Codex sends after an edit](./model-context.md) — Trace what Codex sends on resume, why JSONL edits can reach the model while the transcript stays stale, and when SQLite positions affect forks and reverts.

@@ -82,6 +82,34 @@ test("unchanged prefixes allow edits after the shared boundary only", (t) => {
   assert.equal(readRollout(filePath).document.validation.ok, true);
 });
 
+test("a reverted thread protects the referenced file even when all segments share one thread ID", (t) => {
+  const { root } = workspace(t);
+  const threadId = "019b672b-0123-7000-8000-000000000001";
+  const sourceId = "019b672b-0123-7000-8000-000000000002";
+  const headId = "019b672b-0123-7000-8000-000000000003";
+  const segment = (id) => path.join(root, "sessions", `rollout-2026-01-01T10-00-00-${threadId}_${id}.jsonl`);
+  const filePath = segment(sourceId);
+  const text = fixture({ ...base, thread_id: threadId }, 87, threadId);
+  fs.writeFileSync(filePath, text);
+  const current = readRollout(filePath);
+  assert.equal(current.summary.sharedRange, null);
+  const bytes = Buffer.byteLength(text.split("\n").slice(0, 3).join("\n") + "\n");
+  const ref = { thread_id: sourceId, end_ordinal_exclusive: 90, end_byte_offset: bytes };
+  fs.writeFileSync(segment(headId), fixture(ref, 90, threadId));
+  const summary = readRollout(filePath).summary;
+  assert.equal(summary.sharedRange?.cutoff, 90);
+  assert.deepEqual(discoverRollouts().find(row => row.path === filePath).sharedRange, summary.sharedRange);
+  assert.equal(readRollout(segment(headId)).summary.sharedRange, null);
+  assert.ok(summary.entries[0].sharedLocked && !summary.entries[0].editable && !summary.entries[0].deletable);
+  const request = { filePath, expectedHash: current.hash, quietPeriodMs: 0 };
+  const patches = [{ id: current.summary.entries[0].id, text: "Longer replacement" }];
+  assert.throws(() => safeSave({ ...request, patches }), { code: "SHARED_HISTORY" });
+  const buffer = Buffer.from(text.replace("Keep this", "Incorrect"));
+  const backup = createManualBackup({ sourcePath: filePath, buffer, threadId });
+  assert.throws(() => restoreBackup({ ...request, threadId, backupId: backup.id }), { code: "SHARED_HISTORY" });
+  assert.equal(fs.readFileSync(filePath, "utf8"), text);
+});
+
 test("archived compressed dependents also protect against a conflicting restore", { skip: !zlib.zstdCompressSync }, (t) => {
   const { root, filePath, current, save, id } = workspace(t);
   const inherited = { thread_id: "sample", end_ordinal_exclusive: 91, end_byte_offset: 300 };

@@ -18,7 +18,7 @@ paths:
 
 - Spawn edges or source metadata identify the parent for sidebar grouping. Children nest only when their parent is present in the current list.
 - `forked_from_id` drives the Forked pill. The editor can open existing forks. Fork creation belongs to Codex.
-- `history_base` identifies a segment dependency. A reference to the same thread can be a continuation. A different thread can supply inherited history without an explicit fork.
+- `history_base` identifies a [physical segment](shared-history.md). After a revert its ID can differ from the conversation ID even within one thread. The Inherited label compares header IDs and cannot establish that another conversation owns the referenced file.
 
 `scanLifecycle` caches file summaries by size and modification time. It scans backward for the last lifecycle event. The editor reparses the complete file on open. A sidebar idle indicator alone cannot authorize a save.
 

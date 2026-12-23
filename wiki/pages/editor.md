@@ -15,7 +15,7 @@ paths:
 
 [HTML](../../public/index.html) supplies the sidebar, editor, inspector and dialogs. [app.js](../../public/app.js) binds IDs at startup, builds session rows in `renderRollouts` and replaces entry cards in `renderEntries`. Each redraw binds handlers to the new elements. Keep session text escaped when interpolating HTML. [Styles](../../public/styles.css) cover both themes and narrow browser windows.
 
-[server.mjs](../../server.mjs) serves assets from `public/` directly. Keep scripts and styles local to satisfy the page security policy. `api` uses same-origin HTTP. `startStudio` enables saving only when `/api/config` explicitly reports `directWriteEnabled`.
+[server.mjs](../../server.mjs) serves assets from `public/` directly. `api` uses same-origin HTTP. `startStudio` enables saving only when `/api/config` explicitly reports `directWriteEnabled`. The sync confirmation requires `synced` from the [save route](writes/transcript.md). Restart the server after backend changes.
 
 ## State that must survive a redraw
 

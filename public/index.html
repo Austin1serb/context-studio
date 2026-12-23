@@ -150,7 +150,7 @@
             <li>Check for changes on disk</li>
             <li>Check for a running turn</li>
             <li>Match tool calls and results</li>
-            <li>Keep the original and replace atomically</li>
+            <li>Protect shared history and sync the local transcript</li>
           </ul>
         </div>
       </aside>
@@ -161,9 +161,9 @@
       <div class="modal">
         <span class="eyebrow">FINAL CHECK</span>
         <h2 id="saveTitle">Update this thread?</h2>
-        <p>Saving replaces the session file after validation. Only the first save automatically backs up the original.</p>
+        <p>Save updates the session file and its local Codex transcript. The first save keeps a backup.</p>
         <div id="saveSummary" class="save-summary"></div>
-        <label class="confirm-check"><input id="idleConfirm" type="checkbox" /> I confirm Codex is idle on this thread.</label>
+        <label class="confirm-check"><input id="idleConfirm" type="checkbox" /> I’ve closed ChatGPT and other Codex clients.</label>
         <div class="modal-actions">
           <button id="cancelSave" class="button ghost">Cancel</button>
           <button id="confirmSave" class="button danger" disabled>Save changes</button>

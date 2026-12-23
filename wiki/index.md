@@ -4,6 +4,6 @@
 
 - [Project Overview](./pages/project-overview.md) — What the project is, why it exists, its engineering principles, and architectural constraints.
 - [Editor and rendering](./pages/editor.md) — Redesign the editor, preserve drafts across polling, handle locked entries and check browser behavior.
-- [History](./pages/history/index.md) — Find a conversation, diagnose inheritance and locks, change how messages and tools map to records, or check compaction and token estimates.
+- [History](./pages/history/index.md) — Trace what Codex sends to the model after a JSONL edit, find a conversation, diagnose shared locks, or check entry mappings, compaction and token estimates.
 - [Local server and launch modes](./pages/hosts.md) — Start the local server, diagnose preview and offline edit mode, and run tests with an isolated Codex home.
-- [Writes](./pages/writes/index.md) — Diagnose failed offline saves and restores, backup versions, file replacement and race checks.
+- [Writes](./pages/writes/index.md) — Diagnose failed saves, restores, backup versions, race checks and differences between saved text and the Desktop transcript.
