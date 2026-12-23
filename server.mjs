@@ -27,7 +27,6 @@ function json(response, status, value) {
   response.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
-    "x-content-type-options": "nosniff",
   });
   response.end(JSON.stringify(value));
 }
@@ -153,21 +152,13 @@ function serveStatic(response, pathname) {
   response.writeHead(200, {
     "content-type": mime[path.extname(filePath)] || "application/octet-stream",
     "cache-control": "no-store",
-    "x-content-type-options": "nosniff",
-    "content-security-policy": "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
   });
   fs.createReadStream(filePath).pipe(response);
 }
 
 const server = http.createServer(async (request, response) => {
-  const authority = `${host}:${server.address().port}`;
-  if (request.headers.host !== authority ||
-      (request.headers.origin && request.headers.origin !== `http://${authority}`) ||
-      (request.method === "POST" && !/^application\/json(?:;|$)/i.test(request.headers["content-type"] || ""))) {
-    return json(response, 403, { error: { message: "Use the local URL printed by Context Studio." } });
-  }
   try {
-    const url = new URL(request.url, `http://${authority}`);
+    const url = new URL(request.url, `http://${host}`);
     if (url.pathname.startsWith("/api/")) await handleApi(request, response, url);
     else serveStatic(response, url.pathname);
   } catch (error) {

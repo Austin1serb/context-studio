@@ -15,7 +15,7 @@ paths:
 - Offline editing requires closing every Codex client first. The launcher cannot verify that step. A running client can retain the old conversation in memory. Stop the editor before reopening Codex.
 - If actions are unavailable, check `/api/config`, then `updateDirtyState` and `updateRestoreState` in [app.js](../../public/app.js). See [persistence](writes/persistence.md) for backend checks.
 
-Use the exact URL printed at startup. The server checks Host, supplied Origin and JSON POST content type. Rollout path validation accepts regular JSONL files. A custom discovery root only changes listing scope.
+The server listens on 127.0.0.1 and accepts requests regardless of Host or Origin. POST bodies are parsed as JSON. The page omits CSP so Codex can inject its annotation styles. Rollout path validation accepts regular JSONL files. A custom discovery root only changes listing scope.
 
 ## Reproduce in isolation
 

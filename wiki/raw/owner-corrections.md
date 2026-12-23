@@ -5,3 +5,13 @@ summary: "Dated, explicit owner corrections to agent coding style, engineering d
 # Owner Corrections
 
 <!-- Append entries as: ## YYYY-MM-DD — Topic; then a concise correction and relevant context. Preserve existing entries. -->
+
+## 2026-12-22 — Local browser annotations
+
+For this single-user local editor, remove the browser CSP instead of maintaining a stylesheet hash for Codex annotations.
+
+The owner also requested removal of the local server's Host and Origin checks.
+
+## 2026-12-22 — Standalone frontend migration
+
+The MCP server has already been removed. Plan the frontend migration for the standalone browser editor only.
