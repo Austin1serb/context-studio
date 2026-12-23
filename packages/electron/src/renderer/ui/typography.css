@@ -1,0 +1,97 @@
+.text-heading-72 {
+  font: 600 72px / 72px var(--font-sans);
+  letter-spacing: -0.06em;
+}
+.text-heading-64 {
+  font: 600 64px / 64px var(--font-sans);
+  letter-spacing: -0.06em;
+}
+.text-heading-56 {
+  font: 600 56px / 56px var(--font-sans);
+  letter-spacing: -0.06em;
+}
+.text-heading-48 {
+  font: 600 48px / 56px var(--font-sans);
+  letter-spacing: -0.06em;
+}
+.text-heading-40 {
+  font: 600 40px / 48px var(--font-sans);
+  letter-spacing: -0.06em;
+}
+.text-heading-32 {
+  font: 600 32px / 40px var(--font-sans);
+  letter-spacing: -0.04em;
+}
+.text-heading-24 {
+  font: 600 24px / 32px var(--font-sans);
+  letter-spacing: -0.04em;
+}
+.text-heading-20 {
+  font: 600 20px / 26px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.text-heading-16 {
+  font: 600 16px / 24px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.text-heading-14 {
+  font: 600 14px / 20px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.text-button-16 {
+  font: 500 16px / 20px var(--font-sans);
+}
+.text-button-14 {
+  font: 500 14px / 20px var(--font-sans);
+}
+.text-button-12 {
+  font: 500 12px / 16px var(--font-sans);
+}
+.text-label-20 {
+  font: 400 20px / 32px var(--font-sans);
+}
+.text-label-18 {
+  font: 400 18px / 20px var(--font-sans);
+}
+.text-label-16 {
+  font: 400 16px / 20px var(--font-sans);
+}
+.text-label-14 {
+  font: 400 14px / 20px var(--font-sans);
+}
+.text-label-14-mono {
+  font: 400 14px / 20px var(--font-mono);
+}
+.text-label-13 {
+  font: 400 13px / 16px var(--font-sans);
+}
+.text-label-13-mono {
+  font: 400 13px / 20px var(--font-mono);
+}
+.text-label-12 {
+  font: 400 12px / 16px var(--font-sans);
+}
+.text-label-12-mono {
+  font: 400 12px / 16px var(--font-mono);
+}
+.text-copy-24 {
+  font: 400 24px / 36px var(--font-sans);
+}
+.text-copy-20 {
+  font: 400 20px / 36px var(--font-sans);
+}
+.text-copy-18 {
+  font: 400 18px / 28px var(--font-sans);
+}
+.text-copy-16 {
+  font: 400 16px / 24px var(--font-sans);
+}
+.text-copy-14 {
+  font: 400 14px / 20px var(--font-sans);
+}
+.text-copy-13 {
+  font: 400 13px / 18px var(--font-sans);
+}
+.text-copy-13-mono {
+  font: 400 13px / 18px var(--font-mono);
+}

@@ -1,5 +1,5 @@
 ---
-summary: "Redesign the editor, preserve drafts across polling, handle locked entries and check browser behavior."
+summary: "Locate React editor state and the browser reference, preserve drafts across polling and handle locked entries."
 paths:
   - public/index.html
   - public/app.js
@@ -7,11 +7,18 @@ paths:
   - public/prefix-reuse.js
   - lib/ui-summary.mjs
   - server.mjs
+  - packages/electron/src/renderer/
 ---
 
 # Editor and rendering
 
-## Where the UI is built
+## Electron editor
+
+[useStudio](../../packages/electron/src/renderer/useStudio.ts) owns draft maps, the session poll, stale checks and the unload guard. [Editor](../../packages/electron/src/renderer/Editor.tsx) owns filters, pagination and expanded text. Changing a filter must preserve offscreen edits. Check the [desktop UI test](../../packages/electron/scripts/check-desktop.mjs) when changing these behaviors.
+
+Use the [project Geist skill](../../.agents/skills/geist/SKILL.md) for desktop visuals and interaction conventions. The [shared controls](../../packages/electron/src/renderer/ui/controls.tsx) are exercised in the [playground](../../packages/electron/src/renderer/Playground.tsx). Open **Design system** at the bottom of Threads to check light and dark appearance without closing the loaded document.
+
+## Browser reference
 
 [HTML](../../public/index.html) supplies the sidebar, editor, inspector and dialogs. [app.js](../../public/app.js) binds IDs at startup, builds session rows in `renderRollouts` and replaces entry cards in `renderEntries`. Each redraw binds handlers to the new elements. Keep session text escaped when interpolating HTML. [Styles](../../public/styles.css) cover both themes and narrow browser windows.
 

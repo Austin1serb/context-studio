@@ -15,3 +15,11 @@ The owner also requested removal of the local server's Host and Origin checks.
 ## 2026-12-22 — Standalone frontend migration
 
 The MCP server has already been removed. Plan the frontend migration for the standalone browser editor only.
+
+## 2026-12-23 — Electron migration order
+
+Reuse the JavaScript history engine off the main thread until desktop parity with dda2b39. Then port it incrementally to strict TypeScript. Exercise both HTTP and the real preload bridge with shared disposable Codex scenarios. Validate IPC senders and arguments, isolate and sandbox the renderer, and keep offline authorization in the backend. Protect drafts on close and quit before parity review.
+
+## 2026-12-23 — Redesign before engine conversion
+
+Complete the Geist design system, componentization and full desktop redesign before starting the history engine's TypeScript migration.

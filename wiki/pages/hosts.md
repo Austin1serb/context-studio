@@ -1,13 +1,22 @@
 ---
-summary: "Start the local server, diagnose preview and offline edit mode, and run tests with an isolated Codex home."
+summary: "Launch Electron or the reference server, diagnose preview and offline editing, and isolate the Codex home."
 paths:
   - Context Studio.command
   - server.mjs
   - public/app.js
   - lib/home.mjs
+  - packages/electron/src/main/
+  - packages/electron/src/preload/
+  - packages/electron/src/shared/
 ---
 
-# Local server and launch modes
+# Desktop and browser launch modes
+
+## Electron
+
+See [desktop setup](../../packages/electron/README.md). The renderer calls named preload methods. The main process checks the window, frame, URL and payload. The [history worker](../../packages/electron/src/main/history.ts) runs synchronous operations and enforces preview and session paths. The desktop app ignores the browser's direct write flag. Close every Codex client before typing `EDIT` in the offline dialog. Quit Studio before reopening Codex.
+
+## Browser reference
 
 [Context Studio.command](../../Context%20Studio.command) starts [server.mjs](../../server.mjs) on a free loopback port. Return forces preview. Typing `EDIT` explicitly enables offline writes. With `npm start`, the server reads `CONTEXT_STUDIO_ALLOW_DIRECT_WRITE` once at startup and defaults to preview. Closing the browser leaves that process running.
 

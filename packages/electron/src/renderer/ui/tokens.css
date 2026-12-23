@@ -1,0 +1,194 @@
+/* Rendered sRGB values from Vercel Geist, see .agents/skills/geist/references. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --ds-amber-100: hsla(39, 100%, 95%, 1);
+  --ds-amber-200: hsla(44, 100%, 92%, 1);
+  --ds-amber-300: hsla(43, 96%, 90%, 1);
+  --ds-amber-400: hsla(42, 100%, 78%, 1);
+  --ds-amber-500: hsla(38, 100%, 71%, 1);
+  --ds-amber-600: hsla(36, 90%, 62%, 1);
+  --ds-amber-700: hsla(39, 100%, 57%, 1);
+  --ds-amber-800: hsla(35, 100%, 52%, 1);
+  --ds-amber-900: hsla(30, 100%, 32%, 1);
+  --ds-amber-1000: hsla(20, 79%, 17%, 1);
+  --ds-background-100: hsla(0, 0%, 100%, 1);
+  --ds-background-200: hsla(0, 0%, 98%, 1);
+  --ds-blue-100: hsla(212, 100%, 97%, 1);
+  --ds-blue-200: hsla(210, 100%, 96%, 1);
+  --ds-blue-300: hsla(210, 100%, 94%, 1);
+  --ds-blue-400: hsla(209, 100%, 90%, 1);
+  --ds-blue-500: hsla(209, 100%, 80%, 1);
+  --ds-blue-600: hsla(208, 100%, 66%, 1);
+  --ds-blue-700: hsla(212, 100%, 48%, 1);
+  --ds-blue-800: hsla(212, 100%, 41%, 1);
+  --ds-blue-900: hsla(211, 100%, 42%, 1);
+  --ds-blue-1000: hsla(211, 100%, 15%, 1);
+  --ds-focus-border: 0 0 0 1px #00000057, 0px 0px 0px 4px #00000029;
+  --ds-focus-color: hsla(212, 100%, 48%, 1);
+  --ds-focus-ring: 0 0 0 2px hsla(0, 0%, 100%, 1), 0 0 0 4px hsla(212, 100%, 48%, 1);
+  --ds-focus-ring-outline: 2px solid hsla(212, 100%, 48%, 1);
+  --ds-gray-100: hsla(0, 0%, 95%, 1);
+  --ds-gray-200: hsla(0, 0%, 92%, 1);
+  --ds-gray-300: hsla(0, 0%, 90%, 1);
+  --ds-gray-400: hsla(0, 0%, 92%, 1);
+  --ds-gray-500: hsla(0, 0%, 79%, 1);
+  --ds-gray-600: hsla(0, 0%, 66%, 1);
+  --ds-gray-700: hsla(0, 0%, 56%, 1);
+  --ds-gray-800: hsla(0, 0%, 49%, 1);
+  --ds-gray-900: hsla(0, 0%, 30%, 1);
+  --ds-gray-1000: hsla(0, 0%, 9%, 1);
+  --ds-gray-alpha-100: #0000000d;
+  --ds-gray-alpha-200: #00000014;
+  --ds-gray-alpha-300: #0000001a;
+  --ds-gray-alpha-400: #00000014;
+  --ds-gray-alpha-500: #00000036;
+  --ds-gray-alpha-600: #00000057;
+  --ds-gray-alpha-700: #00000070;
+  --ds-gray-alpha-800: #00000082;
+  --ds-gray-alpha-900: #000000b3;
+  --ds-gray-alpha-1000: #000000e8;
+  --ds-green-100: hsla(120, 60%, 96%, 1);
+  --ds-green-200: hsla(120, 60%, 95%, 1);
+  --ds-green-300: hsla(120, 60%, 91%, 1);
+  --ds-green-400: hsla(122, 60%, 86%, 1);
+  --ds-green-500: hsla(124, 60%, 75%, 1);
+  --ds-green-600: hsla(125, 60%, 64%, 1);
+  --ds-green-700: hsla(131, 41%, 46%, 1);
+  --ds-green-800: hsla(132, 43%, 39%, 1);
+  --ds-green-900: hsla(133, 50%, 32%, 1);
+  --ds-green-1000: hsla(128, 29%, 15%, 1);
+  --ds-overlay-backdrop-color: hsla(0, 0%, 95%, 1);
+  --ds-overlay-backdrop-opacity: 0.8;
+  --ds-red-100: hsla(0, 100%, 97%, 1);
+  --ds-red-200: hsla(0, 100%, 96%, 1);
+  --ds-red-300: hsla(0, 100%, 95%, 1);
+  --ds-red-400: hsla(0, 90%, 92%, 1);
+  --ds-red-500: hsla(0, 82%, 85%, 1);
+  --ds-red-600: hsla(359, 90%, 71%, 1);
+  --ds-red-700: hsla(358, 75%, 59%, 1);
+  --ds-red-800: hsla(358, 70%, 52%, 1);
+  --ds-red-900: hsla(358, 66%, 48%, 1);
+  --ds-red-1000: hsla(355, 49%, 15%, 1);
+  --ds-shadow-border: 0 0 0 1px #00000014, 0 0 0 1px hsla(0, 0%, 98%, 1);
+  --ds-shadow-border-base: 0 0 0 1px #00000014;
+  --ds-shadow-border-inset: inset 0 0 0 1px #00000014;
+  --ds-shadow-border-large:
+    0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 16px -4px #0000000a,
+    0 0 0 1px hsla(0, 0%, 98%, 1);
+  --ds-shadow-border-medium:
+    0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 8px -8px #0000000a,
+    0 0 0 1px hsla(0, 0%, 98%, 1);
+  --ds-shadow-border-small:
+    0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0 0 0 1px hsla(0, 0%, 98%, 1);
+  --ds-shadow-fullscreen:
+    0 0 0 1px #00000014, 0px 1px 1px #00000005, 0px 8px 16px -4px #0000000a,
+    0px 24px 32px -8px #0000000f, 0 0 0 1px hsla(0, 0%, 98%, 1);
+  --ds-shadow-menu:
+    0 0 0 1px #00000014, 0px 1px 1px #00000005, 0px 4px 8px -4px #0000000a,
+    0px 16px 24px -8px #0000000f, 0 0 0 1px hsla(0, 0%, 98%, 1);
+  --ds-shadow-modal:
+    0 0 0 1px #00000014, 0px 1px 1px #00000005, 0px 8px 16px -4px #0000000a,
+    0px 24px 32px -8px #0000000f, 0 0 0 1px hsla(0, 0%, 98%, 1);
+  --ds-shadow-tooltip:
+    0 0 0 1px #00000014, 0px 1px 1px #00000005, 0px 4px 8px #0000000a, 0 0 0 1px hsla(0, 0%, 98%, 1);
+  --ds-size-large: 40px;
+  --ds-size-medium: 36px;
+  --ds-size-small: 32px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ds-amber-100: hsla(35, 100%, 8%, 1);
+  --ds-amber-200: hsla(32, 100%, 10%, 1);
+  --ds-amber-300: hsla(33, 100%, 15%, 1);
+  --ds-amber-400: hsla(35, 100%, 17%, 1);
+  --ds-amber-500: hsla(35, 91%, 22%, 1);
+  --ds-amber-600: hsla(39, 85%, 49%, 1);
+  --ds-amber-700: hsla(39, 100%, 57%, 1);
+  --ds-amber-800: hsla(35, 100%, 52%, 1);
+  --ds-amber-900: hsla(39, 90%, 50%, 1);
+  --ds-amber-1000: hsla(40, 94%, 93%, 1);
+  --ds-background-100: hsla(0, 0%, 4%, 1);
+  --ds-background-200: hsla(0, 0%, 0%, 1);
+  --ds-blue-100: hsla(216, 50%, 12%, 1);
+  --ds-blue-200: hsla(214, 59%, 15%, 1);
+  --ds-blue-300: hsla(213, 71%, 20%, 1);
+  --ds-blue-400: hsla(212, 78%, 23%, 1);
+  --ds-blue-500: hsla(211, 86%, 27%, 1);
+  --ds-blue-600: hsla(206, 100%, 50%, 1);
+  --ds-blue-700: hsla(212, 100%, 48%, 1);
+  --ds-blue-800: hsla(212, 100%, 41%, 1);
+  --ds-blue-900: hsla(210, 100%, 66%, 1);
+  --ds-blue-1000: hsla(206, 100%, 96%, 1);
+  --ds-focus-border: 0 0 0 1px #ffffff82, 0px 0px 0px 4px #ffffff3d;
+  --ds-focus-color: hsla(210, 100%, 66%, 1);
+  --ds-focus-ring: 0 0 0 2px hsla(0, 0%, 4%, 1), 0 0 0 4px hsla(210, 100%, 66%, 1);
+  --ds-focus-ring-outline: 2px solid hsla(210, 100%, 66%, 1);
+  --ds-gray-100: hsla(0, 0%, 10%, 1);
+  --ds-gray-200: hsla(0, 0%, 12%, 1);
+  --ds-gray-300: hsla(0, 0%, 16%, 1);
+  --ds-gray-400: hsla(0, 0%, 18%, 1);
+  --ds-gray-500: hsla(0, 0%, 27%, 1);
+  --ds-gray-600: hsla(0, 0%, 53%, 1);
+  --ds-gray-700: hsla(0, 0%, 56%, 1);
+  --ds-gray-800: hsla(0, 0%, 49%, 1);
+  --ds-gray-900: hsla(0, 0%, 63%, 1);
+  --ds-gray-1000: hsla(0, 0%, 93%, 1);
+  --ds-gray-alpha-100: #ffffff0f;
+  --ds-gray-alpha-200: #ffffff17;
+  --ds-gray-alpha-300: #ffffff21;
+  --ds-gray-alpha-400: #ffffff24;
+  --ds-gray-alpha-500: #ffffff3d;
+  --ds-gray-alpha-600: #ffffff82;
+  --ds-gray-alpha-700: #ffffff8a;
+  --ds-gray-alpha-800: #ffffff78;
+  --ds-gray-alpha-900: #ffffff9c;
+  --ds-gray-alpha-1000: #ffffffeb;
+  --ds-green-100: hsla(136, 50%, 9%, 1);
+  --ds-green-200: hsla(137, 50%, 12%, 1);
+  --ds-green-300: hsla(136, 50%, 14%, 1);
+  --ds-green-400: hsla(135, 70%, 16%, 1);
+  --ds-green-500: hsla(135, 70%, 23%, 1);
+  --ds-green-600: hsla(135, 70%, 34%, 1);
+  --ds-green-700: hsla(131, 41%, 46%, 1);
+  --ds-green-800: hsla(132, 43%, 39%, 1);
+  --ds-green-900: hsla(131, 43%, 57%, 1);
+  --ds-green-1000: hsla(136, 73%, 94%, 1);
+  --ds-overlay-backdrop-color: hsla(0, 0%, 0%, 1);
+  --ds-overlay-backdrop-opacity: 0.8;
+  --ds-red-100: hsla(357, 37%, 12%, 1);
+  --ds-red-200: hsla(357, 46%, 16%, 1);
+  --ds-red-300: hsla(356, 54%, 22%, 1);
+  --ds-red-400: hsla(357, 55%, 26%, 1);
+  --ds-red-500: hsla(357, 60%, 32%, 1);
+  --ds-red-600: hsla(358, 75%, 59%, 1);
+  --ds-red-700: hsla(358, 75%, 59%, 1);
+  --ds-red-800: hsla(358, 69%, 52%, 1);
+  --ds-red-900: hsla(358, 100%, 69%, 1);
+  --ds-red-1000: hsla(353, 90%, 96%, 1);
+  --ds-shadow-border: 0 0 0 1px #ffffff25, 0 0 0 1px hsla(0, 0%, 0%, 1);
+  --ds-shadow-border-base: 0 0 0 1px #ffffff25;
+  --ds-shadow-border-inset: inset 0 0 0 1px #ffffff1a;
+  --ds-shadow-border-large:
+    0 0 0 1px #ffffff25, 0px 2px 2px #0000000a, 0px 8px 16px -4px #0000000a,
+    0 0 0 1px hsla(0, 0%, 0%, 1);
+  --ds-shadow-border-medium:
+    0 0 0 1px #ffffff25, 0px 2px 2px #00000052, 0px 8px 8px -8px #00000029,
+    0 0 0 1px hsla(0, 0%, 0%, 1);
+  --ds-shadow-border-small:
+    0 0 0 1px #ffffff25, 0px 1px 2px #00000029, 0 0 0 1px hsla(0, 0%, 0%, 1);
+  --ds-shadow-fullscreen:
+    0 0 0 1px #ffffff25, 0px 1px 1px #00000005, 0px 8px 16px -4px #0000000a,
+    0px 24px 32px -8px #0000000f, 0 0 0 1px hsla(0, 0%, 0%, 1);
+  --ds-shadow-menu:
+    0 0 0 1px #ffffff25, 0px 1px 1px #00000005, 0px 4px 8px -4px #0000000a,
+    0px 16px 24px -8px #0000000f, 0 0 0 1px hsla(0, 0%, 0%, 1);
+  --ds-shadow-modal:
+    0 0 0 1px #ffffff25, 0px 1px 1px #00000005, 0px 8px 16px -4px #0000000a,
+    0px 24px 32px -8px #0000000f, 0 0 0 1px hsla(0, 0%, 0%, 1);
+  --ds-shadow-tooltip:
+    0 0 0 1px #ffffff25, 0px 1px 1px #00000005, 0px 4px 8px #0000000a, 0 0 0 1px hsla(0, 0%, 0%, 1);
+  --ds-size-large: 40px;
+  --ds-size-medium: 36px;
+  --ds-size-small: 32px;
+}

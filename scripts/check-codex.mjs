@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const binary = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex";
+const electron = process.argv[2] === "--electron";
+assert.equal(process.argv.length, electron ? 3 : 2, "Usage: node scripts/check-codex.mjs [--electron]");
 assert.ok(process.platform === "darwin" && fs.existsSync(binary), "Requires ChatGPT for Mac at " + binary);
 const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "studio-codex-")));
 const root = path.join(home, ".codex");
@@ -94,27 +96,54 @@ function session(id = "") {
   return file;
 }
 
-// Use the same open/save endpoints as the editor, with an isolated port and backups.
-let studio, url;
-async function api(route, file, payload = {}) {
-  const response = await fetch(url + "/api/" + route, {
-    method: "POST", headers: { "Content-Type": "application/json", Origin: url },
-    body: JSON.stringify({ path: file, ...payload }), signal: AbortSignal.timeout(5000),
+async function startBrowser(env) {
+  const server = spawn(process.execPath, [fileURLToPath(new URL("../server.mjs", import.meta.url))], {
+    cwd: home, env: { ...env, CONTEXT_STUDIO_PORT: "0", CONTEXT_STUDIO_ALLOW_DIRECT_WRITE: "1" },
+    stdio: ["ignore", "pipe", "inherit"],
   });
-  const result = await response.json();
-  assert.ok(response.ok, route + " " + result.error?.message);
-  return result;
+  async function close() {
+    if (server.exitCode !== null || server.signalCode) return;
+    const closed = once(server, "close");
+    server.kill();
+    await closed;
+  }
+  try {
+    const [line] = await once(createInterface({ input: server.stdout }), "line", { signal: AbortSignal.timeout(5000) });
+    const url = line.match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+    async function request(route, payload) {
+      const response = await fetch(url + "/api/" + route, {
+        method: payload ? "POST" : "GET", headers: { "Content-Type": "application/json", Origin: url },
+        body: JSON.stringify(payload), signal: AbortSignal.timeout(5000),
+      });
+      const result = await response.json();
+      assert.ok(response.ok, route + " " + result.error?.message);
+      return result;
+    }
+    return {
+      open: payload => request("open", payload),
+      save: payload => request("save", payload),
+      backups: ({ path }) => request("backups?path=" + encodeURIComponent(path)),
+      restore: payload => request("restore", payload),
+      close,
+    };
+  } catch (err) {
+    await close();
+    throw err;
+  }
 }
 
+let studio;
 async function edit(file, before, after, remove = []) {
   fs.utimesSync(file, 1, 1); // Satisfy the quiet period after the CLI exits.
-  const { entries, hash } = await api("open", file);
+  const { entries, hash } = await studio.open({ path: file });
   const target = entries.find(e => e.role === "assistant" && e.text === before);
   assert.ok(target?.editable, "Expected editable reply " + before);
   const deletions = remove.map(kind => entries.find(e => e.kind === kind && e.deletable)?.id);
   assert.ok(deletions.every(Boolean), "Missing deletable fixture entries");
-  const saved = await api("save", file, { expectedHash: hash, patches: [{ id: target.id, text: after }], deletions });
+  const update = { path: file, expectedHash: hash, patches: [{ id: target.id, text: after }], deletions };
+  const saved = await studio.save(update);
   assert.equal(saved.synced, true, "Expected paginated transcript sync");
+  await assert.rejects(studio.save(update), /changed after it was opened/i);
   return saved.summary;
 }
 
@@ -138,12 +167,13 @@ try {
   const id = JSON.parse(original.split("\n")[0]).payload.id;
   assert.deepEqual(await transcript(id), ["userMessage", "reasoning", "commandExecution", "Original"]);
 
-  studio = spawn(process.execPath, [fileURLToPath(new URL("../server.mjs", import.meta.url))], {
-    cwd: home, env: { ...env, CONTEXT_STUDIO_PORT: "0", CONTEXT_STUDIO_ALLOW_DIRECT_WRITE: "1" },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  const [line] = await once(createInterface({ input: studio.stdout }), "line", { signal: AbortSignal.timeout(5000) });
-  url = line.match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+  const isolated = { ...env, CONTEXT_STUDIO_BACKUP_DIR: path.join(home, "backups") };
+  if (electron) {
+    const { startElectron } = await import("../packages/electron/scripts/codex-adapter.mjs");
+    studio = await startElectron(isolated, parent);
+  } else {
+    studio = await startBrowser(isolated);
+  }
   await edit(parent, "Original", "Edited 🌿", ["reasoning", "tool-output"]);
   assert.deepEqual(await transcript(id), ["userMessage", "Edited 🌿"]);
   const input = await resume(id);
@@ -154,16 +184,16 @@ try {
   const { thread } = await rpc("thread/fork", { threadId: id, cwd: home, modelProvider: "fixture",
     model: "gpt-5.4", sandbox: "read-only", approvalPolicy: "never" });
   const frozen = fs.readFileSync(parent, "utf8");
-  assert.ok((await api("open", parent)).entries.some(e => e.sharedLocked && e.text === "Edited 🌿" && !e.editable && !e.deletable));
+  assert.ok((await studio.open({ path: parent })).entries.some(e => e.sharedLocked && e.text === "Edited 🌿" && !e.editable && !e.deletable));
   await resume(thread.id);
   const child = session(thread.id);
   const before = fs.readFileSync(child, "utf8");
   const saved = await edit(child, "Follow-up", "Fork edit");
   const items = await transcript(thread.id);
   assert.deepEqual(items.filter(i => i !== "userMessage"), ["Edited 🌿", "Follow-up", "Fork edit"]);
-  const versions = await fetch(url + "/api/backups?path=" + encodeURIComponent(child)).then(r => r.json());
+  const versions = await studio.backups({ path: child });
   const backupId = versions.backups.find(b => b.kind === "original").id;
-  await api("restore", child, { threadId: thread.id, expectedHash: saved.hash, backupId });
+  await studio.restore({ path: child, threadId: thread.id, expectedHash: saved.hash, backupId });
   assert.equal(fs.readFileSync(child, "utf8"), before);
   const restored = await transcript(thread.id);
   assert.deepEqual(restored, [...items.slice(0, -1), "Follow-up"]);
@@ -182,12 +212,11 @@ try {
   assert.equal(next.filter(i => i.role === "assistant").at(-1).content[0].text, "JSON only");
   console.log("PASS JSONL-only edit reaches the model while the transcript stays unchanged");
 } finally {
-  if (studio?.exitCode === null && !studio.signalCode) {
-    const closed = once(studio, "close");
-    studio.kill();
-    await closed;
+  try {
+    await studio?.close();
+  } finally {
+    mock.close();
+    mock.closeAllConnections();
+    fs.rmSync(home, { recursive: true, force: true });
   }
-  mock.close();
-  mock.closeAllConnections();
-  fs.rmSync(home, { recursive: true, force: true });
 }

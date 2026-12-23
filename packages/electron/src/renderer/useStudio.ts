@@ -1,0 +1,276 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { Backup, Entry, Rollout, Summary } from "../shared/studio";
+
+export interface Draft {
+  edits: Map<string, string>;
+  deletions: Set<string>;
+}
+const emptyDraft: Draft = { edits: new Map(), deletions: new Set() };
+
+function isStale(doc: Summary, item: Rollout) {
+  return (
+    doc.mtimeMs !== item.mtimeMs ||
+    doc.size !== item.size ||
+    JSON.stringify(doc.sharedRange) !== JSON.stringify(item.sharedRange)
+  );
+}
+
+function useToasts() {
+  const [notice, setNotice] = useState<{ text: string; error: boolean; centered: boolean } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(
+      () => setNotice(null),
+      notice.error ? 8000 : notice.centered ? 1600 : 5000,
+    );
+    return () => clearTimeout(id);
+  }, [notice]);
+  const notify = useCallback(
+    (text: string, centered = false) => setNotice({ text, error: false, centered }),
+    [],
+  );
+  const fail = useCallback(
+    (error: unknown) =>
+      setNotice({
+        text: error instanceof Error ? error.message : String(error),
+        error: true,
+        centered: false,
+      }),
+    [],
+  );
+  return { notice, notify, fail };
+}
+
+function useDirtyGuard(dirty: boolean) {
+  useLayoutEffect(() => {
+    if (!dirty) return;
+    function preventDiscard(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", preventDiscard);
+    return () => window.removeEventListener("beforeunload", preventDiscard);
+  }, [dirty]);
+}
+
+export function useStudio() {
+  const [current, setCurrent] = useState<Summary | null>(null);
+  const [draft, setDraft] = useState(emptyDraft);
+  const [backups, setBackups] = useState<Backup[]>([]);
+  const [items, setItems] = useState<Rollout[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const { notice, notify, fail } = useToasts();
+  const dirty = Boolean(draft.edits.size || draft.deletions.size);
+  useDirtyGuard(dirty);
+  const polling = useRef(false);
+  const generation = useRef(0);
+
+  useEffect(() => {
+    window.studio
+      .config()
+      .then((data) => setOffline(data.directWriteEnabled))
+      .catch(fail);
+  }, [fail]);
+
+  // Typing must cancel a pending automatic reload, but not a backup listing.
+  const backupRequest = useRef(0);
+
+  const replace = useCallback(
+    (doc: Summary, resetFilters: boolean) => {
+      setCurrent(doc);
+      setDraft(emptyDraft);
+      setBackups([]);
+      if (resetFilters) setRevision((previous) => previous + 1);
+      generation.current++;
+      const request = ++backupRequest.current;
+      window.studio
+        .backups({ path: doc.path })
+        .then((data) => {
+          if (request === backupRequest.current) setBackups(data.backups);
+        })
+        .catch((err) => {
+          if (request === backupRequest.current) fail(err);
+        });
+    },
+    [fail],
+  );
+
+  // Discard older poll responses if a foreground action or edit happened in flight.
+  const refresh = useCallback(async () => {
+    if (polling.current || busy) return;
+    const version = generation.current;
+    polling.current = true;
+    try {
+      const data = await window.studio.rollouts();
+      if (version !== generation.current) return;
+      setItems(data.rollouts);
+      setError(null);
+      if (!current) return;
+      const item = data.rollouts.find((it) => it.path === current.path);
+      if (!item) return;
+      if (item.error) {
+        setCurrent({ ...current, stale: true });
+        return;
+      }
+      const changed = isStale(current, item);
+      if (changed && item.status.idle && !dirty) {
+        setCurrent({ ...current, stale: true });
+        const fresh = await window.studio.open({ path: item.path });
+        if (version === generation.current) replace(fresh, true);
+        return;
+      }
+      const stale = Boolean(current.stale || changed);
+      if (
+        stale !== Boolean(current.stale) ||
+        item.status.idle !== current.status.idle ||
+        item.status.activeTurnId !== current.status.activeTurnId
+      ) {
+        setCurrent({ ...current, status: item.status, stale });
+      }
+    } catch (err) {
+      if (version === generation.current)
+        setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      polling.current = false;
+    }
+  }, [current, dirty, busy, replace]);
+
+  const latestRefresh = useRef(refresh);
+  useLayoutEffect(() => {
+    latestRefresh.current = refresh;
+  }, [refresh]);
+  useEffect(() => {
+    void latestRefresh.current();
+    const timer = setInterval(() => {
+      void latestRefresh.current();
+    }, 1500);
+    return () => clearInterval(timer);
+  }, []);
+
+  async function run(operation: () => Promise<void>) {
+    if (busy) return;
+    generation.current++;
+    setBusy(true);
+    try {
+      await operation();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function edit(entry: Entry, text: string) {
+    generation.current++;
+    setDraft((previous) => {
+      const edits = new Map(previous.edits);
+      if (text === entry.text) edits.delete(entry.id);
+      else edits.set(entry.id, text);
+      return { ...previous, edits };
+    });
+  }
+
+  function toggleDeletion(entry: Entry) {
+    generation.current++;
+    setDraft((previous) => {
+      const edits = new Map(previous.edits);
+      const deletions = new Set(previous.deletions);
+      if (deletions.has(entry.id)) deletions.delete(entry.id);
+      else {
+        deletions.add(entry.id);
+        edits.delete(entry.id);
+      }
+      return { edits, deletions };
+    });
+  }
+
+  function open({ path }: { path: string }) {
+    if (dirty && !window.confirm("Discard your unsaved changes?")) return;
+    void run(async () => replace(await window.studio.open({ path }), true));
+  }
+
+  function backup() {
+    if (!current) return;
+    void run(async () => {
+      const result = await window.studio.createBackup({
+        path: current.path,
+        expectedHash: current.hash,
+      });
+      backupRequest.current++;
+      setBackups(result.backups);
+      notify("Backup created.");
+    });
+  }
+
+  const stale = Boolean(current?.stale);
+  const idle = Boolean(current?.status.idle && !busy && !stale);
+  const canSave = Boolean(offline && idle && dirty && current?.validation.ok);
+  const canRestore = Boolean(offline && idle && !dirty && backups.length && !current?.historyError);
+
+  function restore(backupId: string) {
+    if (!current || !canRestore || !backupId) return;
+    if (
+      !window.confirm(
+        "Replace this thread with the selected backup? This will overwrite the current version without making another backup.",
+      )
+    )
+      return;
+    void run(async () => {
+      const result = await window.studio.restore({
+        path: current.path,
+        expectedHash: current.hash,
+        threadId: current.meta.threadId,
+        backupId,
+      });
+      replace(result.summary, false);
+      notify("Backup restored.", true);
+    });
+  }
+
+  function save() {
+    if (!current || !canSave) return;
+    void run(async () => {
+      const result = await window.studio.save({
+        path: current.path,
+        expectedHash: current.hash,
+        patches: Array.from(draft.edits, ([id, text]) => ({ id, text })),
+        deletions: [...draft.deletions],
+      });
+      replace(result.summary, false);
+      notify(
+        result.synced
+          ? "Saved and synced to the local Codex transcript."
+          : `Saved. Original backup: ${result.backupPath}`,
+      );
+    });
+  }
+
+  function enableOffline(confirmation: string) {
+    void run(async () =>
+      setOffline((await window.studio.enableOffline(confirmation)).directWriteEnabled),
+    );
+  }
+
+  return {
+    current,
+    revision,
+    items,
+    error,
+    notice,
+    busy,
+    offline,
+    idle,
+    dirty,
+    stale,
+    canSave,
+    canRestore,
+    backups,
+    draft,
+    actions: { open, refresh, backup, restore, save, edit, toggleDeletion, enableOffline, fail },
+  };
+}

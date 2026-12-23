@@ -1,13 +1,19 @@
 ---
-summary: "Use `npm run test:codex` on macOS to check Save, restart, fork locks, restore and the next model request."
+summary: "Run disposable Codex scenarios through browser HTTP and Electron preload to verify transcript sync, restore and model replay."
 paths:
   - scripts/check-codex.mjs
   - package.json
+  - packages/electron/scripts/
+  - packages/electron/package.json
 ---
 
 # Disposable Codex conversations
 
-Run `npm run test:codex` from the repo on macOS with Node 24 and ChatGPT installed. The [script](../../scripts/check-codex.mjs) tests Studio’s API and ChatGPT’s bundled engine in a temporary home. No credentials, live chats or desktop UI needed.
+Use macOS with Node 24 and ChatGPT installed. The [shared script](../../scripts/check-codex.mjs) runs each adapter with its own temporary home, backup directory and mock model. No credentials or live chats are needed.
+
+- From the repo root, `npm run test:codex` exercises the browser HTTP API.
+- From `packages/electron/` after `npm ci`, `npm run test:codex` builds the app and runs those assertions through the renderer's [actual preload bridge](../../packages/electron/scripts/codex-adapter.mjs). Check both adapters after changing the engine.
+- In the same package, `npm run check` also tests both themes at 768px and 1440px, the component playground, local fonts, keyboard navigation, React controls, close and quit prompts, and a draft that becomes stale when a compressed dependent appears. See the [desktop instructions](../../packages/electron/README.md).
 
 ## Where to debug
 
