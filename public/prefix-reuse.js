@@ -57,7 +57,7 @@ export function matchesEntryScope(entry, scope) {
 export function matchesEntryFilter(entry, filter) {
   if (["active", "all"].includes(filter)) return true;
   if (filter === "editable") return Boolean(entry.editable);
-  if (filter === "tool-output") return ["tool-output", "mcp-call"].includes(entry.kind);
+  if (filter === "tool-output") return entry.kind === "tool-output";
   if (filter === "message") return ["message", "message-part"].includes(entry.kind);
   if (filter === "deletable") return Boolean(entry.deletable);
   if (filter === "locked") return !entry.editable && !entry.deletable;

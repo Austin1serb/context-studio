@@ -42,17 +42,6 @@ The list includes up to 250 local, uncompressed `.jsonl` sessions. It skips `.js
 
 For a compacted conversation, check **Compacted** and **Since compaction**. Changes to **Before compaction** generally affect the archive only. Token counts for individual entries are estimates.
 
-### Optional Codex plugin
-
-The launcher works independently. To register and enable the plugin in a local Codex profile, run these commands from the checkout with a recent Codex CLI.
-
-```sh
-codex plugin marketplace add "$PWD"
-codex plugin add codex-context-studio@context-studio-local
-```
-
-Restart Codex. In a separate local controller thread, ask “Open Context Studio.” Select an idle target. Wait for the controller to confirm the save and reload before resuming the target. This requires an MCP Apps host that supports archiving, reopening and navigating local threads. If those controls are unavailable, use offline editing instead. To remove the plugin, run `codex plugin remove codex-context-studio@context-studio-local`.
-
 ## Why Context Studio?
 
 Long Codex tasks accumulate messages, reasoning state, tool transactions, skill injections, images, and compaction snapshots. Context Studio turns that opaque JSONL history into a reviewable interface—with structural guardrails around every write.
@@ -66,13 +55,13 @@ Long Codex tasks accumulate messages, reasoning state, tool transactions, skill 
 - **Visual rollout explorer** — browse tasks by title, parent/child relationship, lifecycle state, and modification time.
 - **Context separated by source** — the latest replacement history, post-compaction additions, and pre-compaction source records each have their own view, followed by independent type filters.
 - **Context-aware editing** — edit user/assistant text and matched string tool outputs; structural records stay locked.
-- **Safe whole-item deletion** — remove completed reasoning, paired tool/MCP transactions, and pure skill fragments after the latest compaction.
-- **Desktop-visible synchronization** — matched compacted messages update or remove their original transcript records too, then the target task is reopened so Desktop rebuilds visible history.
+- **Delete complete entries** including eligible reasoning records, paired tool calls and results, and pure skill fragments after the latest compaction.
+- **Keep transcript copies in sync** when editing or deleting matched compacted messages. Stop the editor and reopen Codex to load the saved history.
 - **Official token calibration** — combine per-item estimates with Codex `token_count` events.
 - **Visible cache hit rates** — see official latest-request and cumulative hit rates directly in the sidebar, with cached and uncached input tokens separated.
 - **Prefix-reuse impact preview** — detect whether edits only touch the active prompt tail, and show the first changed item plus the estimated reusable local-history prefix in tokens and percent.
 - **Backup discipline** — one immutable pre-edit original, followed only by user-requested manual versions.
-- **Race-resistant writes** — idle checks, SHA-256 comparison, archive/unload workflow, structural validation, and atomic replacement.
+- **Protect saved history** with idle checks, SHA-256 comparison, shared history checks, structural validation and atomic replacement.
 - **Light and dark themes** — responsive three-pane UI with a fast localhost browser workbench.
 - **Zero runtime dependencies** — built on Node.js standard-library APIs.
 
@@ -82,11 +71,10 @@ Long Codex tasks accumulate messages, reasoning state, tool transactions, skill 
 flowchart LR
     A[Open idle rollout] --> B[Parse and classify]
     B --> C[Human reviews changes]
-    C --> D[Stage edit]
-    D --> E[Archive and unload task]
-    E --> F[Recheck hash and structure]
-    F --> G[Atomic replacement]
-    G --> H[Unarchive and verify]
+    C --> D[Check hash, idle state and structure]
+    D --> E[Protect shared records]
+    E --> F[Keep original backup]
+    F --> G[Recheck and replace atomically]
 ```
 
 Context Studio deliberately protects:
@@ -104,7 +92,6 @@ The guarded inspect, edit, backup, and restore workflows are stable on the teste
 ### Requirements
 
 - Node.js 20 or newer
-- Codex Desktop for the embedded MCP App workflow
 - Windows for the currently tested path; macOS and Linux are experimental
 
 ### Standalone inspection
@@ -116,7 +103,7 @@ npm test
 npm start
 ```
 
-The server binds to `127.0.0.1` only. Standalone mode supports inspection and manual backups. Direct save and restore are disabled by default because a browser process cannot safely unload a task held in Codex app-server memory.
+The server binds to `127.0.0.1` only. Preview mode supports inspection and manual backups. [Offline editing](#offline-editing) enables save and restore after you close Codex.
 
 Windows launcher:
 
@@ -129,20 +116,6 @@ macOS/Linux launcher (experimental):
 ```bash
 sh ./scripts/start-context-studio.sh
 ```
-
-### Codex plugin
-
-The plugin entry points are:
-
-```text
-.codex-plugin/plugin.json
-.mcp.json
-mcp/server.mjs
-```
-
-Install the repository through a local Codex marketplace or the plugin-development workflow supported by your Codex release. Open Context Studio from a separate controller task and select only an idle target task—never the controller task hosting the app.
-
-The embedded workflow stages a write, asks Codex to archive/unload the target, commits the checked bytes, unarchives the task, verifies the final hash, and opens the target so Desktop rebuilds its visible turns from the edited rollout.
 
 ## What can be changed?
 
@@ -179,9 +152,9 @@ The prefix-reuse preview compares replacement history and the post-compaction su
 - Restore does not create another backup automatically.
 - `CONTEXT_STUDIO_BACKUP_DIR` can move backups to a separately protected directory.
 
-## Recovery mode
+## Offline editing
 
-Only when Codex is completely closed, standalone direct writes can be enabled for recovery:
+Quit Codex and all clients using its history before enabling saves and restores. Keep them closed until you stop the server.
 
 ```bash
 CONTEXT_STUDIO_ALLOW_DIRECT_WRITE=1 npm start
@@ -194,16 +167,14 @@ $env:CONTEXT_STUDIO_ALLOW_DIRECT_WRITE = "1"
 npm start
 ```
 
-Never expose the HTTP server, recovery mode, or a Codex session directory to a LAN or the public internet.
+Never expose the HTTP server or a Codex session directory to a LAN or the public internet.
 
 ## Architecture
 
 ```text
 public/                 Browser UI
-mcp/server.mjs          Embedded MCP App and guarded host workflow
 server.mjs              Standalone localhost server
 lib/rollout.mjs         Parser, classifier, token accounting, serializer
-lib/staged-actions.mjs  Archive/commit/verify staging protocol
 lib/backups.mjs         Immutable original and manual versions
 lib/discovery.mjs       Task discovery and lifecycle checks
 test/                   Synthetic rollout safety tests
@@ -219,12 +190,11 @@ test/                   Synthetic rollout safety tests
 
 ## Project status
 
-Context Studio is in beta. Its guarded inspect, edit, backup, restore, token-budget, and browser-workbench workflows are stable on the tested Windows setup. The fork feature remains disabled in both UI and backend while registered-task and subagent-reuse semantics are redesigned.
+Context Studio is in beta. Its guarded inspect, edit, backup, restore, token-budget, and browser-workbench workflows are stable on the tested Windows setup. You can inspect existing forks and edit eligible local entries. Create new forks in Codex.
 
 Planned work:
 
 - dedicated memory classification and visibility;
-- safer registered-task fork semantics;
 - macOS/Linux integration testing;
 - richer token-history visualization;
 - fixtures for future Codex rollout-format changes.
@@ -233,7 +203,6 @@ Planned work:
 
 ```bash
 npm test
-python /path/to/plugin-creator/scripts/validate_plugin.py .
 ```
 
 Tests use temporary synthetic rollouts and must never target a real Codex session directory.

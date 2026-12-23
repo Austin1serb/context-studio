@@ -60,8 +60,8 @@ function readBody(request, limit = 12 * 1024 * 1024) {
 function requireDirectWriteOverride() {
   if (allowDirectWrite) return;
   throw Object.assign(new Error(
-    "Direct browser writes are disabled because they cannot unload Codex's in-memory task. Use the embedded MCP App hot-reload workflow. If Codex is fully closed, CONTEXT_STUDIO_ALLOW_DIRECT_WRITE=1 enables recovery-mode writes.",
-  ), { code: "EMBEDDED_APP_REQUIRED" });
+    "Preview only. Quit Codex and restart Context Studio in offline edit mode to save or restore.",
+  ), { code: "PREVIEW_ONLY" });
 }
 
 function normalizeRolloutPath(candidate) {

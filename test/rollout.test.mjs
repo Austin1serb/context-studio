@@ -7,7 +7,6 @@ import { applyDeletions, applyPatches, approxTokens, parseJsonl, readRollout, sa
 import { createManualBackup, ensureOriginalBackup, listBackups, restoreBackup } from "../lib/backups.mjs";
 import { discoverRollouts } from "../lib/discovery.mjs";
 import { replaceFileVerified } from "../lib/safe-replace.mjs";
-import { commitStagedAction, hotReloadPrompt, stageContextAction, verifyStagedAction } from "../lib/staged-actions.mjs";
 
 function line(type, payload, timestamp = "2026-01-01T00:00:00Z") {
   return JSON.stringify({ timestamp, type, payload });
@@ -140,7 +139,7 @@ test("edits and deletes items inside the latest compacted replacement history", 
         { type: "input_text", text: "message with image" },
         { type: "input_image", image_url: "data:image/png;base64,AAAA" },
       ] },
-      { type: "function_call", name: "mcp__demo__read", call_id: "compact-call", arguments: "{}" },
+      { type: "function_call", name: "demo__read", call_id: "compact-call", arguments: "{}" },
       { type: "function_call_output", call_id: "compact-call", output: "compacted output" },
       { type: "reasoning", summary: [{ type: "summary_text", text: "compacted reasoning" }], encrypted_content: "encrypted" },
       { type: "compaction", encrypted_content: "compact-encrypted" },
@@ -154,7 +153,7 @@ test("edits and deletes items inside the latest compacted replacement history", 
   assert.equal(activeUser.editable, true);
   applyPatches(doc, [{ id: activeUser.id, text: "short compacted user" }]);
   const reasoning = doc.entries.find((entry) => entry.container === "replacement_history" && entry.kind === "reasoning");
-  const tool = doc.entries.find((entry) => entry.container === "replacement_history" && entry.kind === "mcp-call");
+  const tool = doc.entries.find((entry) => entry.container === "replacement_history" && entry.kind === "tool-output");
   const compactState = doc.entries.find((entry) => entry.container === "replacement_history" && entry.kind === "compaction-state");
   const imagePart = doc.entries.find((entry) => entry.container === "replacement_history" && entry.kind === "message-part");
   assert.equal(imagePart.contextScope, "compact");
@@ -299,26 +298,26 @@ test("backend rechecks activity immediately before replacement", () => {
   assert.match(fs.readFileSync(filePath, "utf8"), /turn-race/);
 });
 
-test("deletes completed reasoning, skill fragments, and complete MCP transactions only", () => {
+test("deletes completed reasoning, skill fragments, and paired tool calls only", () => {
   const records = [
     line("session_meta", { id: "thread-delete", session_id: "thread-delete", history_mode: "legacy" }),
     line("event_msg", { type: "task_started", turn_id: "turn-delete" }),
     line("response_item", { type: "message", role: "developer", content: [{ type: "input_text", text: "Protected system instructions" }] }),
     line("response_item", { type: "message", role: "user", content: [{ type: "input_text", text: "<skill>\n<name>demo</name>\nbody\n</skill>" }] }),
     line("response_item", { type: "reasoning", summary: [{ type: "summary_text", text: "reasoned" }], encrypted_content: "encrypted" }),
-    line("response_item", { type: "function_call", name: "mcp__docs__search", call_id: "mcp-1", arguments: "{}" }),
-    line("response_item", { type: "function_call_output", call_id: "mcp-1", output: "result" }),
+    line("response_item", { type: "function_call", name: "docs__search", call_id: "call-1", arguments: "{}" }),
+    line("response_item", { type: "function_call_output", call_id: "call-1", output: "result" }),
     line("event_msg", { type: "task_complete", turn_id: "turn-delete" }),
   ];
   const doc = parseJsonl(Buffer.from(`${records.join("\n")}\n`));
   const developer = doc.entries.find((entry) => entry.role === "developer");
   const deletable = doc.entries.filter((entry) => entry.deletable);
   assert.equal(developer.deletable, false);
-  assert.deepEqual(new Set(deletable.map((entry) => entry.kind)), new Set(["skill", "reasoning", "mcp-call"]));
+  assert.deepEqual(new Set(deletable.map((entry) => entry.kind)), new Set(["skill", "reasoning", "tool-output"]));
   applyDeletions(doc, deletable.map((entry) => entry.id));
   const output = serializeDocument(doc);
   assert.match(output, /Protected system instructions/);
-  assert.doesNotMatch(output, /mcp__docs__search|encrypted|<skill>/);
+  assert.doesNotMatch(output, /docs__search|encrypted|<skill>/);
   assert.equal(doc.validation.ok, true);
 });
 
@@ -370,51 +369,6 @@ test("rejects a backup whose bytes no longer match its metadata", () => {
     );
   } finally {
     delete process.env.CONTEXT_STUDIO_BACKUP_DIR;
-  }
-});
-
-test("staged edits commit only while archived and verify after unarchive", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "context-studio-staged-"));
-  const previousHome = process.env.CODEX_HOME;
-  const previousData = process.env.PLUGIN_DATA;
-  const previousBackups = process.env.CONTEXT_STUDIO_BACKUP_DIR;
-  process.env.CODEX_HOME = dir;
-  process.env.PLUGIN_DATA = path.join(dir, "plugin-data");
-  process.env.CONTEXT_STUDIO_BACKUP_DIR = path.join(dir, "backups");
-  try {
-    const threadId = "00000000-0000-7000-8000-000000000001";
-    const sessionsDir = path.join(dir, "sessions", "2026", "07", "12");
-    const archivedDir = path.join(dir, "archived_sessions");
-    fs.mkdirSync(sessionsDir, { recursive: true });
-    fs.mkdirSync(archivedDir, { recursive: true });
-    const sessionsPath = path.join(sessionsDir, `rollout-${threadId}.jsonl`);
-    fs.writeFileSync(sessionsPath, fixture().replaceAll("thread-test", threadId));
-    const opened = readRollout(sessionsPath);
-    const assistant = opened.document.entries.find((entry) => entry.role === "assistant" && entry.editable);
-    const { stage } = stageContextAction({
-      action: "save",
-      filePath: sessionsPath,
-      expectedHash: opened.hash,
-      patches: [{ id: assistant.id, text: "Hot reloaded" }],
-      deletions: [],
-    });
-    const prompt = hotReloadPrompt(stage);
-    assert.match(prompt, /navigate_to_codex_page/);
-    assert.match(prompt, new RegExp(threadId));
-    assert.throws(() => commitStagedAction(stage.requestId), (error) => error.code === "THREAD_NOT_ARCHIVED");
-    const archivedPath = path.join(archivedDir, path.basename(sessionsPath));
-    fs.renameSync(sessionsPath, archivedPath);
-    const committed = commitStagedAction(stage.requestId);
-    assert.equal(committed.status, "committed");
-    assert.match(fs.readFileSync(archivedPath, "utf8"), /Hot reloaded/);
-    fs.renameSync(archivedPath, sessionsPath);
-    const complete = verifyStagedAction(stage.requestId);
-    assert.equal(complete.status, "complete");
-    assert.equal(readRollout(sessionsPath).hash, committed.committedHash);
-  } finally {
-    if (previousHome === undefined) delete process.env.CODEX_HOME; else process.env.CODEX_HOME = previousHome;
-    if (previousData === undefined) delete process.env.PLUGIN_DATA; else process.env.PLUGIN_DATA = previousData;
-    if (previousBackups === undefined) delete process.env.CONTEXT_STUDIO_BACKUP_DIR; else process.env.CONTEXT_STUDIO_BACKUP_DIR = previousBackups;
   }
 });
 

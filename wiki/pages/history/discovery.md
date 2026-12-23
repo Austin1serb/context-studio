@@ -3,7 +3,6 @@ summary: "Debug missing sessions, incorrect sidebar titles, parent grouping, run
 paths:
   - lib/discovery.mjs
   - lib/shared-history.mjs
-  - lib/subagent-fork.mjs
   - public/app.js
 ---
 
@@ -18,9 +17,9 @@ paths:
 ## Three independent relationships
 
 - Spawn edges or source metadata identify the parent for sidebar grouping. Children nest only when their parent is present in the current list.
-- `forked_from_id` drives the Forked pill. [Creating a replacement subagent](../../../lib/subagent-fork.mjs) remains disabled. Existing forks can still be opened.
+- `forked_from_id` drives the Forked pill. The editor can open existing forks. Fork creation belongs to Codex.
 - `history_base` identifies a segment dependency. A reference to the same thread can be a continuation. A different thread can supply inherited history without an explicit fork.
 
 `scanLifecycle` caches file summaries by size and modification time. It scans backward for the last lifecycle event. The editor reparses the complete file on open. A sidebar idle indicator alone cannot authorize a save.
 
-Check [title and dependency fixtures](../../../test/history-and-titles.test.mjs), [lifecycle tests](../../../test/rollout.test.mjs) and [fork behavior](../../../test/subagent-fork.test.mjs).
+Check [title and dependency fixtures](../../../test/history-and-titles.test.mjs) and [lifecycle tests](../../../test/rollout.test.mjs).

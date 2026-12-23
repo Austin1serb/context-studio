@@ -125,9 +125,6 @@ button { color: inherit; }
 .subagent-list { margin: -2px 0 8px 14px; padding-left: 10px; border-left: 1px solid var(--selected-border); }
 .subagent-row { position: relative; }
 .subagent-row .rollout-item { padding-bottom: 31px; }
-.fork-parent-button { position: absolute; left: 9px; bottom: 8px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 6px; padding: 3px 7px; background: color-mix(in srgb, var(--accent) 8%, var(--panel)); color: var(--accent); font-size: 9px; font-weight: 800; cursor: pointer; }
-.fork-parent-button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); }
-.fork-parent-button:disabled { opacity: .4; cursor: not-allowed; }
 .rollout-item.subagent-item { position: relative; padding: 9px 10px; margin-bottom: 4px; background: color-mix(in srgb, var(--panel-2) 65%, transparent); }
 .rollout-item.subagent-item::before { content: ""; position: absolute; left: -11px; top: 21px; width: 10px; border-top: 1px solid var(--selected-border); }
 .rollout-item.subagent-item .title { font-size: 10px; }
@@ -254,7 +251,7 @@ button { color: inherit; }
 }
 
 
-/* English labels and compact embedded windows */
+/* English labels and narrow windows */
 .topbar, .top-actions, .entry-head, .entry-actions, .entry-identity, .pagination,
 .pagination-actions, .section-title-row, .segmented, .file-title-row { flex-wrap: wrap; }
 .topbar { gap: 10px; padding-block: 10px; }

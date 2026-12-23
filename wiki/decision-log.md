@@ -17,3 +17,7 @@ Format:
 ## 2026-12-22 | Keep local edits available on shared threads
 
 A fork can itself supply history to another thread. Locking every fork would prevent useful cleanup of independent messages. Protect the referenced records and any action that would rewrite them. Some local segments begin well after the split, so the divider says “After fork” and makes no claim about the exact split point. Inherited records stay outside the editor.
+
+## 2026-12-22 | Use one local browser editor
+
+The owner uses the standalone website and chose offline editing over running a separate Codex task to coordinate live reloads. This keeps one server and one write path. The editor cannot unload a conversation held by a running client, so saves and restores require closing Codex first.

@@ -1,42 +1,36 @@
 ---
-summary: "Trace standalone preview, offline edit mode, the embedded MCP widget and its external browser window. Diagnose missing titles, disabled saves or a stalled browser request."
+summary: "Start the local server, diagnose preview and offline edit mode, and run tests with an isolated Codex home."
 paths:
   - Context Studio.command
   - server.mjs
-  - mcp/server.mjs
   - public/app.js
   - lib/home.mjs
-  - .mcp.json
 ---
 
-# Hosts and local operation
+# Local server and launch modes
 
-Two browser windows can look identical while using different write protocols. Start at `api` and `startStudio` in [app.js](../../public/app.js).
+[Context Studio.command](../../Context%20Studio.command) starts [server.mjs](../../server.mjs) on a free loopback port. Return forces preview. Typing `EDIT` explicitly enables offline writes. With `npm start`, the server reads `CONTEXT_STUDIO_ALLOW_DIRECT_WRITE` once at startup and defaults to preview. Closing the browser leaves that process running.
 
-| Entry point | Transport and write behavior |
-| --- | --- |
-| [Mac launcher](../../Context%20Studio.command) | Starts [server.mjs](../../server.mjs) on a free loopback port. Return enables preview including manual backups. Only `EDIT` sets the direct write override. Close every Codex client first. |
-| Embedded Codex widget | [.mcp.json](../../.mcp.json) starts [mcp/server.mjs](../../mcp/server.mjs) over stdio. The injected bridge maps API paths to app tools. Save and restore use the [controller workflow](writes/controller.md). |
-| Browser opened by the widget | A token in the loopback URL routes requests to `browserApi` in that same MCP process. It queues prompts for the embedded widget to forward and acknowledge. Keep the widget open. Treat the URL as private. |
+- Preview allows inspection, draft edits and manual backups. The server rejects save and restore with `PREVIEW_ONLY`, even if a client bypasses the buttons.
+- Offline editing requires closing every Codex client first. The launcher cannot verify that step. A running client can retain the old conversation in memory. Stop the editor before reopening Codex.
+- If actions are unavailable, check `/api/config`, then `updateDirtyState` and `updateRestoreState` in [app.js](../../public/app.js). See [persistence](writes/persistence.md) for backend checks.
 
-For a new action, check standalone `handleApi`, widget `bridgeScript`, external `browserApi`, tool schemas and `callTool`. Keep session payloads on app-only tools. Some hosts drop result metadata, so `appToolResult` also returns structured content.
-
-Standalone checks Host, supplied Origin and JSON POST content type. Its path check accepts regular JSONL files, while MCP restricts resolved paths to session roots. Keep both servers on loopback.
+Use the exact URL printed at startup. The server checks Host, supplied Origin and JSON POST content type. Rollout path validation accepts regular JSONL files. A custom discovery root only changes listing scope.
 
 ## Reproduce in isolation
 
 [Home resolution](../../lib/home.mjs) uses `CODEX_HOME` or the user's Codex directory. Use Node 24 for built-in SQLite and Zstandard support. Missing SQLite can silently change [sidebar titles](history/discovery.md). Missing decompression can block shared history checks.
 
-Run from the checkout with a fresh directory, including for the MCP test that lists sessions.
+Run in a temporary shell from the checkout.
 
 ```sh
 fixture=$(mktemp -d)
 mkdir -p "$fixture/sessions" "$fixture/archived_sessions"
-export CODEX_HOME="$fixture" PLUGIN_DATA="$fixture/plugin"
+export CODEX_HOME="$fixture"
 export CONTEXT_STUDIO_BACKUP_DIR="$fixture/backups"
 export CONTEXT_STUDIO_ALLOW_DIRECT_WRITE=0 CONTEXT_STUDIO_PORT=0
 npm test
 npm start
 ```
 
-Use synthetic records from [history tests](../../test/history-and-titles.test.mjs). Stop the server before leaving the fixture. See [contributing](../../CONTRIBUTING.md) for plugin validation and [security](../../SECURITY.md) for handling reports.
+Use synthetic records from [history tests](../../test/history-and-titles.test.mjs). Stop the server before leaving the fixture. The [server tests](../../test/server.test.mjs) launch both modes on disposable sessions. Follow [security guidance](../../SECURITY.md) for handling reports.

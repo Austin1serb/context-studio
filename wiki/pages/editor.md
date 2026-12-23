@@ -1,21 +1,21 @@
 ---
-summary: "Redesign the editor, preserve drafts across polling, handle locked entries and keep the embedded widget working when markup or imports change."
+summary: "Redesign the editor, preserve drafts across polling, handle locked entries and check browser behavior."
 paths:
   - public/index.html
   - public/app.js
   - public/styles.css
   - public/prefix-reuse.js
   - lib/ui-summary.mjs
-  - mcp/server.mjs
+  - server.mjs
 ---
 
 # Editor and rendering
 
-## Where a redesign crosses boundaries
+## Where the UI is built
 
-[HTML](../../public/index.html) supplies the sidebar, editor, inspector and dialogs. [app.js](../../public/app.js) binds IDs at startup, builds session rows in `renderRollouts` and replaces entry cards in `renderEntries`. Each redraw binds handlers to the new elements. Keep session text escaped when interpolating HTML. [Styles](../../public/styles.css) cover both themes and narrow embedded windows.
+[HTML](../../public/index.html) supplies the sidebar, editor, inspector and dialogs. [app.js](../../public/app.js) binds IDs at startup, builds session rows in `renderRollouts` and replaces entry cards in `renderEntries`. Each redraw binds handlers to the new elements. Keep session text escaped when interpolating HTML. [Styles](../../public/styles.css) cover both themes and narrow browser windows.
 
-The standalone server serves modules directly. In [mcp/server.mjs](../../mcp/server.mjs), `widgetHtml` and `browserHtml` replace literal stylesheet and module tags. `bundledAppScript` strips the helper exports and one import, then concatenates scripts. New modules or changed tags can work locally while breaking both plugin views. Update packaging alongside the markup. [MCP tests](../../test/mcp.test.mjs) compile the embedded script and fetch the external page. They do not exercise clicks.
+[server.mjs](../../server.mjs) serves assets from `public/` directly. Keep scripts and styles local to satisfy the page security policy. `api` uses same-origin HTTP. `startStudio` enables saving only when `/api/config` explicitly reports `directWriteEnabled`.
 
 ## State that must survive a redraw
 
@@ -23,4 +23,4 @@ The standalone server serves modules directly. In [mcp/server.mjs](../../mcp/ser
 - `loadRollouts` polls the sidebar. A changed size, modification time or shared range triggers a reload when idle and clean. Otherwise preserve drafts, mark stale and block saving. A new dependent thread can change locks without touching this file.
 - Honor `editable` and `deletable` independently. [UI summaries](../../lib/ui-summary.mjs) shorten large noneditable text. Fetch the full entry by ID for display without changing permissions.
 
-For a smoke test, edit a disposable thread, switch filters, then introduce a dependent session. Confirm the draft survives, save disables and reload shows [shared locks](history/shared-history.md). Check both themes and [all three hosts](hosts.md).
+For a smoke test, edit a disposable thread, switch filters, then introduce a dependent session. Confirm the draft survives, save disables and reload shows [shared locks](history/shared-history.md). Check both themes and [both launch modes](hosts.md).

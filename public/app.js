@@ -1,7 +1,6 @@
 import { analyzePrefixReuseState, matchesEntryFilter, matchesEntryScope } from "./prefix-reuse.js";
 
-const connected = typeof window.__CONTEXT_STUDIO_MCP_CALL__ === "function";
-let canSave = connected;
+let canSave = false;
 
 const state = {
   rollouts: [],
@@ -26,7 +25,7 @@ const els = {
   filePath: $("#filePath"), idleBadge: $("#idleBadge"), threadId: $("#threadId"),
   validationBadge: $("#validationBadge"), entryList: $("#entryList"), entrySearch: $("#entrySearch"),
   reloadButton: $("#reloadButton"), saveButton: $("#saveButton"), dirtyBadge: $("#dirtyBadge"),
-  browserButton: $("#browserButton"), fullscreenButton: $("#fullscreenButton"), themeToggle: $("#themeToggle"), backupButton: $("#backupButton"), backupVersions: $("#backupVersions"), restoreButton: $("#restoreButton"),
+  themeToggle: $("#themeToggle"), backupButton: $("#backupButton"), backupVersions: $("#backupVersions"), restoreButton: $("#restoreButton"),
   historyTokens: $("#historyTokens"), editedTokens: $("#editedTokens"), savedTokens: $("#savedTokens"),
   externalTokens: $("#externalTokens"), projectedTokens: $("#projectedTokens"), budgetNote: $("#budgetNote"),
   budgetRing: $("#budgetRing"), budgetPercent: $("#budgetPercent"), actualUsage: $("#actualUsage"),
@@ -72,9 +71,6 @@ function renderPrefixReuse() {
 }
 
 async function api(path, options = {}) {
-  if (typeof window.__CONTEXT_STUDIO_MCP_CALL__ === "function") {
-    return window.__CONTEXT_STUDIO_MCP_CALL__(path, options);
-  }
   const response = await fetch(path, {
     ...options,
     headers: { "content-type": "application/json", ...(options.headers || {}) },
@@ -300,7 +296,7 @@ function renderEntries() {
     const changed = state.edits.has(entry.id);
     const deleted = state.deletions.has(entry.id);
     const largeCollapsed = entry.editable && !deleted && text.length > 20000 && !state.expanded.has(entry.id);
-    const title = ["tool-output", "mcp-call"].includes(entry.kind) ? entry.toolName : entry.role;
+    const title = entry.kind === "tool-output" ? entry.toolName : entry.role;
     const desktopSync = entry.desktopDisplaySync === "matched"
       ? "Desktop match"
       : entry.desktopDisplaySync === "ambiguous"
@@ -470,7 +466,7 @@ function renderBudget() {
   } else if (!measuredInput) {
     els.budgetNote.textContent = "No measured input yet. Estimates will update when Codex records token usage.";
   } else {
-    els.budgetNote.textContent = `Last input: ${fmtNumber(measuredInput)} tokens. Other input includes instructions, tools, plugins, skills and estimation error.${inactiveChanges ? ` Edits to archived history (${inactiveChanges}) do not affect the projected input.` : ""}`;
+    els.budgetNote.textContent = `Last input: ${fmtNumber(measuredInput)} tokens. Other input includes instructions, tools, skills and estimation error.${inactiveChanges ? ` Edits to archived history (${inactiveChanges}) do not affect the projected input.` : ""}`;
   }
   renderPrefixReuse();
 }
@@ -514,10 +510,6 @@ async function save() {
     renderCurrent();
     await loadRollouts();
     await loadBackups();
-    if (result.staged) {
-      showToast("Changes staged. Check the controller thread for confirmation after Codex reloads the target.", false, { duration: 7000 });
-      return;
-    }
     showToast(`Saved. Original backup: ${result.backupPath}`);
   } catch (error) {
     els.modal.classList.add("hidden");
@@ -561,10 +553,6 @@ async function restoreSelectedBackup() {
     const result = await api("/api/restore", { method: "POST", body: JSON.stringify({ path: state.current.path, expectedHash: state.current.hash, threadId: state.current.meta.threadId, backupId }) });
     result.summary.title = state.current.title; state.current = result.summary; state.edits.clear(); state.deletions.clear();
     renderCurrent(); await loadRollouts(); await loadBackups();
-    if (result.staged) {
-      showToast("Restore staged. Check the controller thread for confirmation after Codex reloads the target.", false, { centered: true, duration: 7000 });
-      return;
-    }
     showToast("Backup restored.", false, { centered: true, duration: 1600 });
   } catch (error) { showToast(`${error.code || "RESTORE_FAILED"}: ${error.message}`, true); }
 }
@@ -601,23 +589,6 @@ els.backupButton.addEventListener("click", createBackup);
 els.restoreButton.addEventListener("click", restoreSelectedBackup);
 els.backupVersions.addEventListener("change", renderBackups);
 els.themeToggle.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"));
-els.fullscreenButton?.addEventListener("click", async () => {
-  try {
-    if (typeof window.__CONTEXT_STUDIO_REQUEST_FULLSCREEN__ !== "function") throw new Error("Full screen requires the embedded Codex app.");
-    await window.__CONTEXT_STUDIO_REQUEST_FULLSCREEN__();
-  } catch (error) { showToast(`Could not enter full screen: ${error.message}`, true); }
-});
-if (!connected || window.__CONTEXT_STUDIO_EXTERNAL__) {
-  els.browserButton?.classList.add("hidden");
-  els.fullscreenButton?.classList.add("hidden");
-} else {
-  els.browserButton?.addEventListener("click", async () => {
-    try {
-      if (typeof window.__CONTEXT_STUDIO_OPEN_BROWSER__ !== "function") throw new Error("Open in browser requires the embedded Codex app.");
-      await window.__CONTEXT_STUDIO_OPEN_BROWSER__();
-    } catch (error) { showToast(`Could not open browser: ${error.message}`, true); }
-  });
-}
 els.saveButton.addEventListener("click", openSaveModal);
 els.cancelSave.addEventListener("click", () => els.modal.classList.add("hidden"));
 els.idleConfirm.addEventListener("change", () => { els.confirmSave.disabled = !els.idleConfirm.checked; });
@@ -632,17 +603,15 @@ window.addEventListener("beforeunload", (event) => { if (state.edits.size || sta
 
 applyTheme(localStorage.getItem("context-studio-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
 async function startStudio() {
-  if (!connected) {
-    try {
-      canSave = (await api("/api/config")).directWriteEnabled === true;
-    } catch (error) {
-      showToast(error.message, true);
-    }
-    $("#modeLabel").textContent = canSave ? "Offline editing · Keep Codex closed" : "Preview only · Save and restore disabled";
-    if (!canSave) {
-      els.saveButton.title = els.restoreButton.title = "Use the Codex plugin or restart in offline edit mode.";
-      $(".empty-editor p").textContent = "Preview changes and create backups here. Use the plugin or offline editing to save.";
-    }
+  try {
+    canSave = (await api("/api/config")).directWriteEnabled === true;
+  } catch (error) {
+    showToast(error.message, true);
+  }
+  $("#modeLabel").textContent = canSave ? "Offline editing · Keep Codex closed" : "Preview only · Save and restore disabled";
+  if (!canSave) {
+    els.saveButton.title = els.restoreButton.title = "Quit Codex and restart Context Studio in offline edit mode.";
+    $(".empty-editor p").textContent = "Preview changes and create backups here. To save, quit Codex and restart Context Studio in offline edit mode.";
   }
   await loadRollouts();
   setInterval(loadRollouts, 1500);
