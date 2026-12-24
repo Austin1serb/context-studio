@@ -18,6 +18,67 @@ function row(id, props) {
 const compact = { contextScope: "compact" };
 const shared = { sharedLocked: true };
 
+function tool(id, toolName, props) {
+  return row(id, { kind: "tool-output", role: "tool", toolName, ...props });
+}
+
+test("only runs of three or more generic tool outputs collapse in place", () => {
+  const run = [tool("a", "exec"), tool("b", "js"), tool("c", "wait")];
+  const entries = [
+    row("before"),
+    ...run,
+    tool("read", "exec", { toolActivity: "read" }),
+    tool("d", "js"),
+    tool("e", "exec"),
+    tool("other", "custom"),
+    tool("f", "js"),
+    row("after"),
+  ];
+  const [{ activity }] = buildTimeline(entries, false, clean, "all", "");
+  const group = activity[1];
+  assert.equal(group.kind, "tools");
+  assert.equal(group.imageCount, 0);
+  assert.equal(group.allShared, false);
+  assert.deepEqual(group.entries, run);
+  assert.deepEqual(activity, [entries[0], group, ...entries.slice(4)]);
+  const [tools] = buildTimeline(entries, false, clean, "tool-output", "");
+  assert.deepEqual(tools.activity, entries.slice(1, -1));
+});
+
+test("search preserves tool group identity, image totals and edits across hidden rows", () => {
+  const entries = [
+    tool("first", "exec", { imageCount: 1 }),
+    tool("second", "js", { imageCount: 2 }),
+    tool("removed", "wait"),
+    row("interruption", { kind: "reasoning" }),
+    tool("last", "js"),
+  ];
+  const draft = { edits: new Map([["second", "test"]]), deletions: new Set(["removed"]) };
+  const [all] = buildTimeline(entries, false, draft, "all", "");
+  const [hits] = buildTimeline(entries, false, draft, "all", "js");
+  const [group, last] = hits.activity;
+  assert.equal(group.id, all.activity[0].id);
+  assert.equal(group.total, 3);
+  assert.equal(group.tokens, 11);
+  assert.equal(group.dirty, true);
+  assert.equal(group.imageCount, 3);
+  assert.deepEqual(group.entries, [entries[1]]);
+  assert.equal(last, entries[4]);
+  assert.deepEqual(buildTimeline(entries, false, draft, "all", "missing"), []);
+});
+
+test("tool runs stop at history boundaries without nesting or losing activity", () => {
+  const run = (id, props) => ["js", "exec", "wait"].map((name) => tool(id + name, name, props));
+  const entries = [...run("old", compact), ...run("one"), ...run("fork", shared), ...run("two")];
+  const blocks = buildTimeline(entries, false, clean, "all", "");
+  assert.deepEqual(blocks.map((b) => b.history[0].kind), ["compact", "shared"]);
+  assert.deepEqual(blocks.map((b) => b.activity[0].kind), ["tools", "tools"]);
+  assert.deepEqual(
+    blocks.flatMap((b) => [...b.history, ...b.activity].flatMap((g) => g.entries)),
+    entries,
+  );
+});
+
 test("mixed history preserves each active entry once in its original position", () => {
   const entries = [
     row("original", { inActiveContext: false }),

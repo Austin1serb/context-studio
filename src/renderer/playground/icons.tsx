@@ -1,11 +1,13 @@
 import * as icons from "@nebutra/icons";
 import { memo, type ReactNode, useRef, useState } from "react";
 import { SearchInput } from "../ui/controls";
-import { PencilOff } from "../ui/custom-icons";
+import { PencilOff, Plug } from "../ui/custom-icons";
 import { useToast } from "../ui/toast";
 
 const collator = new Intl.Collator("en", { numeric: true });
-const catalog = Object.entries({ ...icons, PencilOff }).sort(([a], [b]) => collator.compare(a, b));
+const catalog = Object.entries({ ...icons, PencilOff, Plug }).sort(([a], [b]) =>
+  collator.compare(a, b),
+);
 
 function iconLabel(name: string) {
   const [first, ...words] = name.split(/(?=[A-Z])/);
@@ -76,7 +78,7 @@ export const IconGallery = memo(function IconGallery({ active }: { active: boole
               aria-label={`Copy ${name}`}
               onClick={() => copy(name)}
             >
-              <Icon size={24} aria-hidden="true" />
+              <Icon size={24} aria-hidden="true" data-count={Icon === Plug ? 3 : undefined} />
               <span className="text-label-12 text-balance wrap-anywhere text-muted">
                 {iconLabel(name)}
               </span>

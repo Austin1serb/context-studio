@@ -97,6 +97,13 @@
   max-width: 90vw;
   margin: var(--bar-height) 0 0;
   border-radius: 0;
+  box-shadow: none;
+}
+
+.drawer-toggle {
+  position-anchor: --threads-toggle;
+  position-visibility: always;
+  inset: anchor(top) auto auto anchor(left);
 }
 
 #emptyEditor {

@@ -1,19 +1,18 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import type { Entry } from "../../shared/studio";
 import { Button } from "../ui/controls";
 
 const batchSize = 40;
 
 // Each visible run pages independently. A long collapsed history must never
 // consume the first page of current activity.
-export function EntryList({
+export function EntryList<T>({
   entries,
   active = true,
   render,
 }: {
-  entries: Entry[];
+  entries: T[];
   active?: boolean;
-  render: (entry: Entry) => ReactNode;
+  render: (entry: T) => ReactNode;
 }) {
   const [limit, setLimit] = useState(batchSize);
   const more = useRef<HTMLDivElement>(null);

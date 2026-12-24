@@ -1,4 +1,5 @@
 import {
+  AcronymJs,
   FileText,
   FolderOpen,
   Globe,
@@ -6,7 +7,7 @@ import {
   ImageGeneration,
   MagnifyingGlass,
   PencilEdit,
-  Terminal,
+  TerminalWindow,
   Users,
   WindowGlobe,
 } from "@nebutra/icons";
@@ -22,7 +23,7 @@ const activities = new Map([
   ["find_in_page", { label: "Find in page", Icon: MagnifyingGlass }],
   ["view_image", { label: "View image", Icon: Image }],
   ["generate_image", { label: "Generate image", Icon: ImageGeneration }],
-  ["command", { label: "Run command", Icon: Terminal }],
+  ["command", { label: "Run command", Icon: TerminalWindow }],
   ["subagent", { label: "Subagent", Icon: Users }],
 ]);
 
@@ -31,7 +32,7 @@ export function toolPresentation(entry: Pick<Entry, "kind" | "toolActivity" | "t
   return (
     (entry.toolActivity && activities.get(entry.toolActivity)) || {
       label: entry.toolName || "Tool output",
-      Icon: Terminal,
+      Icon: entry.toolName === "js" ? AcronymJs : TerminalWindow,
     }
   );
 }

@@ -22,7 +22,9 @@ Use the [project Geist skill](../../.agents/skills/geist/SKILL.md) for desktop v
 
 [buildTimeline](../../src/renderer/editor/timeline.ts) walks active entries in stored order. Each consecutive run of **Compacted context** or **Shared history** starts collapsed. Compacted entries that are also shared appear once under Compacted context and keep their locks. A lock on deletion alone or a history error does not make an entry part of Shared history.
 
-Each group and the **Current activity** that follows it load independently. Opening a group reveals the entry headers. Search and type filters temporarily open matching groups and show the match count against the full group size. The token estimate covers the whole group, including edits and excluding pending deletions. Clearing filters restores the previous group state. Automatic refreshes of the same file keep the editor mounted.
+In **All**, three or more consecutive generic `exec`, `js` or `wait` outputs in current activity collapse into **Tool outputs**. Recognized actions, other entries and history boundaries break the run. The **Tool outputs** filter shows these results individually. [Timeline tests](../../tests/unit/timeline.test.mjs) cover grouping before search, order and totals.
+
+[EntryGroup](../../src/renderer/editor/entry-group.tsx) renders all three group types. Each group pages independently and opens to reveal the entry headers. The image indicator counts images across the whole group, even beyond the first page. The token estimate includes edits and excludes pending deletions. Search and type filters temporarily open matching groups and show the match count against the full group size. Clearing filters restores the previous group state. Automatic refreshes of the same file keep the editor mounted.
 
 [Tool presentation](../../src/renderer/editor/tool-presentation.ts) maps optional [activity hints](history/entries.md#tool-activity) to a Geist icon and label. Unknown tools keep their original name and terminal icon. Hover a recognized label to see the tool name. Search matches both names. **Tool outputs** includes read-only web and image actions.
 

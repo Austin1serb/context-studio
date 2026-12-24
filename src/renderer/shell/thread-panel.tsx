@@ -1,6 +1,27 @@
 import { BookOpen, Cross, SettingsGear } from "@nebutra/icons";
+import { useEffect, useRef } from "react";
 import { Sidebar, type SidebarProps } from "../sidebar/sidebar";
 import { Button, IconButton, Modal } from "../ui/controls";
+import { ThreadsToggle } from "./header";
+
+// The modal makes the header inert. Keep its toggle in the dialog's focus
+// scope and use a top-layer popover so it stays put while the drawer slides.
+function DrawerToggle({ dismiss }: { dismiss: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    ref.current?.showPopover();
+  }, []);
+  return (
+    <ThreadsToggle
+      ref={ref}
+      id="toggleThreads"
+      popover="manual"
+      className="drawer-toggle"
+      aria-expanded
+      onClick={dismiss}
+    />
+  );
+}
 
 interface ThreadPanelProps {
   narrow: boolean;
@@ -52,6 +73,7 @@ export function ThreadPanel({
             </IconButton>
           )}
         </div>
+        {dismiss && <DrawerToggle dismiss={dismiss} />}
       </>
     );
   }

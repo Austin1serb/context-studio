@@ -58,7 +58,7 @@ export function ThreadLine({
       >
         {branch && <GitBranch size={14} />}
         <span className="min-w-0 truncate tracking-[-0.02em]">{title}</span>
-        <span className="thread-info text-label-12 ui-swap-rest ml-auto flex min-w-4.5 flex-none items-center justify-end text-muted tabular-nums transition-fade">
+        <span className="thread-info text-label-12 ui-swap-rest ml-auto flex min-w-4.5 flex-none items-center justify-end text-muted/80 tabular-nums transition-fade">
           {status}
         </span>
       </button>

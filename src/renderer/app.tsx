@@ -55,7 +55,7 @@ export function App() {
   const title = active?.title || current?.title || "Untitled thread";
   return (
     <main className="workspace grid h-full" data-compact={narrow} data-collapsed={hidden}>
-      <Header expanded={narrow ? drawer : !hidden} toggle={toggleThreads}>
+      <Header expanded={narrow ? drawer : !hidden} drawer={narrow && drawer} toggle={toggleThreads}>
         {wide && usage}
         {current && (
           <DocumentActions

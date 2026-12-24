@@ -49,7 +49,7 @@ export function useEntryExpansion(doc: Summary, filtering: boolean) {
   }
 
   // A search opens matching groups by default without changing the user's normal view.
-  function forHistory(id: string) {
+  function forGroup(id: string) {
     const update = filtering ? setClosedMatches : setOpened;
     return {
       open: filtering ? !closedMatches.has(id) : opened.has(id),
@@ -57,5 +57,5 @@ export function useEntryExpansion(doc: Summary, filtering: boolean) {
     };
   }
 
-  return { entries, forEntry, forHistory, resetMatches: () => setClosedMatches(new Set()) };
+  return { entries, forEntry, forGroup, resetMatches: () => setClosedMatches(new Set()) };
 }

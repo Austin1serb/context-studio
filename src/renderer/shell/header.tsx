@@ -1,14 +1,24 @@
 import { SidebarLeft } from "@nebutra/icons";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { IconButton } from "../ui/controls";
 import { StudioMark } from "./studio-mark";
 
+export function ThreadsToggle(props: Omit<ComponentProps<typeof IconButton>, "label">) {
+  return (
+    <IconButton label="Toggle threads" {...props}>
+      <SidebarLeft />
+    </IconButton>
+  );
+}
+
 export function Header({
   expanded,
+  drawer,
   toggle,
   children,
 }: {
   expanded: boolean;
+  drawer: boolean;
   toggle: () => void;
   children: ReactNode;
 }) {
@@ -19,15 +29,12 @@ export function Header({
         <h1 className="text-button-14 whitespace-nowrap" id="studioTitle">
           Context Studio
         </h1>
-        <IconButton
-          id="toggleThreads"
-          className="ml-auto"
+        <ThreadsToggle
+          id={drawer ? undefined : "toggleThreads"}
+          className={`ml-auto [anchor-name:--threads-toggle] ${drawer ? "invisible" : ""}`}
           aria-expanded={expanded}
-          label="Toggle threads"
           onClick={toggle}
-        >
-          <SidebarLeft />
-        </IconButton>
+        />
       </div>
       {children}
     </header>

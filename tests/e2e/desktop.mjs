@@ -147,7 +147,18 @@ async function checkAppearance(page) {
       await page.locator(`html[data-theme="${colorScheme}"]`).waitFor();
       await checkLayout(page, width);
     }
-    if (width <= 768) await checkEscape(page, "#toggleThreads", "#searchInput");
+    if (width <= 768) {
+      await checkEscape(page, "#toggleThreads", "#searchInput");
+      const toggle = page.getByRole("button", { name: "Toggle threads" });
+      const position = await toggle.boundingBox();
+      await toggle.click();
+      await page.locator("dialog.drawer[open]").waitFor();
+      assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      assert.deepEqual(await toggle.boundingBox(), position);
+      await toggle.click();
+      await page.locator("dialog.drawer").waitFor({ state: "detached" });
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    }
   }
   assert.equal(
     await page

@@ -9,7 +9,7 @@ import { entrySymbol } from "./entry-presentation";
 
 function LockNote({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5 border-t border-divider px-3 py-2.5 text-xs/5 text-muted">
+    <div className="flex items-center gap-1.5 border-t border-divider px-3 py-2.5 text-label-12 text-muted/80">
       {children}
     </div>
   );

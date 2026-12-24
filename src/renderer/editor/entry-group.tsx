@@ -2,27 +2,31 @@ import { Layers, LockClosed } from "@nebutra/icons";
 import type { ReactNode } from "react";
 import type { Entry } from "../../shared/studio";
 import { Badge, Disclosure } from "../ui/controls";
+import { Plug } from "../ui/custom-icons";
 import { fmtNumber } from "./budget";
 import { EntryList } from "./entry-list";
 import { EntryStats } from "./entry-stats";
 import { SummaryLabel } from "./entry-summary";
-import type { HistoryGroup as Group } from "./timeline";
+import type { EntryGroupData } from "./timeline";
 
-function HistorySummary({ group }: { group: Group }) {
-  const compact = group.kind === "compact";
-  const Icon = compact ? Layers : LockClosed;
+const groups = {
+  compact: { Icon: Layers, label: "Compacted context" },
+  shared: { Icon: LockClosed, label: "Shared history" },
+  tools: { Icon: Plug, label: "Tool outputs" },
+};
+
+function GroupSummary({ group }: { group: EntryGroupData }) {
+  const { Icon, label } = groups[group.kind];
   return (
     <>
-      <Icon size={16} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" data-count={Icon === Plug ? group.total : undefined} />
       <SummaryLabel>
-        <span className="history-label text-button-14 text-fg">
-          {compact ? "Compacted context" : "Shared history"}
-        </span>
+        <span className="entry-group-label text-button-14 text-fg">{label}</span>
         <span className="text-label-13">
           {group.entries.length < group.total && `${fmtNumber(group.entries.length)} of `}
           {fmtNumber(group.total)} {group.total === 1 ? "entry" : "entries"}
         </span>
-        {compact && group.allShared && (
+        {group.kind === "compact" && group.allShared && (
           <Badge size="small" tone="amber">
             <LockClosed /> Shared · Locked
           </Badge>
@@ -33,25 +37,29 @@ function HistorySummary({ group }: { group: Group }) {
           </Badge>
         )}
       </SummaryLabel>
-      <EntryStats tokens={group.tokens} title="Estimated tokens in the entire group" />
+      <EntryStats
+        imageCount={group.imageCount}
+        tokens={group.tokens}
+        title="Estimated tokens in the entire group"
+      />
     </>
   );
 }
 
-export function HistoryGroup({
+export function EntryGroup({
   group,
   open,
   toggle,
   renderEntry,
 }: {
-  group: Group;
+  group: EntryGroupData;
   open: boolean;
   toggle: () => void;
   renderEntry: (entry: Entry, shared: boolean) => ReactNode;
 }) {
   return (
-    <div className="history-group">
-      <Disclosure open={open} toggle={toggle} summary={<HistorySummary group={group} />}>
+    <div className="entry-group">
+      <Disclosure open={open} toggle={toggle} summary={<GroupSummary group={group} />}>
         <EntryList
           entries={group.entries}
           active={open}

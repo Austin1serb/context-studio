@@ -4,10 +4,10 @@ import { ListMessage } from "../ui/controls";
 import type { Draft } from "../use-studio";
 import { EditorToolbar, type EntryFilter } from "./editor-toolbar";
 import { type EntryActions, EntryCard } from "./entry-card";
+import { EntryGroup } from "./entry-group";
 import { EntryList } from "./entry-list";
 import { entryLock } from "./entry-presentation";
-import { HistoryGroup } from "./history-group";
-import { buildTimeline } from "./timeline";
+import { buildTimeline, type TimelineRow } from "./timeline";
 import { useEntryExpansion } from "./use-entry-expansion";
 
 interface EditorProps extends Omit<EntryActions, "loadEntry"> {
@@ -19,7 +19,7 @@ export function Editor({ doc, draft, ...actions }: EditorProps) {
   const list = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState<EntryFilter>({ filter: "all", query: "" });
   const { filter, query } = search;
-  const { entries, forEntry, forHistory, resetMatches } = useEntryExpansion(
+  const { entries, forEntry, forGroup, resetMatches } = useEntryExpansion(
     doc,
     filter !== "all" || query !== "",
   );
@@ -54,6 +54,11 @@ export function Editor({ doc, draft, ...actions }: EditorProps) {
     );
   }
 
+  function renderRow(row: TimelineRow) {
+    if (!("entries" in row)) return renderEntry(row);
+    return <EntryGroup key={row.id} group={row} {...forGroup(row.id)} renderEntry={renderEntry} />;
+  }
+
   return (
     <div id="editorContent" className="flex min-h-0 flex-1 flex-col overflow-auto">
       <EditorToolbar value={search} onChange={updateSearch} />
@@ -71,21 +76,14 @@ export function Editor({ doc, draft, ...actions }: EditorProps) {
               <Fragment key={id}>
                 {history.length > 0 && (
                   <div className="material-small ui-list history-list">
-                    {history.map((group) => (
-                      <HistoryGroup
-                        key={group.id}
-                        group={group}
-                        {...forHistory(group.id)}
-                        renderEntry={renderEntry}
-                      />
-                    ))}
+                    {history.map(renderRow)}
                   </div>
                 )}
                 {activity.length > 0 && (
                   <>
                     {history.length > 0 && <h2 className="timeline-divider">Current activity</h2>}
                     <div className="material-small">
-                      <EntryList entries={activity} render={renderEntry} />
+                      <EntryList entries={activity} render={renderRow} />
                     </div>
                   </>
                 )}

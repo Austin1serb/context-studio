@@ -5,7 +5,7 @@ paths:
   - src/main/history/rollout.mjs
   - src/main/history/discovery.mjs
   - src/renderer/editor/editor.tsx
-  - src/renderer/editor/history-group.tsx
+  - src/renderer/editor/entry-group.tsx
   - src/renderer/editor/entry-presentation.ts
   - src/renderer/editor/timeline.ts
   - src/renderer/editor/use-history-notice.ts

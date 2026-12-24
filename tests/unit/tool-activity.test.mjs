@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Terminal } from "@nebutra/icons";
+import { TerminalWindow } from "@nebutra/icons";
 import {
   applyDeletions, applyPatches, approxTokens, documentSummary, parseJsonl, serializeDocument,
 } from "../../src/main/history/rollout.mjs";
@@ -73,9 +73,9 @@ test("linked commands use their own metadata and fall back independently to the 
   ], "paginated");
   assert.deepEqual(entries.map(entry => toolPresentation(entry).label), ["Read file", "exec", "Subagent"]);
   assert.equal(entries[1].toolName, "exec");
-  assert.equal(toolPresentation(entries[1]).Icon, Terminal);
+  assert.equal(toolPresentation(entries[1]).Icon, TerminalWindow);
   const unknown = { kind: "tool-output", toolName: "custom", toolActivity: "unrecognized" };
-  assert.deepEqual(toolPresentation(unknown), { label: "custom", Icon: Terminal });
+  assert.deepEqual(toolPresentation(unknown), { label: "custom", Icon: TerminalWindow });
   assert.equal(JSON.stringify(entries).includes("parsed_cmd"), false);
 });
 
@@ -127,4 +127,3 @@ test("native actions appear once, without exposing image data or changing write 
   assert.equal(filter("needle")[0].activity[0], entries[3]);
   assert.equal(filter("")[0].history[0].total, 3);
 });
-
