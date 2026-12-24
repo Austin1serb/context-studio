@@ -13,12 +13,12 @@ export function ThemeSwitcher({
 }) {
   const name = useId();
   return (
-    <fieldset className="ui-choice ui-theme-switcher" aria-label="Appearance">
+    <fieldset className="ui-choice ui-theme-switcher rounded-full p-0" aria-label="Appearance">
       {(Object.keys(themes) as Theme[]).map((theme) => {
         const Icon = themes[theme];
         const label = theme[0].toUpperCase() + theme.slice(1);
         return (
-          <label key={theme} title={label}>
+          <label key={theme} title={label} className="size-(--ds-size-small) rounded-full">
             <input
               type="radio"
               name={name}

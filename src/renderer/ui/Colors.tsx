@@ -13,6 +13,12 @@ const scales = {
   pink: "Pink",
 };
 const steps = Array.from({ length: 10 }, (_, i) => (i + 1) * 100);
+const guide = [
+  ["100–300", "Subtle fills"],
+  ["400–600", "Borders"],
+  ["700–800", "Strong fills"],
+  ["900–1000", "Text and icons"],
+];
 const roles = [
   ["surface", "Fields and lists"],
   ["canvas", "Workspace"],
@@ -51,7 +57,7 @@ function Swatch({ token, description }: { token: string; description?: string })
   return (
     <button
       type="button"
-      className="pg-color"
+      className="pg-color flex items-center gap-3 rounded-sm text-left"
       aria-label={`Copy ${variable}${description ? `, ${description}` : ""}`}
       title={variable}
       onPointerEnter={({ currentTarget }) => {
@@ -63,11 +69,14 @@ function Swatch({ token, description }: { token: string; description?: string })
         void copy(raw(event.currentTarget));
       }}
     >
-      <span className="pg-chip" style={{ backgroundColor: variable }} />
+      <span
+        className={`pg-chip h-10 rounded-sm ${description ? "w-10 flex-none" : "flex-1"}`}
+        style={{ backgroundColor: variable }}
+      />
       {description && (
         <span>
           <code className="text-label-12-mono">--{token}</code>
-          <span className="text-copy-13">{description}</span>
+          <span className="text-copy-13 block text-muted">{description}</span>
         </span>
       )}
     </button>
@@ -78,12 +87,15 @@ export function Colors() {
   return (
     <>
       <h2 className="text-heading-20">Color scales</h2>
-      <p className="pg-color-note">
+      <p className="mt-2 mb-6 text-pretty text-muted">
         Click a swatch to copy its CSS variable. Right-click or press Shift + Enter for the current
         value.
       </p>
-      <div className="pg-palette">
-        <div className="pg-scale pg-steps text-label-12-mono" aria-hidden="true">
+      <div className="grid gap-5">
+        <div
+          className="pg-scale pg-steps text-label-12-mono -mb-3 text-center text-muted"
+          aria-hidden="true"
+        >
           <span />
           {steps.map((step) => (
             <span key={step}>{step}</span>
@@ -98,27 +110,19 @@ export function Colors() {
           </div>
         ))}
       </div>
-      <dl className="pg-guide">
-        <div>
-          <dt>100–300</dt>
-          <dd>Subtle fills</dd>
-        </div>
-        <div>
-          <dt>400–600</dt>
-          <dd>Borders</dd>
-        </div>
-        <div>
-          <dt>700–800</dt>
-          <dd>Strong fills</dd>
-        </div>
-        <div>
-          <dt>900–1000</dt>
-          <dd>Text and icons</dd>
-        </div>
+      <dl className="pg-guide mt-7 mb-8 grid gap-5 border-y border-shell-border py-5">
+        {guide.map(([range, purpose]) => (
+          <div key={range}>
+            <dt className="font-medium">{range}</dt>
+            <dd className="text-muted">{purpose}</dd>
+          </div>
+        ))}
       </dl>
       <h2 className="text-heading-20">Semantic colors</h2>
-      <p className="pg-color-note">Choose a role to keep the same meaning across themes.</p>
-      <div className="pg-roles">
+      <p className="mt-2 mb-6 text-pretty text-muted">
+        Choose a role to keep the same meaning across themes.
+      </p>
+      <div className="pg-tiles grid gap-5">
         {roles.map(([token, description]) => (
           <Swatch key={token} token={token} description={description} />
         ))}

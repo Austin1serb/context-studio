@@ -28,4 +28,12 @@ On 2026-12-24 we inspected computed styles on the [Vercel team dashboard](https:
 | `--accent`, `--success`, `--warning`, `--danger` | blue, green, amber, red at 900 | Informational, ready, caution and error text |
 | `--tool`, `--reasoning`, `--summary` | teal, purple, pink at 900 | Tool activity, reasoning and compaction icons |
 
-`foundations.css` maps these roles to the renderer and exposes Tailwind aliases such as `bg-surface`, `text-muted` and `border-line`. The app uses a 4px spacing rhythm, with 4–8px inside compact groups, 12–16px inside rows and 20–32px around sections. These recommendations and the default body style of 14px/20px are local decisions. The pressed scale and overlay opacity are local approximations.
+### Tailwind and the cascade
+
+[styles.css](../../../../src/renderer/styles.css) declares `theme`, `base`, `components`, then `utilities`. Both Vite hosts use Tailwind v4. We import theme and utilities only. The renderer supplies its own reset, Geist type, materials and focus rules in `base`. Keep component styles in the `components` layer. The lazy playground declares that layer in its own stylesheet. Unlayered styles would override normal utilities.
+
+[foundations.css](../../../../src/renderer/ui/foundations.css) replaces Tailwind’s default color palette with semantic aliases in `@theme inline`. The same classes resolve in both themes. Use `border-shell-border` for the shell, `border-divider` for internal edges, `border-line` for solid outlines, and `rounded-control` or `rounded-panel` for standard radii. Keep complete Geist typography and material classes in their dedicated stylesheets.
+
+The spacing unit is 4px. Use `gap-1` or `gap-2` inside compact groups, 12–16px inside rows and 20–32px around sections. These recommendations and the default body style of 14px/20px are local decisions. The pressed scale and overlay opacity are local approximations.
+
+Use native CSS nesting for related rules such as `&:focus-visible`, `&[aria-expanded="true"]` and container queries. For example, keep the disclosure trigger’s default padding and the editor’s denser override in component CSS. A padding utility on the shared trigger would take priority over both.

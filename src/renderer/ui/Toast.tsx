@@ -36,7 +36,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [dialogs, setDialogs] = useState<HTMLDialogElement[]>([]);
   const [layer] = useState(() => {
     const node = document.createElement("div");
-    node.className = "ui-toast-layer";
+    node.className = "ui-toast-layer m-0 overflow-visible border-0 bg-transparent p-0 text-inherit";
     return node;
   });
   const next = useRef(0);
@@ -92,7 +92,7 @@ function ToastRegion({ notices, remove }: { notices: Notice[]; remove: (id: numb
   return (
     <section
       ref={region}
-      className="ui-toasts"
+      className="ui-toasts fixed z-10 flex flex-col"
       aria-label="Notifications"
       aria-live="polite"
       onMouseEnter={syncPause}
@@ -138,12 +138,20 @@ function Toast({
   }, [paused, preserve, dismiss]);
 
   return (
-    <div className="ui-toast-item" ref={ref}>
-      <div className="ui-toast" data-variant={variant}>
-        <p role={blocking ? "alert" : undefined}>{message}</p>
+    <div className="ui-toast-item z-0 min-h-0" ref={ref}>
+      <div
+        className={`ui-toast flex gap-3 rounded-panel p-4 ${action ? "flex-col items-stretch" : "items-center"}`}
+        data-variant={variant}
+      >
+        <p
+          className="max-h-[20dvh] min-w-0 flex-1 overflow-auto wrap-anywhere"
+          role={blocking ? "alert" : undefined}
+        >
+          {message}
+        </p>
         {action ? (
-          <div className="ui-toast-actions">
-            <Button size="small" variant="tertiary" onClick={dismiss}>
+          <div className="ui-toast-actions flex justify-end">
+            <Button className="text-inherit" size="small" variant="tertiary" onClick={dismiss}>
               Dismiss
             </Button>
             <Button
@@ -158,7 +166,11 @@ function Toast({
             </Button>
           </div>
         ) : (
-          <IconButton label="Dismiss notification" onClick={dismiss}>
+          <IconButton
+            className="-mt-px text-inherit"
+            label="Dismiss notification"
+            onClick={dismiss}
+          >
             <Cross />
           </IconButton>
         )}

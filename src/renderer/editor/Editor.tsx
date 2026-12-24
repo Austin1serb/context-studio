@@ -16,6 +16,7 @@ import {
   Button,
   Disclosure,
   IconButton,
+  ListMessage,
   SearchInput,
   SegmentedControl,
   type Tone,
@@ -40,8 +41,8 @@ export function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
     [doc, draft],
   );
   return (
-    <div className="usage-line text-label-14">
-      <div className="usage-active">
+    <div className="usage-line text-label-14 flex flex-wrap items-center gap-x-4 whitespace-nowrap text-muted tabular-nums">
+      <div className="usage-active flex items-center">
         <span
           title={
             measured
@@ -49,7 +50,7 @@ export function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
               : "Estimated from the active entries in this local segment."
           }
         >
-          <strong>{fmtNumber(projected)}</strong>
+          <strong className="font-medium text-fg">{fmtNumber(projected)}</strong>
           {size ? ` / ${fmtNumber(size)}` : ""} tokens
         </span>
         {percent !== null && (
@@ -60,22 +61,19 @@ export function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
         )}
       </div>
       {delta !== 0 && (
-        <span id="tokenDelta" className={delta < 0 ? "saved" : "added"}>
+        <span id="tokenDelta" className={delta < 0 ? "text-success" : "text-warning"}>
           {delta < 0 ? "−" : "+"}
           {fmtNumber(Math.abs(delta))} tokens
         </span>
       )}
       <span id="historyTokens">
-        Full history <strong>{fmtNumber(historyEdited)}</strong>
+        Full history <strong className="font-medium text-fg">{fmtNumber(historyEdited)}</strong>
       </span>
     </div>
   );
 }
 
-type EntryLabel = Pick<
-  Entry,
-  "role" | "kind" | "toolActivity" | "toolName" | "lockedReason" | "contentPartCount"
->;
+type EntryLabel = Pick<Entry, "role" | "kind" | "toolActivity" | "toolName" | "lockedReason">;
 
 function entrySymbol(entry: EntryLabel): { Icon: typeof Code; label: string; tone?: Tone } {
   const tool = toolPresentation(entry);
@@ -88,6 +86,28 @@ function entrySymbol(entry: EntryLabel): { Icon: typeof Code; label: string; ton
     Icon: entry.role === "assistant" ? Message : Code,
     label: entry.role.charAt(0).toUpperCase() + entry.role.slice(1),
   };
+}
+
+function SummaryLabel({ children }: { children: ReactNode }) {
+  return (
+    <span className="entry-identity flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 wrap-anywhere">
+      {children}
+    </span>
+  );
+}
+
+function TokenCount({ tokens, title }: { tokens: number; title?: string }) {
+  return (
+    <span
+      className="token-pill text-label-13-mono ml-auto whitespace-nowrap text-muted"
+      title={title}
+    >
+      {fmtNumber(tokens)}
+      <abbr className="no-underline" title="tokens">
+        t
+      </abbr>
+    </span>
+  );
 }
 
 export function EntrySummary({
@@ -106,19 +126,16 @@ export function EntrySummary({
   const { Icon, tone, label: title } = entrySymbol(entry);
   return (
     <>
-      <span className="role-symbol" data-tone={tone}>
+      <span className="role-symbol grid size-5 flex-none place-items-center" data-tone={tone}>
         <Icon size={16} aria-hidden="true" />
       </span>
-      <span className="entry-identity">
+      <SummaryLabel>
         <span
           className="text-button-14"
           title={entry.toolName !== title ? entry.toolName : undefined}
         >
           {title}
         </span>
-        {(entry.contentPartCount ?? 0) > 1 && (
-          <span className="entry-meta text-label-13">{entry.contentPartCount} parts</span>
-        )}
         {lock && (
           <Badge size="small" tone="amber" title={entry.lockedReason}>
             <LockClosed />
@@ -130,11 +147,8 @@ export function EntrySummary({
             {deleted ? "Pending deletion" : "Edited"}
           </Badge>
         )}
-      </span>
-      <span className="token-pill">
-        {fmtNumber(tokens)}
-        <abbr title="tokens">t</abbr>
-      </span>
+      </SummaryLabel>
+      <TokenCount tokens={tokens} />
     </>
   );
 }
@@ -144,6 +158,15 @@ const filters = {
   message: "Messages",
   "tool-output": "Tool outputs",
 };
+
+function LockNote({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-1.5 border-t border-divider px-3 py-2.5 text-xs/5 text-muted">
+      {children}
+    </div>
+  );
+}
+
 function EntryCard({
   entry,
   inSharedGroup,
@@ -218,9 +241,11 @@ function EntryCard({
           />
         }
         actions={
-          <div className="entry-actions">
+          <div className="mr-2 flex min-w-(--actions-width) flex-none items-center justify-end gap-1 text-muted">
             {!entry.editable && !entry.deletable && !lock && (
-              <LockClosed size={14} role="img" aria-label="Read-only" />
+              <IconButton label="Read-only" disabled>
+                <LockClosed />
+              </IconButton>
             )}
             {changed && (
               <IconButton
@@ -252,18 +277,18 @@ function EntryCard({
               {"\n\n… Omitted "}
               {fmtNumber(Math.max(0, (entry.textLength ?? 0) - text.length))} characters …
             </div>
-            <div className="lock-note">
+            <LockNote>
               Large entry ·{" "}
               <Button
                 variant="secondary"
                 size="small"
-                className="load-full"
+                className="ml-auto"
                 disabled={busy || loading === "Loading…"}
                 onClick={() => void load()}
               >
                 {loading}
               </Button>
-            </div>
+            </LockNote>
           </>
         ) : collapsed ? (
           <>
@@ -272,12 +297,12 @@ function EntryCard({
               {"\n\n… Collapsed "}
               {fmtNumber(text.length - 4000)} characters …
             </div>
-            <div className="lock-note">
+            <LockNote>
               Large output ·{" "}
-              <Button variant="secondary" size="small" className="expand" onClick={() => show()}>
+              <Button variant="secondary" size="small" className="ml-auto" onClick={() => show()}>
                 Load and edit
               </Button>
-            </div>
+            </LockNote>
           </>
         ) : entry.editable && !deleted ? (
           <textarea
@@ -291,12 +316,12 @@ function EntryCard({
         ) : (
           <>
             <div className="locked-text">{text}</div>
-            <div className="lock-note">
+            <LockNote>
               {deleted ? <ClockRewind size={12} /> : <LockClosed size={12} />}
               {deleted
                 ? "Undo deletion to keep this entry."
                 : entry.lockedReason || "This record is read-only."}
-            </div>
+            </LockNote>
           </>
         )}
       </Disclosure>
@@ -335,7 +360,7 @@ function EntryRows({
     <div className="ui-list">
       {entries.slice(0, limit).map((entry) => render(entry))}
       {limit < entries.length && (
-        <div ref={more} className="load-more">
+        <div ref={more} className="p-4 text-center">
           <Button size="small" onClick={() => setLimit((n) => n + batchSize)}>
             Show more entries
           </Button>
@@ -351,8 +376,10 @@ function HistorySummary({ group }: { group: HistoryGroup }) {
   return (
     <>
       <Icon size={16} aria-hidden="true" />
-      <span className="history-label">
-        <span className="text-button-14">{compact ? "Compacted context" : "Shared history"}</span>
+      <SummaryLabel>
+        <span className="history-label text-button-14 text-fg">
+          {compact ? "Compacted context" : "Shared history"}
+        </span>
         <span className="text-label-13">
           {group.entries.length < group.total && `${fmtNumber(group.entries.length)} of `}
           {fmtNumber(group.total)} {group.total === 1 ? "entry" : "entries"}
@@ -367,11 +394,8 @@ function HistorySummary({ group }: { group: HistoryGroup }) {
             Edited
           </Badge>
         )}
-      </span>
-      <span className="token-pill" title="Estimated tokens in the entire group">
-        {fmtNumber(group.tokens)}
-        <abbr title="tokens">t</abbr>
-      </span>
+      </SummaryLabel>
+      <TokenCount tokens={group.tokens} title="Estimated tokens in the entire group" />
     </>
   );
 }
@@ -455,8 +479,8 @@ export function Editor(props: Props) {
     );
   }
   return (
-    <div id="editorContent">
-      <div className="toolbar">
+    <div id="editorContent" className="flex min-h-0 flex-1 flex-col overflow-auto">
+      <div className="toolbar mx-auto flex w-full flex-none items-center gap-2">
         <SearchInput
           id="entrySearch"
           aria-label="Search context"
@@ -477,9 +501,13 @@ export function Editor(props: Props) {
           }}
         />
       </div>
-      <div id="entryList" className="entry-list" ref={list}>
+      <div
+        id="entryList"
+        className="entry-list min-h-31 flex-1 overflow-auto overscroll-contain"
+        ref={list}
+      >
         {!timeline.length ? (
-          <div className="empty">No matching entries</div>
+          <ListMessage>No matching entries</ListMessage>
         ) : (
           <>
             {doc.meta.isFork && <div className="timeline-divider">After fork</div>}

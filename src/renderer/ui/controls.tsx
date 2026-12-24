@@ -28,7 +28,7 @@ export function Button({
       type="button"
       data-size={size}
       data-variant={variant}
-      className={`ui-button ${className}`}
+      className={`ui-button inline-flex items-center font-medium whitespace-nowrap ${className}`}
       {...props}
     />
   );
@@ -40,7 +40,7 @@ export function IconButton({ label, className = "", ...props }: ButtonProps & { 
       size="small"
       aria-label={label}
       title={label}
-      className={`ui-icon ${className}`}
+      className={`ui-icon flex-none p-0 ${className}`}
       {...props}
     />
   );
@@ -51,10 +51,23 @@ export function Badge({
   className = "",
   ...props
 }: ComponentProps<"span"> & { tone?: Tone; size?: "small" | "medium" }) {
-  return <span className={`ui-badge ${className}`} data-tone={tone} data-size={size} {...props} />;
+  return (
+    <span
+      className={`ui-badge inline-flex items-center justify-center rounded-full py-0.5 ${className}`}
+      data-tone={tone}
+      data-size={size}
+      {...props}
+    />
+  );
 }
 export function StatusDot({ tone = "green" }: { tone?: Tone }) {
-  return <span aria-hidden="true" className="ui-dot" data-tone={tone} />;
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block size-2 flex-none rounded-full bg-(--dot)"
+      data-tone={tone}
+    />
+  );
 }
 
 export function Input({
@@ -81,10 +94,14 @@ export function SearchInput({
 }: SearchProps) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <div className={`ui-search ui-field ${className}`} data-size={controlSize}>
-      <MagnifyingGlass aria-hidden="true" />
+    <div
+      className={`ui-search ui-field relative flex items-center p-0 ${className}`}
+      data-size={controlSize}
+    >
+      <MagnifyingGlass className="pointer-events-none absolute left-3" aria-hidden="true" />
       <input
         ref={ref}
+        className="h-full min-w-0 flex-1 text-fg"
         type="search"
         value={value}
         onChange={(e) => onChange(e.currentTarget.value)}
@@ -93,6 +110,7 @@ export function SearchInput({
       {value ? (
         <IconButton
           label="Clear search"
+          className="mr-1.5"
           onClick={() => {
             onChange("");
             ref.current?.focus();
@@ -101,7 +119,7 @@ export function SearchInput({
           <Cross />
         </IconButton>
       ) : (
-        shortcut && <kbd>{shortcut}</kbd>
+        shortcut && <kbd className="pointer-events-none absolute right-2">{shortcut}</kbd>
       )}
     </div>
   );
@@ -113,19 +131,35 @@ export function Select({
   ...props
 }: ComponentProps<"select"> & { controlSize?: Size }) {
   return (
-    <div className="ui-select">
-      <select data-size={controlSize} className={`ui-field ${className}`} {...props} />
-      <ChevronDown size={14} aria-hidden="true" />
+    <div className="ui-select relative flex min-w-0">
+      <select
+        data-size={controlSize}
+        className={`ui-field appearance-none pr-7.5 text-ellipsis ${className}`}
+        {...props}
+      />
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted"
+        size={14}
+        aria-hidden="true"
+      />
     </div>
   );
 }
 
-export function Checkbox({ children, ...props }: ComponentProps<"input">) {
+export function Checkbox({ children, className = "", ...props }: ComponentProps<"input">) {
   return (
-    <label className="ui-check">
-      <span>
-        <input {...props} type="checkbox" />
-        <Check size={12} aria-hidden="true" />
+    <label className="ui-check flex cursor-pointer items-start gap-2.5">
+      <span className="grid h-5 items-center">
+        <input
+          className={`size-4 appearance-none rounded-sm ${className}`}
+          {...props}
+          type="checkbox"
+        />
+        <Check
+          className="pointer-events-none justify-self-center text-surface"
+          size={12}
+          aria-hidden="true"
+        />
       </span>
       {children}
     </label>
@@ -144,9 +178,12 @@ export function SegmentedControl<T extends string>({
 }) {
   const name = useId();
   return (
-    <fieldset className="ui-choice ui-segments" aria-label={label}>
+    <fieldset
+      className="ui-choice ui-segments flex-none bg-surface p-1 text-muted"
+      aria-label={label}
+    >
       {(Object.keys(options) as T[]).map((key) => (
-        <label key={key}>
+        <label className="text-button-14 rounded-sm" key={key}>
           <input
             type="radio"
             name={name}
@@ -162,7 +199,14 @@ export function SegmentedControl<T extends string>({
 }
 
 export function Spinner({ label = "Loading" }: { label?: string }) {
-  return <span className="ui-spinner" role="img" aria-label={label} title={label} />;
+  return (
+    <span
+      className="ui-spinner inline-block size-icon-control flex-none rounded-full p-1"
+      role="img"
+      aria-label={label}
+      title={label}
+    />
+  );
 }
 
 // Native modal dialogs make the rest of the document inert, including overlays.
@@ -209,7 +253,7 @@ export function Modal({
     <dialog
       id={id}
       ref={ref}
-      className={`ui-modal material-modal ${className}`}
+      className={`ui-modal material-modal overflow-auto overscroll-contain p-0 text-fg ${className}`}
       aria-labelledby={headingId}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -219,6 +263,43 @@ export function Modal({
     >
       {children(() => void dismiss())}
     </dialog>
+  );
+}
+
+export function ModalBody({ children }: { children: ReactNode }) {
+  return <div className="grid gap-4 p-6 [&>p]:text-muted">{children}</div>;
+}
+
+export function ModalHeading({
+  children,
+  closeLabel,
+  dismiss,
+}: {
+  children: ReactNode;
+  closeLabel: string;
+  dismiss: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      {children}
+      <IconButton label={closeLabel} onClick={dismiss}>
+        <Cross />
+      </IconButton>
+    </div>
+  );
+}
+
+export function ModalActions({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap justify-between gap-2 border-t border-line bg-canvas px-6 py-4">
+      {children}
+    </div>
+  );
+}
+
+export function ListMessage({ children }: { children: ReactNode }) {
+  return (
+    <div className="px-2 py-6 text-center text-[13px] wrap-anywhere text-muted">{children}</div>
   );
 }
 
@@ -234,10 +315,12 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="ui-empty">
+    <div className="ui-empty flex flex-col items-center justify-center gap-2.5 px-4 text-center">
       {icon}
       <h2 className="text-heading-24">{title}</h2>
-      {description && <p className="text-copy-14">{description}</p>}
+      {description && (
+        <p className="text-copy-14 max-w-[40ch] text-balance text-muted">{description}</p>
+      )}
       {children}
     </div>
   );
@@ -253,8 +336,8 @@ export function Collapse({
   children: ReactNode;
 }) {
   return (
-    <div id={id} className="ui-disclosure-body" inert={!open} aria-hidden={!open}>
-      <div>{children}</div>
+    <div id={id} className="ui-disclosure-body grid" inert={!open} aria-hidden={!open}>
+      <div className="min-h-0 overflow-hidden">{children}</div>
     </div>
   );
 }
@@ -279,10 +362,10 @@ export function Disclosure({
   const [visited, setVisited] = useState(open);
   return (
     <>
-      <div className="ui-disclosure-head">
+      <div className="ui-disclosure-head flex items-center">
         <button
           type="button"
-          className="ui-disclosure-trigger"
+          className="ui-disclosure-trigger flex min-w-0 flex-1 items-center self-stretch text-left"
           aria-expanded={open}
           aria-controls={id}
           onClick={() => {
@@ -290,7 +373,13 @@ export function Disclosure({
             toggle();
           }}
         >
-          {chevron && <ChevronRight size={16} aria-hidden="true" className="ui-chevron" />}
+          {chevron && (
+            <ChevronRight
+              size={16}
+              aria-hidden="true"
+              className="ui-chevron flex-none text-muted"
+            />
+          )}
           {summary}
         </button>
         {actions}
@@ -305,7 +394,7 @@ export function Disclosure({
 export function UsageMeter({ percent }: { percent: number }) {
   return (
     <meter
-      className="ui-usage-meter"
+      className="ui-usage-meter h-3"
       aria-label="Estimated context usage"
       min={0}
       max={100}

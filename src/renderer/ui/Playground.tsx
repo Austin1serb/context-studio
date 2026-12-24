@@ -13,6 +13,9 @@ import {
   IconButton,
   Input,
   Modal,
+  ModalActions,
+  ModalBody,
+  ModalHeading,
   SearchInput,
   SegmentedControl,
   Select,
@@ -46,10 +49,16 @@ const typeScale = {
 const mono = ["label-14-mono", "label-13-mono", "label-12-mono", "copy-13-mono"];
 function Specimen({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <section className="pg-specimen">
-      <h2 className="text-heading-14">{name}</h2>
-      <div className="pg-examples">{children}</div>
+    <section className="pg-specimen py-7 first:pt-0">
+      <h2 className="text-heading-14 py-1.5">{name}</h2>
+      <div className="grid grid-cols-1 gap-4">{children}</div>
     </section>
+  );
+}
+
+function ExampleRow({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 [&_.ui-button]:capitalize">{children}</div>
   );
 }
 
@@ -101,25 +110,25 @@ function Controls({ open }: { open: () => void }) {
   return (
     <>
       <Specimen name="Buttons">
-        <div className="pg-line">
+        <ExampleRow>
           {variants.map((variant) => (
             <Button key={variant} variant={variant} onClick={() => setClicked(variant)}>
               {variant}
             </Button>
           ))}
           <Button disabled>Disabled</Button>
-        </div>
-        <div className="pg-line">
+        </ExampleRow>
+        <ExampleRow>
           {sizes.map((size) => (
             <Button size={size} key={size} onClick={() => setClicked(size)}>
               {size}
             </Button>
           ))}
-          <output className="text-label-13">{clicked && `Pressed “${clicked}”`}</output>
-        </div>
+          <output className="text-label-13 text-muted">{clicked && `Pressed “${clicked}”`}</output>
+        </ExampleRow>
       </Specimen>
       <Specimen name="Icon sizes">
-        <div className="pg-line">
+        <ExampleRow>
           <Badge>
             <LockClosed />
             12px
@@ -131,15 +140,18 @@ function Controls({ open }: { open: () => void }) {
           <IconButton label="Open example dialog" onClick={open}>
             <Window />
           </IconButton>
+          <IconButton label="Read-only" disabled>
+            <LockClosed />
+          </IconButton>
           <span className="text-label-13">16px</span>
-        </div>
+        </ExampleRow>
         <p className="text-copy-13">
           Badges use 12px. Text buttons and compact actions use 14px. Standard icon buttons use
           16px.
         </p>
       </Specimen>
       <Specimen name="Fields">
-        <div className="pg-fields">
+        <div className="pg-fields grid items-center gap-3">
           {sizes.map((size) => (
             <Input
               key={size}
@@ -149,7 +161,7 @@ function Controls({ open }: { open: () => void }) {
             />
           ))}
         </div>
-        <div className="pg-fields">
+        <div className="pg-fields grid items-center gap-3">
           <SearchInput
             aria-label="Search example"
             placeholder="Search…"
@@ -164,7 +176,7 @@ function Controls({ open }: { open: () => void }) {
           </Select>
           <Input aria-label="Disabled input" value="Disabled" disabled />
         </div>
-        <div className="pg-line pg-checks">
+        <div className="flex flex-wrap items-center gap-6">
           <Checkbox defaultChecked>Selected</Checkbox>
           <Checkbox>Unselected</Checkbox>
           <Checkbox disabled>Disabled</Checkbox>
@@ -177,17 +189,17 @@ function Controls({ open }: { open: () => void }) {
         />
       </Specimen>
       <Specimen name="Segmented control">
-        <div className="pg-line">
+        <ExampleRow>
           <SegmentedControl
             label="Filter by type"
             options={{ all: "All", message: "Messages", output: "Tool outputs" }}
             value={filter}
             onChange={setFilter}
           />
-        </div>
+        </ExampleRow>
       </Specimen>
       <Specimen name="Status">
-        <div className="pg-line">
+        <ExampleRow>
           <Spinner />
           {statuses.map(([tone, label]) => (
             <Badge tone={tone} key={tone}>
@@ -195,19 +207,19 @@ function Controls({ open }: { open: () => void }) {
               {label}
             </Badge>
           ))}
-        </div>
-        <div className="pg-line">
+        </ExampleRow>
+        <ExampleRow>
           <Badge size="small">17</Badge>
           <Badge size="small" tone="amber">
             <LockClosed /> Shared · Locked
           </Badge>
-        </div>
+        </ExampleRow>
       </Specimen>
       <Specimen name="Entry rows">
         <EntryExamples />
       </Specimen>
       <Specimen name="Toasts">
-        <div className="pg-line">
+        <ExampleRow>
           <Button onClick={() => toast("Thread ID copied")}>Default</Button>
           <Button onClick={() => toast("Changes saved", { variant: "success" })}>Success</Button>
           <Button onClick={() => toast("Only local entries are shown", { variant: "warning" })}>
@@ -226,20 +238,20 @@ function Controls({ open }: { open: () => void }) {
           >
             Action
           </Button>
-        </div>
+        </ExampleRow>
       </Specimen>
       <Specimen name="Usage meter">
-        <div className="pg-line">
+        <ExampleRow>
           <UsageMeter percent={76.4} />
           76.4%
-        </div>
+        </ExampleRow>
       </Specimen>
       <Specimen name="Dialog">
-        <div className="pg-line">
+        <ExampleRow>
           <Button onClick={open}>
             <Window /> Open dialog
           </Button>
-        </div>
+        </ExampleRow>
       </Specimen>
     </>
   );
@@ -250,11 +262,11 @@ function Typography() {
     sizes.map((size) => `${kind}-${size}`),
   );
   return (
-    <dl className="pg-type">
+    <dl>
       {[...samples, ...mono].map((name) => (
-        <div key={name}>
-          <dt className="text-label-12-mono">text-{name}</dt>
-          <dd className={`text-${name}`}>
+        <div key={name} className="pg-specimen items-center py-4">
+          <dt className="text-label-12-mono text-muted">text-{name}</dt>
+          <dd className={`text-${name} overflow-x-auto whitespace-nowrap`}>
             {name.endsWith("mono")
               ? "session.jsonl · 12,560 tokens"
               : name.startsWith("button")
@@ -271,11 +283,14 @@ function Typography() {
 
 function Materials() {
   return (
-    <ul className="pg-materials">
+    <ul className="pg-tiles grid list-none gap-8">
       {materials.map((name) => (
-        <li key={name} className={`material-${name}`}>
-          <strong className="text-heading-16">{name}</strong>
-          <code className="text-label-12-mono">material-{name}</code>
+        <li
+          key={name}
+          className={`material-${name} grid min-h-36 content-center justify-items-center gap-2`}
+        >
+          <strong className="text-heading-16 capitalize">{name}</strong>
+          <code className="text-label-12-mono text-muted">material-{name}</code>
         </li>
       ))}
     </ul>
@@ -292,7 +307,7 @@ function Transitions({ open }: { open: () => void }) {
   return (
     <>
       <Specimen name="Thread actions">
-        <div className="thread-row pg-thread material-small">
+        <div className="thread-row material-small w-full max-w-(--sidebar-width) has-aria-pressed:bg-selected">
           <ThreadLine
             title="Example conversation"
             status={<Spinner label="Running" />}
@@ -301,7 +316,7 @@ function Transitions({ open }: { open: () => void }) {
             info={open}
           />
           <Collapse open={active}>
-            <p className="text-label-12">2 subagents</p>
+            <p className="text-label-12 px-2.5 pt-1 pb-2.5">2 subagents</p>
           </Collapse>
         </div>
         <p>
@@ -313,7 +328,7 @@ function Transitions({ open }: { open: () => void }) {
         <code>Reveal · {motion("collapse")}</code>
       </Specimen>
       <Specimen name="Collapse">
-        <div className="material-small ui-list pg-disclosure">
+        <div className="material-small ui-list w-full max-w-105">
           {[
             ["Toggle details", "Height and chevron rotation change together."],
             ["Keyboard controls", "Press Enter or Space to expand or collapse a row."],
@@ -324,7 +339,7 @@ function Transitions({ open }: { open: () => void }) {
                 toggle={() => setExpanded(expanded === title ? null : title)}
                 summary={<span>{title}</span>}
               >
-                <p>{detail}</p>
+                <p className="px-4 pb-4">{detail}</p>
               </Disclosure>
             </div>
           ))}
@@ -332,25 +347,25 @@ function Transitions({ open }: { open: () => void }) {
         <code>{motion("collapse")}</code>
       </Specimen>
       <Specimen name="Modal">
-        <div className="pg-line">
+        <ExampleRow>
           <Button onClick={open}>
             <Window />
             Open dialog
           </Button>
-        </div>
+        </ExampleRow>
         <code>{motion("modal")}</code>
       </Specimen>
       <Specimen name="Drawer">
-        <div className="pg-line">
+        <ExampleRow>
           <Button onClick={() => setDrawer(true)}>Open drawer</Button>
-        </div>
+        </ExampleRow>
         <code>Panel · {motion("drawer")}</code>
         <code>Backdrop · {motion("scrim")}</code>
       </Specimen>
       <Specimen name="Toast">
-        <div className="pg-line">
+        <ExampleRow>
           <Button onClick={() => toast("Changes saved", { variant: "success" })}>Show toast</Button>
-        </div>
+        </ExampleRow>
         <code>{motion("toast")}</code>
       </Specimen>
       <p className="text-copy-13">These examples follow your system’s reduced motion setting.</p>
@@ -361,17 +376,14 @@ function Transitions({ open }: { open: () => void }) {
           close={() => setDrawer(false)}
         >
           {(dismiss) => (
-            <div className="modal-body">
-              <div className="detail-heading">
+            <ModalBody>
+              <ModalHeading closeLabel="Close drawer" dismiss={dismiss}>
                 <h2 id="pg-drawer-title" className="text-heading-16">
                   Drawer
                 </h2>
-                <IconButton label="Close drawer" onClick={dismiss}>
-                  <Cross />
-                </IconButton>
-              </div>
+              </ModalHeading>
               <p>Press Escape to close.</p>
-            </div>
+            </ModalBody>
           )}
         </Modal>
       )}
@@ -408,10 +420,10 @@ export function Playground({ close, theme, setTheme }: PlaygroundProps) {
       <Modal className="playground" headingId="pg-title" close={close}>
         {(dismiss) => (
           <>
-            <header className="pg-header">
-              <div className="pg-wrap pg-top">
+            <header className="pg-header sticky top-0 z-1 bg-canvas">
+              <div className="pg-wrap flex h-(--bar-height) items-center gap-2">
                 <StudioMark />
-                <h1 className="text-button-14" id="pg-title">
+                <h1 className="text-button-14 flex-1" id="pg-title">
                   Design system
                 </h1>
                 <ThemeSwitcher value={theme} onChange={setTheme} />
@@ -419,13 +431,17 @@ export function Playground({ close, theme, setTheme }: PlaygroundProps) {
                   <Cross />
                 </IconButton>
               </div>
-              <div className="pg-wrap pg-tabs" role="tablist" aria-label="Design system examples">
+              <div
+                className="pg-wrap pg-tabs flex items-center overflow-x-auto"
+                role="tablist"
+                aria-label="Design system examples"
+              >
                 {tabs.map((name) => (
                   <button
                     key={name}
                     type="button"
                     role="tab"
-                    className="text-button-14"
+                    className="text-label-14 h-(--pg-tab-height) focus-visible:-outline-offset-2"
                     id={`pg-${name}`}
                     aria-selected={name === tab}
                     tabIndex={name === tab ? 0 : -1}
@@ -441,7 +457,7 @@ export function Playground({ close, theme, setTheme }: PlaygroundProps) {
             {tabs.map((name) => (
               <div
                 key={name}
-                className="pg-wrap pg-view"
+                className="pg-wrap pg-view scroll-mt-(--pg-header-height) pb-16 focus-visible:-outline-offset-4"
                 id={`pg-view-${name}`}
                 role="tabpanel"
                 tabIndex={name === "Controls" || name === "Icons" ? -1 : 0}
@@ -463,18 +479,18 @@ export function Playground({ close, theme, setTheme }: PlaygroundProps) {
         <Modal headingId="pg-sample-heading" close={() => setExample(false)}>
           {(dismiss) => (
             <>
-              <div className="modal-body">
+              <ModalBody>
                 <h2 id="pg-sample-heading" className="text-heading-20">
                   Dialog preview
                 </h2>
                 <p>Use Tab to move between actions or Escape to close.</p>
-              </div>
-              <div className="modal-actions">
+              </ModalBody>
+              <ModalActions>
                 <Button onClick={dismiss}>Cancel</Button>
                 <Button variant="primary" onClick={dismiss}>
                   Done
                 </Button>
-              </div>
+              </ModalActions>
             </>
           )}
         </Modal>

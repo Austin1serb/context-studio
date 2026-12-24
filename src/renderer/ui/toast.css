@@ -1,25 +1,33 @@
-.ui-toast-layer {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  overflow: visible;
-}
 .ui-toasts {
   --inset: 24px;
-  position: fixed;
-  z-index: 10;
   right: var(--inset);
   bottom: var(--inset);
   width: min(420px, 100vw - 2 * var(--inset));
-  display: flex;
-  flex-direction: column;
+
+  @media (max-width: 480px) {
+    --inset: 16px;
+  }
+  @media (hover: hover) {
+    &:not(:hover, :focus-within) .ui-toast-item {
+      &:nth-last-child(n + 2 of :not([data-closing])) {
+        height: 0;
+        scale: 0.95;
+        overflow: clip;
+        overflow-clip-margin: 24px;
+
+        & .ui-toast > * {
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
+      &:nth-last-child(3 of :not([data-closing])) {
+        scale: 0.9;
+      }
+    }
+  }
 }
 .ui-toast-item {
   /* Grow from the bottom edge while siblings fold into the stack. */
-  min-height: 0;
-  z-index: 0;
   interpolate-size: allow-keywords;
   /* Geist scales each folded card around the middle of a 50px surface. */
   transform-origin: center 25px;
@@ -28,99 +36,50 @@
     margin-bottom var(--motion-toast),
     scale var(--motion-toast),
     height var(--motion-toast);
-}
-/* Older notices keep their timers and can reappear after a dismissal. */
-.ui-toast-item:nth-last-child(n + 4 of :not([data-closing])) {
-  display: none;
-}
-.ui-toast-item:nth-last-child(n + 2 of :not([data-closing])) {
-  margin-bottom: 20px;
-}
-.ui-toast-item[data-closing] {
-  opacity: 0;
-  height: 0;
-  pointer-events: none;
-}
-@starting-style {
-  .ui-toast-item {
+
+  /* Older notices keep their timers and can reappear after a dismissal. */
+  &:nth-last-child(n + 4 of :not([data-closing])) {
+    display: none;
+  }
+  &:nth-last-child(n + 2 of :not([data-closing])) {
+    margin-bottom: 20px;
+  }
+  &[data-closing] {
+    opacity: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  @starting-style {
     opacity: 0;
     height: 0;
   }
 }
-@media (hover: hover) {
-  .ui-toasts:not(:hover, :focus-within)
-    .ui-toast-item:nth-last-child(n + 2 of :not([data-closing])) {
-    height: 0;
-    scale: 0.95;
-    overflow: clip;
-    overflow-clip-margin: 24px;
-    & .ui-toast > * {
-      opacity: 0;
-      pointer-events: none;
-    }
-  }
-  .ui-toasts:not(:hover, :focus-within) .ui-toast-item:nth-last-child(3 of :not([data-closing])) {
-    scale: 0.9;
-  }
-}
-.ui-toast p,
-.ui-toast-actions {
-  transition: opacity var(--motion-control);
-}
 .ui-toast {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
   font-size: 14px;
   line-height: 21px;
   background: var(--toast-surface);
-  border-radius: var(--panel-radius);
   box-shadow: var(--ds-shadow-menu-elevation);
-}
-.ui-toast[data-variant="default"] {
-  box-shadow: var(--ds-shadow-border-base), var(--ds-shadow-menu-elevation);
-}
-.ui-toast[data-variant="success"] {
-  background: var(--ds-blue-700);
-  color: white;
-}
-.ui-toast[data-variant="warning"] {
-  background: var(--ds-amber-800);
-  color: #171717;
-}
-.ui-toast[data-variant="error"] {
-  background: var(--ds-red-800);
-  color: white;
-}
-.ui-toast p {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  max-height: 20dvh;
-  overflow: auto;
-}
-.ui-toast .ui-icon {
-  margin-top: -1px;
-  color: inherit;
-}
-.ui-toast .ui-icon:hover:not(:disabled) {
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  color: inherit;
-}
-.ui-toast:has(.ui-toast-actions) {
-  flex-direction: column;
-  align-items: stretch;
-}
-.ui-toast-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-.ui-toast-actions [data-variant="tertiary"] {
-  color: inherit;
-}
-@media (max-width: 480px) {
-  .ui-toasts {
-    --inset: 16px;
+
+  &[data-variant="default"] {
+    box-shadow: var(--ds-shadow-border-base), var(--ds-shadow-menu-elevation);
+  }
+  &[data-variant="success"] {
+    background: var(--ds-blue-700);
+    color: white;
+  }
+  &[data-variant="warning"] {
+    background: var(--ds-amber-800);
+    color: #171717;
+  }
+  &[data-variant="error"] {
+    background: var(--ds-red-800);
+    color: white;
+  }
+  & p,
+  & .ui-toast-actions {
+    transition: opacity var(--motion-control);
+  }
+  & .ui-icon:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 10%, transparent);
   }
 }

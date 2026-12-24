@@ -1,7 +1,7 @@
-import { Archive, ArrowLeft, ClockRewind, Copy, Cross, Trash } from "@nebutra/icons";
+import { Archive, ArrowLeft, ClockRewind, Copy, Trash } from "@nebutra/icons";
 import { useEffect, useRef, useState } from "react";
 import type { Backup, Rollout, Summary } from "../../shared/studio";
-import { Button, IconButton, Modal } from "../ui/controls";
+import { Button, IconButton, Modal, ModalActions, ModalBody, ModalHeading } from "../ui/controls";
 import { type Theme, ThemeSwitcher } from "../ui/ThemeSwitcher";
 import { useToast } from "../ui/Toast";
 import type { Confirmation } from "../useStudio";
@@ -17,10 +17,10 @@ function CopyValue({ label, value }: { label: string; value: string }) {
     }
   }
   return (
-    <div className="info-row">
-      <dt className="text-label-13">{label}</dt>
-      <dd>
-        <code title={value} dir="ltr">
+    <div className="info-row border-t border-line py-2.5">
+      <dt className="text-label-13 font-medium">{label}</dt>
+      <dd className="flex min-w-0 items-center justify-between gap-2.5 text-muted">
+        <code className="text-label-13-mono min-w-0 truncate select-all" title={value} dir="ltr">
           {value}
         </code>
         <IconButton label={`Copy ${label}`} onClick={() => void copy()}>
@@ -73,26 +73,21 @@ export function ConversationInfo({
   return (
     <Modal headingId="info-title" close={close}>
       {(dismiss) => (
-        <>
-          <div className="modal-body">
-            <div className="detail-heading">
-              <h2 id="info-title" className="text-heading-20">
-                Conversation info
-              </h2>
-              <IconButton label="Close conversation info" onClick={dismiss}>
-                <Cross />
-              </IconButton>
-            </div>
-            <dl className="info-list">
-              {threadId && <CopyValue label="Thread ID" value={threadId} />}
-              <CopyValue label="JSONL file path" value={item.path} />
-              {turns.map((id, index) => (
-                <CopyValue key={id} label={`Turn ${index + 1} ID`} value={id} />
-              ))}
-            </dl>
-            {!doc && !failed && <p role="status">Loading turns…</p>}
-          </div>
-        </>
+        <ModalBody>
+          <ModalHeading closeLabel="Close conversation info" dismiss={dismiss}>
+            <h2 id="info-title" className="text-heading-20">
+              Conversation info
+            </h2>
+          </ModalHeading>
+          <dl className="min-w-0">
+            {threadId && <CopyValue label="Thread ID" value={threadId} />}
+            <CopyValue label="JSONL file path" value={item.path} />
+            {turns.map((id, index) => (
+              <CopyValue key={id} label={`Turn ${index + 1} ID`} value={id} />
+            ))}
+          </dl>
+          {!doc && !failed && <p role="status">Loading turns…</p>}
+        </ModalBody>
       )}
     </Modal>
   );
@@ -132,15 +127,15 @@ export function Settings({
     <Modal className="settings" headingId="settings-title" close={close}>
       {(dismiss) => (
         <>
-          <div className="settings-wrap">
-            <Button variant="tertiary" size="small" onClick={dismiss}>
+          <div className="m-auto w-full max-w-186 px-6 py-7">
+            <Button className="-ml-3 text-muted" variant="tertiary" size="small" onClick={dismiss}>
               <ArrowLeft />
               Back to editor
             </Button>
-            <h1 id="settings-title" className="text-heading-24">
+            <h1 id="settings-title" className="text-heading-24 mt-7 mb-5">
               Settings
             </h1>
-            <section className="material-small settings-row appearance">
+            <section className="material-small settings-row mb-6">
               <div>
                 <h2 className="text-heading-16">Appearance</h2>
                 <p>
@@ -160,7 +155,7 @@ export function Settings({
                   Create backup
                 </Button>
               </div>
-              <p className="settings-note text-copy-13">
+              <p className="text-copy-13 bg-canvas px-4 py-3 text-muted">
                 {dirty
                   ? "Save or discard your edits before creating or restoring a backup."
                   : "Context Studio backs up the current version before each save or restore."}
@@ -168,17 +163,17 @@ export function Settings({
             </section>
             {title && (
               <>
-                <h2 className="text-heading-16 versions-title">Version history</h2>
-                <ul className="versions material-small ui-list">
-                  {backups.length === 0 && <li>No backups yet.</li>}
+                <h2 className="text-heading-16 mt-7 mb-3">Version history</h2>
+                <ul className="versions material-small ui-list list-none text-muted">
+                  {backups.length === 0 && <li className="p-4">No backups yet.</li>}
                   {backups.map((version, index) => (
-                    <li className="settings-row" key={version.id}>
+                    <li className="settings-row gap-3" key={version.id}>
                       <ClockRewind size={16} />
                       <div>
-                        <strong>{labels[version.kind]}</strong>
+                        <strong className="font-medium text-fg">{labels[version.kind]}</strong>
                         <p className="text-copy-13">{dates.format(new Date(version.createdAt))}</p>
                       </div>
-                      <div className="version-actions">
+                      <div className="ml-auto flex min-w-0 flex-none gap-2">
                         <Button
                           size="small"
                           id={index === 0 ? "restoreButton" : undefined}
@@ -189,6 +184,7 @@ export function Settings({
                         </Button>
                         <IconButton
                           label={`Delete ${labels[version.kind].toLowerCase()} from ${dates.format(new Date(version.createdAt))}`}
+                          className="enabled:hover:bg-danger-bg enabled:hover:text-danger"
                           title="Delete backup"
                           disabled={busy}
                           onClick={() => deleteBackup(version)}
@@ -220,13 +216,13 @@ export function ConfirmationDialog({ title, description, action, close, accept }
     >
       {(dismiss) => (
         <>
-          <div className="modal-body">
+          <ModalBody>
             <h2 id="confirm-title" className="text-heading-20">
               {title}
             </h2>
             <p>{description}</p>
-          </div>
-          <div className="modal-actions">
+          </ModalBody>
+          <ModalActions>
             <Button onClick={dismiss}>Cancel</Button>
             <Button
               variant="danger"
@@ -237,7 +233,7 @@ export function ConfirmationDialog({ title, description, action, close, accept }
             >
               {action}
             </Button>
-          </div>
+          </ModalActions>
         </>
       )}
     </Modal>

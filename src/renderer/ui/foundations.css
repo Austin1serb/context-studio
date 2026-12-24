@@ -17,13 +17,26 @@
 @theme inline {
   --font-sans: Geist, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Geist Mono", Menlo, monospace;
+  --spacing: 4px;
+  --spacing-icon-small: var(--icon-small);
+  --spacing-icon-inline: var(--icon-inline);
+  --spacing-icon-control: var(--icon-control);
+  --radius-control: var(--control-radius);
+  --radius-panel: var(--panel-radius);
+  --color-*: initial;
   --color-surface: var(--surface);
   --color-canvas: var(--canvas);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--border);
+  --color-shell-border: var(--shell-border);
+  --color-divider: var(--divider);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-focus: var(--focus);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-tool: var(--tool);
@@ -56,13 +69,6 @@
   --icon-control: 16px;
   --control-radius: 6px;
   --panel-radius: 12px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
   --motion-spin: 1s linear;
   --motion-control: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --motion-collapse: 200ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -190,9 +196,10 @@ body {
 }
 .ui-list {
   overflow: clip;
-}
-.ui-list > * + * {
-  border-top: 1px solid var(--divider);
+
+  > * + * {
+    border-top: 1px solid var(--divider);
+  }
 }
 .material-medium {
   box-shadow: var(--ds-shadow-border-medium);

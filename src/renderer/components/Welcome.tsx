@@ -2,13 +2,17 @@ import { MagnifyingGlass } from "@nebutra/icons";
 import { Button, EmptyState } from "../ui/controls";
 
 export function StudioMark() {
-  return <span className="studio-mark" aria-hidden="true" />;
+  return <span className="studio-mark aspect-square flex-none bg-current" aria-hidden="true" />;
 }
 
 function ThreadLayers() {
   return (
-    <div className="welcome-art" aria-hidden="true">
+    <div
+      className="welcome-art relative mb-2 grid w-full max-w-130 place-items-center"
+      aria-hidden="true"
+    >
       <svg
+        className="relative max-w-full"
         aria-hidden="true"
         width="336"
         height="184"
@@ -59,7 +63,7 @@ function ThreadLayers() {
 
 export function Welcome({ search, empty }: { search: () => void; empty: boolean }) {
   return (
-    <div id="emptyEditor">
+    <div id="emptyEditor" className="grid h-full min-h-0 place-items-center overflow-auto">
       <EmptyState
         icon={<ThreadLayers />}
         title={empty ? "No threads yet" : "Open a thread"}
@@ -72,7 +76,7 @@ export function Welcome({ search, empty }: { search: () => void; empty: boolean 
         {!empty && (
           <Button variant="primary" onClick={search}>
             <MagnifyingGlass />
-            Search threads<kbd>⌘ K</kbd>
+            Search threads<kbd className="ml-1.5 text-inherit shadow-none">⌘ K</kbd>
           </Button>
         )}
       </EmptyState>

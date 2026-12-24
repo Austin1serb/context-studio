@@ -42,8 +42,12 @@ export const IconGallery = memo(function IconGallery({ active }: { active: boole
 
   return (
     <>
-      <div className="pg-icon-tools text-label-13" ref={toolbar}>
+      <div
+        className="pg-icon-tools text-label-13 sticky z-1 flex items-center gap-4 bg-canvas text-muted"
+        ref={toolbar}
+      >
         <SearchInput
+          className="max-w-90"
           aria-label="Search icons"
           placeholder="Search icons"
           value={query}
@@ -52,25 +56,29 @@ export const IconGallery = memo(function IconGallery({ active }: { active: boole
             toolbar.current?.closest("dialog")?.scrollTo({ top: 0 });
           }}
         />
-        <output>
+        <output className="whitespace-nowrap tabular-nums">
           {matches.length} {matches.length === 1 ? "icon" : "icons"}
         </output>
-        <span>Click an icon to copy its name</span>
+        <span className="ml-auto">Click an icon to copy its name</span>
       </div>
       {matches.length === 0 ? (
-        <p className="pg-icons-empty text-copy-14">No icons found. Try a different name.</p>
+        <p className="text-copy-14 py-12 text-center text-muted">
+          No icons found. Try a different name.
+        </p>
       ) : (
-        <div className="pg-icon-grid">
+        <div className="pg-icon-grid grid gap-3">
           {matches.map(([name, Icon]) => (
             <button
               key={name}
-              className="pg-icon"
+              className="pg-icon grid min-h-26 content-start justify-items-center gap-3 px-2 pt-6 pb-3"
               type="button"
               aria-label={`Copy ${name}`}
               onClick={() => copy(name)}
             >
               <Icon size={24} aria-hidden="true" />
-              <span className="text-label-12">{iconLabel(name)}</span>
+              <span className="text-label-12 text-balance wrap-anywhere text-muted">
+                {iconLabel(name)}
+              </span>
             </button>
           ))}
         </div>

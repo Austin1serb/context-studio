@@ -111,7 +111,7 @@ export function App() {
   const side = (dismiss?: () => void) => (
     <>
       {dismiss && (
-        <IconButton className="drawer-close" label="Close panel" onClick={dismiss}>
+        <IconButton className="absolute top-2.5 right-2" label="Close panel" onClick={dismiss}>
           <Cross />
         </IconButton>
       )}
@@ -126,8 +126,9 @@ export function App() {
           dismiss?.();
         }}
       />
-      <div className="sidebar-footer">
+      <div className="flex items-center justify-between border-t border-shell-border px-2 py-2.5">
         <Button
+          className="flex-1 justify-start px-2.5"
           variant="tertiary"
           size="small"
           id="settingsButton"
@@ -148,15 +149,16 @@ export function App() {
     </>
   );
   return (
-    <main className="workspace" data-compact={narrow} data-collapsed={hidden}>
-      <header className="document-bar">
-        <div className="brand">
+    <main className="workspace grid h-full" data-compact={narrow} data-collapsed={hidden}>
+      <header className="document-bar col-span-full flex h-(--bar-height) items-center border-b border-shell-border">
+        <div className="brand flex h-full w-(--sidebar-width) flex-none items-center border-r border-shell-border">
           <StudioMark />
-          <h1 className="text-button-14" id="studioTitle">
+          <h1 className="text-button-14 whitespace-nowrap" id="studioTitle">
             Context Studio
           </h1>
           <IconButton
             id="toggleThreads"
+            className="ml-auto"
             aria-expanded={narrow ? drawer : !hidden}
             label="Toggle threads"
             onClick={() => (narrow ? setDrawer(true) : setHidden(!hidden))}
@@ -166,15 +168,20 @@ export function App() {
         </div>
         {wide && usage}
         {current && (
-          <div className="document-actions">
+          <div className="document-actions ml-auto flex items-center">
             {!current.status.idle && (hidden || narrow) && <Spinner label="Running" />}
             {dirty && (
-              <span id="dirtyBadge" title="Unsaved changes">
+              <span
+                id="dirtyBadge"
+                className="flex items-center whitespace-nowrap text-muted"
+                title="Unsaved changes"
+              >
                 Unsaved changes
               </span>
             )}
             <IconButton
               id="reloadButton"
+              className="data-[issue=true]:text-danger"
               label="Reload conversation"
               title={issue ?? "Reload conversation"}
               aria-description={issue ?? undefined}
@@ -206,11 +213,19 @@ export function App() {
           </Modal>
         )
       ) : (
-        <aside className="panel-left" aria-label="Threads" inert={hidden} aria-hidden={hidden}>
+        <aside
+          className="panel-left overflow-hidden"
+          aria-label="Threads"
+          inert={hidden}
+          aria-hidden={hidden}
+        >
           <div className="sidebar-inner">{side()}</div>
         </aside>
       )}
-      <section className="editor" aria-label="Thread editor">
+      <section
+        className="editor @container/editor col-start-2 row-start-2 flex min-h-0 min-w-0 flex-col overflow-auto"
+        aria-label="Thread editor"
+      >
         {!wide && usage}
         {current ? (
           <Editor
