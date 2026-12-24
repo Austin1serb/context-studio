@@ -1,3 +1,6 @@
+import { thumbnail } from "./images.mjs";
+import { mediaForEntry } from "./rollout.mjs";
+
 const INLINE_TEXT_LIMIT = 12_000;
 const PREVIEW_TEXT_LIMIT = 2_000;
 
@@ -12,8 +15,18 @@ export function compactUiSummary(summary) {
   };
 }
 
-export function findUiEntry(summary, entryId) {
+export async function findUiEntry(summary, entryId, document) {
   const entry = summary.entries.find((item) => item.id === entryId);
   if (!entry) throw Object.assign(new Error("The context entry no longer exists."), { code: "ENTRY_NOT_FOUND" });
-  return { id: entry.id, text: entry.text };
+  const detail = { id: entry.id, text: entry.text };
+  if (entry.imageCount && document) {
+    const { parts } = mediaForEntry(document, entry);
+    // Bound the work even if a single tool result contains hundreds of images.
+    const thumbnails = [];
+    for (const part of parts.slice(0, 8)) {
+      thumbnails.push({ position: thumbnails.length + 1, src: await thumbnail(part) });
+    }
+    detail.thumbnails = thumbnails;
+  }
+  return detail;
 }

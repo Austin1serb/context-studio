@@ -1,4 +1,4 @@
-import { useToast } from "./Toast";
+import { useToast } from "../ui/toast";
 
 const scales = {
   background: "Backgrounds",

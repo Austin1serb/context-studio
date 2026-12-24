@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
-import { ToastProvider } from "./ui/Toast";
+import { App } from "./app";
+import { ToastProvider } from "./ui/toast";
 import "./styles.css";
 
 if (import.meta.env.DEV && import.meta.env.MODE === "browser") {

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { Summary } from "../../shared/studio";
-import { useToast } from "../ui/Toast";
+import { useToast } from "../ui/toast";
 
 const messages: Record<string, string> = {
   "invalid-json": "Unreadable JSON",

@@ -21,7 +21,7 @@ Use opaque gray for standard edges and text. Choose gray-alpha where the underly
 
 In [Vercel Deployments](https://vercel.com/dashboard), Chrome showed gray-1000 labels, gray-900 metadata, a 10px state dot and a mix of neutral and colored badges in both themes (2026-12-24). The following mapping is a Context Studio adaptation.
 
-In entry lists, identify roles by glyph and name. Use an unfilled `--muted` glyph at rest, including for assistant messages. On hover, keyboard focus or expansion, change **only the glyph** to the role’s 900 foreground or `--fg` for neutral roles. Keep labels at `--fg` and token counts at `--muted`. One neutral hover fill covers the header. Reserve persistent color for state, using a labeled [Badge](../../../../src/renderer/ui/controls.tsx) with a typed tone. Colored badges pair 900 with 200. Status dots use 700.
+In entry lists, identify roles by glyph and name. Use an unfilled `--muted` glyph at rest, including for assistant messages. On hover, keyboard focus or expansion, change **only the glyph** to the role’s 900 foreground or `--fg` for neutral roles. Keep labels at `--fg` and token counts at `--muted`. One neutral hover fill covers the header. Reserve persistent color for state, using a labeled [Badge](../../../../src/renderer/ui/controls.ts) with a typed tone. Colored badges pair 900 with 200. Status dots use 700.
 
 | Role | Tone | Meaning |
 | --- | --- | --- |

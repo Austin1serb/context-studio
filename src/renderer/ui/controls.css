@@ -84,8 +84,9 @@
   box-shadow: 0 0 0 1px var(--border);
 }
 .ui-icon {
-  --icon-size: var(--icon-control);
-  width: var(--control-height);
+  &:not([data-size="small"]) {
+    --icon-size: var(--icon-control);
+  }
 
   &[data-variant="tertiary"] {
     color: var(--muted);
@@ -136,7 +137,6 @@ textarea.ui-field {
     padding-right: 48px;
   }
   & .ui-icon {
-    --icon-size: var(--icon-inline);
     --control-height: 24px;
   }
 }
@@ -147,7 +147,6 @@ textarea.ui-field {
   }
   & svg {
     opacity: 0;
-    transition: opacity var(--motion-control);
   }
   & input {
     background: var(--surface);
@@ -162,9 +161,6 @@ textarea.ui-field {
     }
     &:checked + svg {
       opacity: 1;
-    }
-    &:disabled {
-      opacity: 0.55;
     }
   }
 }
@@ -215,7 +211,6 @@ textarea.ui-field {
   white-space: nowrap;
   height: 24px;
   padding-inline: 12px;
-  font: 500 12px / 16px var(--font-sans);
   color: var(--ink);
   background: var(--tint);
 
@@ -295,10 +290,6 @@ textarea.ui-field {
 
 /* Hover and keyboard focus share the same affordance. Touch keeps the action visible. */
 .ui-swap {
-  & .ui-swap-rest {
-    transition: opacity var(--motion-control);
-  }
-
   @media (hover: hover) {
     &:is(:hover, :has(:focus-visible)) .ui-swap-rest {
       opacity: 0;
@@ -324,10 +315,6 @@ textarea.ui-field {
   padding: 12px 16px;
   min-height: 56px;
 
-  &:focus-visible {
-    outline-offset: -3px;
-    border-radius: var(--control-radius);
-  }
   & .ui-chevron {
     transition: transform var(--motion-collapse);
   }
@@ -374,50 +361,26 @@ textarea.ui-field {
   }
 }
 
-.ui-choice {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  border: 0;
-  margin: 0;
+.ui-choice label {
+  transition:
+    color var(--motion-control),
+    background-color var(--motion-control),
+    box-shadow var(--motion-control);
 
-  & label {
-    display: grid;
-    place-items: center;
-    position: relative;
-    white-space: nowrap;
-    user-select: none;
-    transition:
-      color var(--motion-control),
-      background-color var(--motion-control),
-      box-shadow var(--motion-control);
-
-    &:where(:hover, :has(:checked)) {
-      color: var(--fg);
-    }
-    &:where(:has(:focus-visible)) {
-      outline: var(--ds-focus-ring-outline);
-      z-index: 1;
-    }
+  &:where(:hover, :has(:checked)) {
+    color: var(--fg);
   }
-  & input[type="radio"] {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
+  &:where(:has(:focus-visible)) {
+    outline: var(--ds-focus-ring-outline);
+    z-index: 1;
   }
 }
 .ui-segments {
-  border-radius: var(--control-radius);
   box-shadow: 0 0 0 1px var(--divider);
 
   & label {
     height: calc(var(--ds-size-medium) - 8px);
     padding-inline: 12px;
-    &:where(:has(:checked)) {
-      background: var(--hover);
-    }
   }
 }
 .ui-theme-switcher {

@@ -1,7 +1,7 @@
 import type { Entry } from "../../shared/studio";
-import type { Draft } from "../useStudio";
+import type { Draft } from "../use-studio";
 import { currentEntryTokens, matchesEntryFilter } from "./budget.ts";
-import { toolPresentation } from "./toolPresentation.ts";
+import { toolPresentation } from "./tool-presentation.ts";
 
 export interface HistoryGroup {
   id: string;

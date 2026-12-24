@@ -75,10 +75,6 @@
     background: var(--ds-red-800);
     color: white;
   }
-  & p,
-  & .ui-toast-actions {
-    transition: opacity var(--motion-control);
-  }
   & .ui-icon:hover:not(:disabled) {
     background: color-mix(in srgb, currentColor 10%, transparent);
   }

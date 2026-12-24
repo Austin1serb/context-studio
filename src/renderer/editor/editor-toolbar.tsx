@@ -1,0 +1,38 @@
+import { SearchInput, SegmentedControl } from "../ui/controls";
+
+const filters = {
+  all: "All",
+  message: "Messages",
+  "tool-output": "Tool outputs",
+};
+
+export interface EntryFilter {
+  filter: keyof typeof filters;
+  query: string;
+}
+
+export function EditorToolbar({
+  value,
+  onChange,
+}: {
+  value: EntryFilter;
+  onChange: (next: EntryFilter) => void;
+}) {
+  return (
+    <div className="toolbar mx-auto flex w-full flex-none items-center gap-2">
+      <SearchInput
+        id="entrySearch"
+        aria-label="Search context"
+        placeholder="Search context"
+        value={value.query}
+        onChange={(query) => onChange({ ...value, query })}
+      />
+      <SegmentedControl
+        label="Entry type"
+        options={filters}
+        value={value.filter}
+        onChange={(filter) => onChange({ ...value, filter })}
+      />
+    </div>
+  );
+}

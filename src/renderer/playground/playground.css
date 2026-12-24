@@ -55,7 +55,6 @@
   }
 
   .pg-specimen {
-    display: grid;
     grid-template-columns: 172px minmax(0, 1fr);
     gap: 24px;
 
@@ -98,7 +97,6 @@
 
   .pg-icon {
     scroll-margin-top: calc(var(--pg-header-height) + var(--tools-height) + 4px);
-    border-radius: var(--control-radius);
     box-shadow: var(--ds-shadow-border-inset);
     background: var(--surface);
     transition: background-color var(--motion-control);
@@ -154,15 +152,6 @@
 
     @media (max-width: 650px) {
       grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  #pg-view-Transitions {
-    & > p,
-    & :is(.pg-specimen, .pg-drawer) :is(code, p) {
-      color: var(--muted);
-      font-size: 13px;
-      overflow-wrap: anywhere;
     }
   }
 

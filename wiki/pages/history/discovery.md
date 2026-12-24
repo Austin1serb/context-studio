@@ -3,7 +3,7 @@ summary: "Debug missing sessions, incorrect sidebar titles, parent grouping, run
 paths:
   - src/main/history/discovery.mjs
   - src/main/history/shared-history.mjs
-  - src/renderer/components/Sidebar.tsx
+  - src/renderer/sidebar/
 ---
 
 # Session discovery
@@ -18,7 +18,7 @@ If the database is unavailable or the scan finds no unique match, keep the disco
 
 ## If a title looks like prompt text
 
-`threadMetadata` opens `state_5.sqlite` for reading. It selects available columns and joins by resolved rollout path first, then header ID. A nonempty `threads.name` wins. Otherwise subagents use their nickname and path. Other threads fall back to cleaned title or opening message. Check SQLite availability, schema and path matching before changing truncation in [the sidebar](../../../src/renderer/components/Sidebar.tsx).
+`threadMetadata` opens `state_5.sqlite` for reading. It selects available columns and joins by resolved rollout path first, then header ID. A nonempty `threads.name` wins. Otherwise subagents use their nickname and path. Other threads fall back to cleaned title or opening message. Check SQLite availability, schema and path matching before changing truncation in [the thread row](../../../src/renderer/sidebar/thread-line.tsx). [Sidebar search](../../../src/renderer/sidebar/group-threads.ts) keeps a matching parent’s children and narrows child-only matches to those subagents.
 
 ## Three independent relationships
 

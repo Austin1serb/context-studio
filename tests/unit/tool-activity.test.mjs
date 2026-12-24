@@ -7,7 +7,7 @@ import {
 import { studioSummary } from "../../src/main/history/studio.mjs";
 import { classifyTool } from "../../src/main/history/tool-activity.mjs";
 import { buildTimeline } from "../../src/renderer/editor/timeline.ts";
-import { toolPresentation } from "../../src/renderer/editor/toolPresentation.ts";
+import { toolPresentation } from "../../src/renderer/editor/tool-presentation.ts";
 
 const shell = cmd => ({ name: "exec_command", arguments: JSON.stringify({ cmd }) });
 const code = input => classifyTool({ name: "exec", input });
@@ -91,7 +91,7 @@ test("legacy commands use only unique same-turn events, including when the event
   assert.deepEqual(entries.map(entry => entry.toolActivity), ["search", "command", "command"]);
 });
 
-test("native actions appear once, in order, without exposing image data or changing write targets or budgets", () => {
+test("native actions appear once, without exposing image data or changing write targets", () => {
   const search = { type: "web_search_call", action: { type: "search", queries: ["one", "two"] } };
   const open = { type: "web_search_call", action: { type: "open_page", url: "https://example.org" } };
   const find = { type: "web_search_call", action: { type: "find_in_page", pattern: "needle", url: open.action.url } };
@@ -110,7 +110,10 @@ test("native actions appear once, in order, without exposing image data or chang
   assert.doesNotMatch(JSON.stringify(summary), /PRIVATE_IMAGE|PRIVATE_STATE|cat file/);
   assert.equal(summary.tokenStats.allVisibleTokens, approxTokens(output.output));
   const actions = entries.filter(entry => entry.kind === "tool-activity");
-  const estimate = [search, open, find, image].reduce((sum, item) => sum + approxTokens(JSON.stringify(item)), 0);
+  const estimate = [search, open, find].reduce((sum, item) => sum + approxTokens(JSON.stringify(item)), 0)
+    + approxTokens(image.revised_prompt) + 1844;
+  assert.equal(actions.at(-1).tokens, approxTokens(image.revised_prompt) + 1844);
+  assert.equal(actions.at(-1).imageCount, 1);
   assert.equal(summary.contextStats.activeVisibleTokens, estimate + approxTokens(call.name) + approxTokens(call.input) + approxTokens(output.output));
   for (const action of actions) {
     assert.equal(action.editable || action.deletable, false);

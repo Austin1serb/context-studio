@@ -1,10 +1,6 @@
 import { MagnifyingGlass } from "@nebutra/icons";
 import { Button, EmptyState } from "../ui/controls";
 
-export function StudioMark() {
-  return <span className="studio-mark aspect-square flex-none bg-current" aria-hidden="true" />;
-}
-
 function ThreadLayers() {
   return (
     <div

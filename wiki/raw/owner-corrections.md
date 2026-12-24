@@ -47,3 +47,7 @@ Remove JavaScript parsing and speculative command classification. Keep labels th
 ## 2026-12-24 — Entry list colors
 
 The owner rejected the role-symbol color treatment and asked to revisit the entry list against Vercel’s live dashboard. Check role and state colors together in the list when reviewing this UI.
+
+## 2026-12-24 — Small icon buttons
+
+The owner specified a 14px glyph for `IconButton` with `size="small"`. Apply this in the shared component, including its default small size.

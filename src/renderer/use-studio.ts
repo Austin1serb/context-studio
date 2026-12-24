@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Backup, Entry, Rollout, Summary } from "../shared/studio";
-import { useToast } from "./ui/Toast";
+import { useToast } from "./ui/toast";
 
 export interface Confirmation {
   title: string;

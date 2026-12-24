@@ -42,6 +42,12 @@
         "noExplicitAny": "error"
       },
       "style": {
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "filenameCases": ["kebab-case"]
+          }
+        },
         "useImportType": "error",
         "useNodejsImportProtocol": "error"
       },

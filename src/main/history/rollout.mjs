@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { DEFAULT_IMAGE_TOKENS, entryMedia, imageTokens, isImagePart } from "./images.mjs";
 import { checkSharedHistory, historyMetadata, indexHistory, protectedPrefix, sharedRange } from "./shared-history.mjs";
 import { classifyTool, nativeActivity } from "./tool-activity.mjs";
 import { replaceWithTranscript } from "./transcript.mjs";
@@ -17,8 +18,6 @@ export function approxTokens(text) {
   return Math.ceil(Buffer.byteLength(String(text ?? ""), "utf8") / 4);
 }
 
-const DEFAULT_IMAGE_TOKENS = 1844;
-
 function structuredContentTokens(value) {
   if (Array.isArray(value)) {
     return value.reduce((result, item) => {
@@ -27,8 +26,8 @@ function structuredContentTokens(value) {
     }, { tokens: 0, images: 0 });
   }
   if (!value || typeof value !== "object") return { tokens: 0, images: 0 };
-  if (value.type === "input_image" || value.type === "image_url") {
-    return { tokens: DEFAULT_IMAGE_TOKENS, images: 1 };
+  if (isImagePart(value)) {
+    return { tokens: imageTokens(value), images: 1 };
   }
   let tokens = 0; let images = 0;
   if (["input_text", "output_text", "text"].includes(value.type) && typeof value.text === "string") {
@@ -106,7 +105,7 @@ function structuredMessagePartEntry({ id, lineIndex, historyIndex = null, sortIn
     container: historyIndex == null ? undefined : "replacement_history",
     sortIndex,
     kind: "message-part",
-    role: part.type === "input_image" ? "image" : item.role ?? "content",
+    role: isImagePart(part) ? "image" : item.role ?? "content",
     phase: item.phase ?? null,
     turnId: item.internal_chat_message_metadata_passthrough?.turn_id ?? null,
     text,
@@ -644,7 +643,7 @@ function responseItemTokens(item) {
     return (Array.isArray(item.content) ? item.content : [])
       .reduce((sum, part) => {
         if (typeof part?.text === "string") return sum + approxTokens(part.text);
-        if (part?.type === "input_image") return sum + 1844;
+        if (isImagePart(part)) return sum + imageTokens(part);
         return sum;
       }, 0);
   }
@@ -671,7 +670,10 @@ function responseItemTokens(item) {
     return toolOutputTokens(output);
   }
   if (item.type === "additional_tools") return approxTokens(JSON.stringify(item.tools ?? []));
-  if (["tool_search_call", "tool_search_output", "web_search_call", "image_generation_call"].includes(item.type)) {
+  if (item.type === "image_generation_call") {
+    return approxTokens(item.revised_prompt) + (item.result ? DEFAULT_IMAGE_TOKENS : 0);
+  }
+  if (["tool_search_call", "tool_search_output", "web_search_call"].includes(item.type)) {
     return approxTokens(JSON.stringify(item));
   }
   if (["compaction", "context_compaction"].includes(item.type)) {
@@ -1012,6 +1014,13 @@ function activityEntry(item, activity, tokens, lineIndex, historyIndex) {
   };
 }
 
+export function mediaForEntry(document, entry) {
+  const payload = payloadOf(document.records[entry.lineIndex]);
+  const item = entry.container === "replacement_history"
+    ? payload?.replacement_history?.[entry.historyIndex] : payload;
+  return entryMedia(entry, item);
+}
+
 function displayEntries(document, actions) {
   const { records } = document;
   // Some older clients saved exec_command_end instead of a completed item.
@@ -1041,7 +1050,16 @@ function displayEntries(document, actions) {
     if (activity) entry.toolActivity = activity;
     return entry;
   });
-  return actions.length ? entries.concat(actions).sort(byPosition) : entries;
+  const visible = actions.length ? entries.concat(actions).sort(byPosition) : entries;
+  for (const entry of visible) {
+    if (entry.kind !== "message-part" && !entry.structuredOutput && entry.kind !== "tool-activity") continue;
+    const media = mediaForEntry(document, entry);
+    if (media) {
+      entry.imageCount = media.parts.length;
+      entry.text = media.text;
+    }
+  }
+  return visible;
 }
 
 export function documentSummary(document, stat, hash, buffer) {

@@ -40,6 +40,7 @@ export interface Entry {
   desktopDisplaySync?: string;
   turnId?: string;
   contentPartCount?: number;
+  imageCount?: number;
   lockedReason?: string;
   sharedLocked?: boolean;
   sharedDeleteLocked?: boolean;
@@ -92,10 +93,12 @@ export type Snapshot = FileRequest & { expectedHash: string };
 export type Save = Snapshot & { patches: Patch[]; deletions: string[] };
 export type BackupRequest = FileRequest & { threadId: string; backupId: string };
 export type Restore = Snapshot & BackupRequest;
+export type Thumbnail = { position: number; src: string | null };
+export type EntryDetail = { id: string; text: string; thumbnails?: Thumbnail[] };
 export interface Studio {
   rollouts(): Promise<{ rollouts: Rollout[] }>;
   open(request: FileRequest): Promise<Summary>;
-  entry(request: FileRequest & { entryId: string }): Promise<{ id: string; text: string }>;
+  entry(request: FileRequest & { entryId: string }): Promise<EntryDetail>;
   backups(request: FileRequest): Promise<{ backups: Backup[] }>;
   createBackup(
     request: Snapshot & { label?: string },

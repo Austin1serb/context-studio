@@ -9,15 +9,23 @@ Work in [src/renderer](../../../src/renderer/). Match the Vercel dashboard’s d
 
 1. Read [foundations](references/foundations.md) and [components](references/components.md). Use live dashboard measurements for layout and public Geist examples for control states. For missing values, inspect both themes and record the URL, property and method. Label local adaptations.
 2. Keep the shell on `--canvas`. Place related rows in one `material-small ui-list` with thin dividers. Use 14px medium labels for navigation and actions, muted text for metadata and larger headings for page titles.
-3. Compose [shared controls](../../../src/renderer/ui/controls.tsx) first. Give recurring patterns a typed primitive, native semantics and a [playground](../../../src/renderer/ui/Playground.tsx) example. Use [useToast](../../../src/renderer/ui/Toast.tsx) for feedback.
+3. Compose [shared controls](../../../src/renderer/ui/controls.ts) first. Give recurring patterns a typed primitive, native semantics and a [playground](../../../src/renderer/playground/playground.tsx) example. Use [useToast](../../../src/renderer/ui/toast.tsx) for feedback.
 4. Reuse semantic colors, Geist type, materials, icon sizes and motion from [ui/](../../../src/renderer/ui/). Keep theme differences in the foundations. Avoid page-specific palettes, custom shadows, private Vercel packages and remote assets.
-5. Keep drafts, polling and close protection in `useStudio`. Preserve drafts through navigation and resizing. Keep file access and write checks behind the bridge.
+5. Keep drafts, polling and close protection in [useStudio](../../../src/renderer/use-studio.ts). Preserve drafts through navigation and resizing. Keep file access and write checks behind the bridge.
+
+## Components and filenames
+
+- Use kebab-case for files and folders. [Biome](../../../biome.json) enforces `useFilenamingConvention` on source files. Keep component names in PascalCase and hook names in camelCase, e.g. `EntryCard` in `entry-card.tsx` and `useEntryExpansion` in `use-entry-expansion.ts`.
+- Keep [app.tsx](../../../src/renderer/app.tsx) focused on composition. Put navigation and appearance in `shell/`, thread browsing and conversation info in `sidebar/`, the timeline and drafts UI in `editor/`, and backup controls in `settings/`. Keep feature-specific styles and helpers next to their components.
+- Give independent behavior or repeated markup a focused component. Keep small private helpers with their caller. Use hooks for stateful behavior and plain functions for data transformations such as [thread grouping](../../../src/renderer/sidebar/group-threads.ts).
+- Put reusable controls in `ui/`. Import peer primitives directly within that folder and expose shared controls through `ui/controls.ts`. Keep tab examples and their CSS in the lazy development-only `playground/` feature.
 
 ## Tailwind and native CSS
 
 - Start with Tailwind v4 utilities in JSX for layout, spacing, sizing, overflow and simple states. Combine them with the Geist classes, e.g. `className="text-label-13-mono ml-auto whitespace-nowrap text-muted"`. Keep complete class names visible to Tailwind in conditionals. Extract repeated groups into shared React components.
 - Use [semantic aliases](../../../src/renderer/ui/foundations.css) such as `bg-canvas`, `bg-surface`, `text-fg`, `border-divider` and `hover:bg-hover`. Keep the measured type and material classes intact. Avoid raw palette utilities and per-component dark mode overrides.
 - For interdependent states, pseudo-elements, animation and complex responsive rules, use native nesting in the component stylesheet. Keep selectors shallow, e.g. `&:focus-visible` or `&[aria-expanded="true"]`. Keep a property's default and its overrides together. [Layer order](../../../src/renderer/styles.css) gives utilities precedence over component rules.
+- Import feature CSS with `layer(components)` in `styles.css`. Put Tailwind `@utility` definitions at the top level there. Reuse `transition-fade` for opacity changes that follow the Geist control timing and reduced motion preference.
 
 Use **Design system → Colors** to inspect and copy semantic variables. Follow the [color guide](references/colors.md) for shade selection. Keep entry glyphs neutral at rest and distinguish states with labeled badges. Check **Controls → Entry rows** in both themes.
 

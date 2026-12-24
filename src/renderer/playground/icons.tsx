@@ -1,7 +1,7 @@
 import * as icons from "@nebutra/icons";
 import { memo, type ReactNode, useRef, useState } from "react";
-import { SearchInput } from "./controls";
-import { useToast } from "./Toast";
+import { SearchInput } from "../ui/controls";
+import { useToast } from "../ui/toast";
 
 const collator = new Intl.Collator("en", { numeric: true });
 const catalog = Object.entries(icons).sort(([a], [b]) => collator.compare(a, b));
@@ -70,7 +70,7 @@ export const IconGallery = memo(function IconGallery({ active }: { active: boole
           {matches.map(([name, Icon]) => (
             <button
               key={name}
-              className="pg-icon grid min-h-26 content-start justify-items-center gap-3 px-2 pt-6 pb-3"
+              className="pg-icon grid min-h-26 rounded-control content-start justify-items-center gap-3 px-2 pt-6 pb-3"
               type="button"
               aria-label={`Copy ${name}`}
               onClick={() => copy(name)}

@@ -10,7 +10,8 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { Button, IconButton, ModalHost } from "./controls";
+import { Button, IconButton } from "./button";
+import { ModalHost } from "./modal";
 
 interface ToastOptions {
   variant?: "default" | "success" | "warning" | "error";
@@ -144,13 +145,13 @@ function Toast({
         data-variant={variant}
       >
         <p
-          className="max-h-[20dvh] min-w-0 flex-1 overflow-auto wrap-anywhere"
+          className="max-h-[20dvh] min-w-0 flex-1 overflow-auto wrap-anywhere transition-fade"
           role={blocking ? "alert" : undefined}
         >
           {message}
         </p>
         {action ? (
-          <div className="ui-toast-actions flex justify-end">
+          <div className="flex justify-end transition-fade">
             <Button className="text-inherit" size="small" variant="tertiary" onClick={dismiss}>
               Dismiss
             </Button>

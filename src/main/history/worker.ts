@@ -48,8 +48,10 @@ function run({ method, data }: Request) {
   switch (method) {
     case "open":
       return studioSummary(readRollout(filePath).summary);
-    case "entry":
-      return findUiEntry(readRollout(filePath).summary, data.entryId);
+    case "entry": {
+      const { summary, document } = readRollout(filePath);
+      return findUiEntry(summary, data.entryId, document);
+    }
     case "backups":
       return { backups: listBackups(readRollout(filePath).summary.meta.threadId) };
     case "createBackup":
@@ -88,9 +90,9 @@ function run({ method, data }: Request) {
 
 const port = parentPort;
 if (!port) throw new Error("History must run in a worker.");
-port.on("message", ({ id, request }: Job) => {
+port.on("message", async ({ id, request }: Job) => {
   try {
-    port.postMessage({ id, value: run(request) } satisfies Reply);
+    port.postMessage({ id, value: await run(request) } satisfies Reply);
   } catch (error) {
     const code = error instanceof Error && "code" in error ? `${String(error.code)}: ` : "";
     port.postMessage({
