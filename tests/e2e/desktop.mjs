@@ -293,10 +293,16 @@ async function exercise(app, lines) {
   await toggle.click();
   await child.hover();
   const childRow = page.locator(".subagent-row");
-  assert.equal(
-    await childRow.locator(".thread-info").evaluate((el) => getComputedStyle(el).opacity),
-    "0",
-  );
+  await page.waitForFunction(() => {
+    const label = document.querySelector(".subagent-row .thread-info");
+    const button = document.querySelector(".subagent-row .thread-details");
+    return (
+      label &&
+      button &&
+      getComputedStyle(label).opacity === "0" &&
+      getComputedStyle(button).opacity === "1"
+    );
+  });
   await childRow.locator(".thread-details").click();
   await page.getByText(path.join(sessions, "child.jsonl"), { exact: true }).waitFor();
   await page.keyboard.press("Escape");
@@ -340,7 +346,21 @@ async function exercise(app, lines) {
   const creation = page.locator("dialog .ui-toast").getByText("Backup created");
   await creation.waitFor();
   await creation.waitFor({ state: "hidden" });
-  await page.getByText("Manual backup", { exact: true }).waitFor();
+  const manual = page.getByText("Manual backup", { exact: true });
+  await manual.waitFor();
+  const trash = page.getByRole("button", { name: /^Delete manual backup from/ });
+  assert.equal((await page.locator("#backupButton svg").boundingBox()).width, 14);
+  assert.equal((await trash.locator("svg").boundingBox()).width, 16);
+  await trash.click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.locator("#confirm-title").waitFor({ state: "hidden" });
+  assert.ok(await manual.isVisible());
+  await trash.click();
+  await page.getByRole("button", { name: "Delete backup", exact: true }).click();
+  await page.getByText("Backup deleted", { exact: true }).waitFor();
+  await manual.waitFor({ state: "hidden" });
+  assert.ok(await page.getByText("Original", { exact: true }).isVisible());
+  assert.match(fs.readFileSync(file, "utf8"), /Local draft/);
   await page.keyboard.press("Escape");
   await page.locator("#settings-title").waitFor({ state: "hidden" });
   await first.fill("Second edit");
@@ -415,7 +435,7 @@ try {
   });
   await exercise(app, lines);
   console.log(
-    "PASS SQLite discovery, toasts, theme preferences and system themes at 420/768/1440px, conversation info, Geist fonts, reduced motion, entry disclosures, keyboard navigation, Escape and focus return, filters, infinite scroll, close/quit, settings, versioned save/restore and stale draft after compressed fork",
+    "PASS SQLite discovery, toasts, theme preferences and system themes at 420/768/1440px, conversation info, Geist fonts, reduced motion, entry disclosures, keyboard navigation, Escape and focus return, filters, infinite scroll, close/quit, settings, backup deletion, versioned save/restore and stale draft after compressed fork",
   );
 } finally {
   if (app) {

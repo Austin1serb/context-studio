@@ -81,8 +81,8 @@
   gap: 7px;
   color: var(--muted);
   transition:
-    background var(--ease),
-    color var(--ease);
+    background var(--motion-control),
+    color var(--motion-control);
 }
 .filters button {
   font: 500 13px / 16px var(--font-sans);
@@ -141,6 +141,7 @@
   max-width: 960px;
   border-radius: var(--panel-radius);
   box-shadow: var(--ds-shadow-border);
+  transition: box-shadow var(--motion-control);
   background: var(--surface);
   overflow: hidden;
 }
@@ -201,6 +202,7 @@
 .token-pill {
   margin-left: auto;
   white-space: nowrap;
+  transition: color var(--motion-control);
 }
 .token-pill abbr {
   text-decoration: none;

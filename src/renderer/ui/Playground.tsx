@@ -1,10 +1,12 @@
-import { Cross, Window } from "@nebutra/icons";
+import { Archive, Cross, LockClosed, Window } from "@nebutra/icons";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
+import { ThreadLine } from "../components/Sidebar";
 import { StudioMark } from "../components/Welcome";
 import {
   Badge,
   Button,
   Checkbox,
+  Collapse,
   Disclosure,
   IconButton,
   Input,
@@ -85,6 +87,26 @@ function Controls({ open, theme, setTheme }: Appearance & { open: () => void }) 
           ))}
           <output className="text-label-13">{clicked && `Pressed “${clicked}”`}</output>
         </div>
+      </Specimen>
+      <Specimen name="Icon sizes">
+        <div className="pg-line">
+          <Badge>
+            <LockClosed />
+            12px
+          </Badge>
+          <Button size="small" onClick={open}>
+            <Archive />
+            14px
+          </Button>
+          <IconButton label="Open example dialog" onClick={open}>
+            <Window />
+          </IconButton>
+          <span className="text-label-13">16px</span>
+        </div>
+        <p className="text-copy-13">
+          Badges use 12px. Text buttons and compact actions use 14px. Standard icon buttons use
+          16px.
+        </p>
       </Specimen>
       <Specimen name="Fields">
         <div className="pg-fields">
@@ -264,8 +286,33 @@ function Materials() {
 function Transitions({ open }: { open: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [active, setActive] = useState(false);
+  const toast = useToast();
+  const motion = (name: string) =>
+    getComputedStyle(document.documentElement).getPropertyValue(`--motion-${name}`);
   return (
     <>
+      <Specimen name="Thread actions">
+        <div className="thread-row pg-thread material-small">
+          <ThreadLine
+            title="Example conversation"
+            status={<Spinner label="Running" />}
+            aria-pressed={active}
+            onClick={() => setActive(!active)}
+            info={open}
+          />
+          <Collapse open={active}>
+            <p className="text-label-12">2 subagents</p>
+          </Collapse>
+        </div>
+        <p>
+          Hover or focus the row to reveal its info button. Click the row to show or hide the
+          subagent count.
+        </p>
+        <code>Spinner · {motion("spin")}</code>
+        <code>Crossfade · {motion("control")}</code>
+        <code>Reveal · {motion("collapse")}</code>
+      </Specimen>
       <Specimen name="Collapse">
         <div className="material-medium pg-disclosure">
           <Disclosure
@@ -276,7 +323,7 @@ function Transitions({ open }: { open: () => void }) {
             <p>Height and chevron rotation change together.</p>
           </Disclosure>
         </div>
-        <code>200 ms · cubic-bezier(0.4, 0, 0.2, 1)</code>
+        <code>{motion("collapse")}</code>
       </Specimen>
       <Specimen name="Modal">
         <div className="pg-line">
@@ -285,14 +332,20 @@ function Transitions({ open }: { open: () => void }) {
             Open dialog
           </Button>
         </div>
-        <code>300 ms · cubic-bezier(0.175, 0.885, 0.32, 1.1)</code>
+        <code>{motion("modal")}</code>
       </Specimen>
       <Specimen name="Drawer">
         <div className="pg-line">
           <Button onClick={() => setDrawer(true)}>Open drawer</Button>
         </div>
-        <code>500 ms · cubic-bezier(0.32, 0.72, 0, 1)</code>
-        <p>The backdrop fades over 300 ms.</p>
+        <code>Panel · {motion("drawer")}</code>
+        <code>Backdrop · {motion("scrim")}</code>
+      </Specimen>
+      <Specimen name="Toast">
+        <div className="pg-line">
+          <Button onClick={() => toast("Changes saved", { variant: "success" })}>Show toast</Button>
+        </div>
+        <code>{motion("toast")}</code>
       </Specimen>
       <p className="text-copy-13">These examples follow your system’s reduced motion setting.</p>
       {drawer && (

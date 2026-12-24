@@ -88,7 +88,8 @@ export type Patch = { id: string; text: string };
 export type FileRequest = { path: string };
 export type Snapshot = FileRequest & { expectedHash: string };
 export type Save = Snapshot & { patches: Patch[]; deletions: string[] };
-export type Restore = Snapshot & { threadId: string; backupId: string };
+export type BackupRequest = FileRequest & { threadId: string; backupId: string };
+export type Restore = Snapshot & BackupRequest;
 export interface Studio {
   rollouts(): Promise<{ rollouts: Rollout[] }>;
   open(request: FileRequest): Promise<Summary>;
@@ -98,6 +99,7 @@ export interface Studio {
     request: Snapshot & { label?: string },
   ): Promise<{ backup: Backup; backups: Backup[] }>;
   save(request: Save): Promise<{ summary: Summary; synced: boolean; backupPath: string }>;
+  deleteBackup(request: BackupRequest): Promise<{ backups: Backup[] }>;
   restore(request: Restore): Promise<{ summary: Summary; restored: Backup }>;
 }
 declare global {

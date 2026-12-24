@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { ensureOriginalBackup, restoreBackup } from "../../src/main/history/backups.mjs";
+import { ensureOriginalBackup, listBackups, removeBackupFiles, restoreBackup } from "../../src/main/history/backups.mjs";
 import { applyDeletions, applyPatches, parseJsonl, readRollout, safeSave } from "../../src/main/history/rollout.mjs";
 
 const { DatabaseSync } = await import("node:sqlite").catch(() => ({}));
@@ -71,6 +71,24 @@ function fixture(t) {
   const restore = () => restoreBackup({ filePath, expectedHash: read().hash, threadId: "chat", backupId: backup.id });
   return { db, read, save, id, restore, sessions, boundary };
 }
+
+indexed("deleting an indexed original removes its snapshot and leaves live history intact", t => {
+  const { db, read, save, id } = fixture(t);
+  save([{ id: id("user"), text: "kept" }]);
+  const live = read().hash;
+  const transcript = () => db.prepare("SELECT item_json FROM thread_items ORDER BY rollout_ordinal").all();
+  const rows = transcript();
+  const [original] = listBackups("chat");
+  assert.equal(original.kind, "original");
+  const snapshot = `${original.dataPath}.index.json`;
+  assert.ok(fs.existsSync(snapshot));
+  removeBackupFiles({ threadId: "chat", id: original.id });
+  assert.ok(!fs.existsSync(original.dataPath));
+  assert.ok(!fs.existsSync(snapshot));
+  assert.deepEqual(listBackups("chat"), []);
+  assert.equal(read().hash, live);
+  assert.deepEqual(transcript(), rows);
+});
 
 indexed("syncs edits and whole deletions, moves later turns by UTF-8 bytes and restores the segment", t => {
   const { db, read, save, id, restore } = fixture(t);

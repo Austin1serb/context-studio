@@ -31,3 +31,7 @@ Remove the explicit offline editing mode. Keep manual backups in Settings, full-
 ## 2026-12-23 — Appearance and editor feedback
 
 Allow light and dark overrides in Settings. Use Geist toasts for user messages instead of banners between the usage meter and editor. Show a spinner for running threads and place the sidebar control to the right of the brand, with a divider aligned to the drawer.
+
+## 2026-12-23 — Browser iteration and motion
+
+Use the browser preview during UI iteration and defer rebuilding Electron until the batch is settled. Keep transition durations, easing and icon sizing in the shared Geist system. Animate the active thread’s subagent control and the transition from timestamp or spinner to the info icon.

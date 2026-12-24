@@ -14,6 +14,10 @@ export function validRequest(input: unknown): input is Request {
   if (!record(data) || !nonEmpty(data.path) || !data.path.endsWith(".jsonl")) return false;
   if (method === "open" || method === "backups") return true;
   if (method === "entry") return nonEmpty(data.entryId);
+  if (method === "deleteBackup")
+    return (
+      nonEmpty(data.threadId) && nonEmpty(data.backupId) && /^[a-zA-Z0-9_-]+$/.test(data.backupId)
+    );
   if (!nonEmpty(data.expectedHash)) return false;
   switch (method) {
     case "createBackup":

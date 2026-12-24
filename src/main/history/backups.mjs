@@ -99,12 +99,32 @@ export function readBackup(threadId, backupId) {
   return { backup, buffer, document, rows };
 }
 
-export function removeBackupFiles(backup) {
-  if (!backup) return;
-  const metaPath = path.join(path.dirname(backup.dataPath), `${backup.id}.meta.json`);
-  try { fs.unlinkSync(backup.dataPath); } catch {}
-  if (backup.transcriptHash) try { fs.unlinkSync(backup.dataPath + ".index.json"); } catch {}
-  try { fs.unlinkSync(metaPath); } catch {}
+export function removeBackupFiles({ threadId, id }) {
+  // Derive every target here. No path supplied by the renderer or the metadata
+  // is ever passed to unlink.
+  if (!threadId || typeof id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+    throw new Error("Invalid backup identifier.");
+  }
+  const dir = threadDir(threadId);
+  const dataPath = path.join(dir, `${id}.jsonl`);
+  const metaPath = path.join(dir, `${id}.meta.json`);
+  if (!fs.lstatSync(dir, { throwIfNoEntry: false })?.isDirectory() ||
+      !fs.lstatSync(metaPath, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error("Backup unavailable. Reload the conversation to refresh the list.");
+  }
+  const backup = readMetadata(metaPath);
+  if (backup?.id !== id || backup.threadId !== threadId || backup.dataPath !== dataPath) {
+    throw new Error("Backup details do not match this version. Check the backup folder.");
+  }
+  const files = [dataPath];
+  if (backup.transcriptHash) files.push(`${dataPath}.index.json`);
+  for (const file of files) {
+    const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+    if (stat && !stat.isFile()) throw new Error("Invalid backup file. Check the backup folder.");
+  }
+  // Remove the listing last so interrupted deletions can be retried.
+  for (const file of files) fs.rmSync(file, { force: true });
+  fs.unlinkSync(metaPath);
 }
 
 export function restoreBackup({ filePath, expectedHash, threadId, backupId }) {

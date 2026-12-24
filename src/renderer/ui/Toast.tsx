@@ -149,7 +149,7 @@ function Toast({
           </div>
         ) : (
           <IconButton label="Dismiss notification" onClick={dismiss}>
-            <Cross size={16} />
+            <Cross />
           </IconButton>
         )}
       </div>

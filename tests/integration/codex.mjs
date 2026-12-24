@@ -249,7 +249,13 @@ try {
   const restored = await transcript(thread.id);
   assert.deepEqual(restored, [...items.slice(0, -1), "Follow-up"]);
   assert.equal(fs.readFileSync(parent, "utf8"), frozen);
-  console.log("PASS Shared locks, fork edit, restore and unchanged parent");
+  const remaining = await studio.deleteBackup({ path: child, threadId: thread.id, backupId });
+  assert.ok(!remaining.backups.some((version) => version.id === backupId));
+  assert.ok(remaining.backups.some((version) => version.kind === "automatic"));
+  assert.equal(fs.readFileSync(child, "utf8"), before);
+  assert.deepEqual(await transcript(thread.id), restored);
+  assert.equal(fs.readFileSync(parent, "utf8"), frozen);
+  console.log("PASS Shared locks, fork edit, restore, backup deletion and unchanged parent");
 
   // Equal byte length isolates model replay from SQLite checkpoint changes.
   const raw = fs.readFileSync(child, "utf8");

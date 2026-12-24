@@ -39,6 +39,9 @@
   --danger: var(--ds-red-900);
   --success: var(--ds-green-900);
   --warning: var(--ds-amber-900);
+  --icon-small: 12px;
+  --icon-inline: 14px;
+  --icon-control: 16px;
   --control-radius: 6px;
   --panel-radius: 12px;
   --space-1: 4px;
@@ -48,7 +51,8 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --ease: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-spin: 1s linear;
+  --motion-control: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --motion-collapse: 200ms cubic-bezier(0.4, 0, 0.2, 1);
   --motion-toast: 350ms cubic-bezier(0.25, 0.75, 0.6, 0.98);
   --motion-modal: 300ms cubic-bezier(0.175, 0.885, 0.32, 1.1);
@@ -152,7 +156,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   :root,
   [data-theme] {
-    --ease: 0s;
+    --motion-control: 0s;
     --motion-collapse: 0s;
     --motion-toast: 0s;
     --motion-modal: 0s;

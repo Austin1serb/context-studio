@@ -204,6 +204,31 @@ export function useStudio() {
   const canSave = Boolean(idle && dirty && current?.validation.ok && !current.historyError);
   const canRestore = Boolean(idle && !dirty && backups.length && !current?.historyError);
 
+  function deleteBackup(version: Backup) {
+    if (!current || busy) return;
+    const created = new Date(version.createdAt).toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "medium",
+    });
+    setConfirmation({
+      title: version.kind === "original" ? "Delete the original backup?" : "Delete this backup?",
+      description: `The version from ${created} will be permanently deleted. Your current conversation and other backups won’t change.`,
+      action: "Delete backup",
+      close: () => setConfirmation(null),
+      accept: () =>
+        void run(async () => {
+          const result = await window.studio.deleteBackup({
+            path: current.path,
+            threadId: current.meta.threadId,
+            backupId: version.id,
+          });
+          backupRequest.current++;
+          setBackups(result.backups);
+          notify("Backup deleted", { variant: "success" });
+        }),
+    });
+  }
+
   function restore(backupId: string) {
     if (!current || !canRestore || !backupId) return;
     setConfirmation({
@@ -253,6 +278,6 @@ export function useStudio() {
     canRestore,
     backups,
     draft,
-    actions: { open, backup, restore, save, edit, toggleDeletion, fail },
+    actions: { open, backup, deleteBackup, restore, save, edit, toggleDeletion, fail },
   };
 }

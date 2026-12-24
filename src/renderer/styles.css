@@ -137,6 +137,7 @@
 .thread-row {
   border-radius: 8px;
   margin-top: 2px;
+  transition: background-color var(--motion-control);
 }
 .thread-row:has(.rollout-item[aria-current]),
 .subagent-row .rollout-item[aria-current] {
@@ -149,7 +150,7 @@
   padding: 10px;
   font-size: 14px;
   border-radius: 8px;
-  transition: background-color var(--ease);
+  transition: background-color var(--motion-control);
 }
 :where(.thread-line:hover) .rollout-item:where(:not([aria-current])),
 :where(.subagent-toggle):hover {
@@ -166,6 +167,7 @@
   position: relative;
 }
 .thread-details {
+  --icon-size: var(--icon-inline);
   --control-height: 26px;
   position: absolute;
   right: 6px;
@@ -181,18 +183,11 @@
   flex: none;
   font-variant-numeric: tabular-nums;
   font-size: 11px;
-  opacity: 0;
-}
-@media (hover: hover) {
-  .thread-line:not(:hover, :has(:focus-visible)) .thread-info {
-    opacity: 1;
-  }
-  .thread-line:not(:hover, :has(:focus-visible)) .thread-details {
-    opacity: 0;
-    pointer-events: none;
-  }
 }
 @media (hover: none) {
+  .thread-info {
+    opacity: 0;
+  }
   .thread-info:has(.ui-spinner) {
     opacity: 1;
     margin-right: 26px;
@@ -205,7 +200,16 @@
   color: var(--muted);
   padding: 4px 8px;
   border-radius: 6px;
-  margin: -4px 0 4px 2px;
+  margin: 0 0 4px 2px;
+  transition:
+    background-color var(--motion-control),
+    color var(--motion-control);
+}
+.subagent-toggle:focus-visible {
+  outline-offset: -2px;
+}
+.subagent-toggle:hover {
+  color: var(--fg);
 }
 .subagent-toggle svg {
   display: block;
@@ -215,21 +219,7 @@
 :where(.subagent-toggle)[aria-expanded="true"] svg {
   transform: rotate(90deg);
 }
-.subagent-fold {
-  display: grid;
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transition:
-    grid-template-rows var(--motion-collapse),
-    opacity var(--ease);
-}
-.subagent-fold[inert] {
-  grid-template-rows: 0fr;
-  opacity: 0;
-}
 .subagent-list {
-  overflow: hidden;
-  min-height: 0;
   margin-left: 14px;
   padding-left: 5px;
   border-left: 1px solid var(--border);
@@ -456,7 +446,25 @@
 }
 .versions li {
   border-top: 1px solid var(--border);
+  gap: var(--space-3);
   padding: 16px 0;
+  transition: opacity var(--motion-control);
+}
+@starting-style {
+  .versions li {
+    opacity: 0;
+  }
+}
+.versions .version-actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-left: auto;
+}
+.version-actions .ui-icon:enabled:hover {
+  color: var(--danger);
+  background: var(--ds-red-100);
 }
 .versions strong {
   color: var(--fg);

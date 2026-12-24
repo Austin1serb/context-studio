@@ -1,4 +1,4 @@
-import { Archive, ArrowLeft, ClockRewind, Copy, Cross } from "@nebutra/icons";
+import { Archive, ArrowLeft, ClockRewind, Copy, Cross, Trash } from "@nebutra/icons";
 import { useEffect, useRef, useState } from "react";
 import type { Backup, Rollout, Summary } from "../../shared/studio";
 import { Button, IconButton, Modal } from "../ui/controls";
@@ -106,6 +106,8 @@ interface SettingsProps {
   idle: boolean;
   dirty: boolean;
   backup: () => void;
+  deleteBackup: (version: Backup) => void;
+  busy: boolean;
   backups: Backup[];
   restore: (id: string) => void;
   canRestore: boolean;
@@ -118,6 +120,8 @@ export function Settings({
   idle,
   dirty,
   backup,
+  deleteBackup,
+  busy,
   backups,
   restore,
   canRestore,
@@ -174,14 +178,24 @@ export function Settings({
                         <strong>{labels[version.kind]}</strong>
                         <p className="text-copy-13">{dates.format(new Date(version.createdAt))}</p>
                       </div>
-                      <Button
-                        size="small"
-                        id={index === 0 ? "restoreButton" : undefined}
-                        disabled={!canRestore}
-                        onClick={() => restore(version.id)}
-                      >
-                        Restore
-                      </Button>
+                      <div className="version-actions">
+                        <Button
+                          size="small"
+                          id={index === 0 ? "restoreButton" : undefined}
+                          disabled={!canRestore}
+                          onClick={() => restore(version.id)}
+                        >
+                          Restore
+                        </Button>
+                        <IconButton
+                          label={`Delete ${labels[version.kind].toLowerCase()} from ${dates.format(new Date(version.createdAt))}`}
+                          title="Delete backup"
+                          disabled={busy}
+                          onClick={() => deleteBackup(version)}
+                        >
+                          <Trash />
+                        </IconButton>
+                      </div>
                     </li>
                   ))}
                 </ul>

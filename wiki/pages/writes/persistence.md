@@ -24,6 +24,8 @@ For an indexed chat, Save and Restore change the current rollout JSONL and that 
 
 Both React hosts use `createVersion` before a save or restore. The first version is the original, then automatic versions retain intermediate states. Manual backups are available in Settings. `ensureOriginalBackup` keeps the first original per session path. Indexed backups include a hashed `.index.json` sidecar containing just this segment's items and turns. Indexed restore refuses older file-only backups, so the first synced save keeps a restorable version alongside any older original. Calling `safeSave` directly without that writer creates a sibling file backup instead.
 
+Settings can permanently delete one original, manual or automatic version after confirmation. The worker verifies the session and thread. `removeBackupFiles` derives filenames from the configured backup directory and validated ID, checks metadata and rejects redirected paths. It removes the JSONL and any indexed snapshot before the metadata so a failed deletion can be retried. Deleting a version does not edit the session or its live SQLite rows. After deleting the original, the next save or restore can establish a new original from the then-current segment.
+
 [readBackup](../../../src/main/history/backups.mjs) resolves a version from metadata and checks directory containment, length, digest, structure and thread ID. Restore checks the target hash and idle state, requires matching history mode and base, validates the shared prefix and creates a version of the current file before replacement.
 
 ## Replacement

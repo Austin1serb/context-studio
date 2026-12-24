@@ -42,6 +42,9 @@
 .pg-tabs > button {
   height: 44px;
   color: var(--muted);
+  transition:
+    color var(--motion-control),
+    box-shadow var(--motion-control);
 }
 .pg-tabs > button:focus-visible {
   outline-offset: -2px;
@@ -185,6 +188,15 @@
   }
 }
 
+.pg-thread {
+  width: min(100%, var(--sidebar-width));
+}
+.pg-thread:has([aria-pressed="true"]) {
+  background: var(--selected);
+}
+.pg-thread p {
+  padding: 4px 10px 10px;
+}
 .pg-disclosure {
   width: min(420px, 100%);
   overflow: hidden;

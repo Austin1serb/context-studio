@@ -1,7 +1,7 @@
 import { ChevronRight, GitBranch, Information } from "@nebutra/icons";
-import { useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import type { Rollout, Summary } from "../../shared/studio";
-import { IconButton, SearchInput, Spinner } from "../ui/controls";
+import { Collapse, IconButton, SearchInput, Spinner } from "../ui/controls";
 import { ConversationInfo } from "./Details";
 
 interface SidebarProps {
@@ -63,31 +63,46 @@ function Thread({
       </div>
     );
   }
-  const title = item.title || "Untitled thread";
   return (
-    <div className="thread-line">
-      <button
-        type="button"
-        className="rollout-item"
-        aria-current={item.path === active ? "page" : undefined}
-        data-path={item.path}
-        disabled={busy}
-        onClick={() => open(item)}
-        title={title}
-      >
-        {(child || item.isFork) && <GitBranch size={14} />}
+    <ThreadLine
+      title={item.title || "Untitled thread"}
+      aria-current={item.path === active ? "page" : undefined}
+      data-path={item.path}
+      disabled={busy}
+      onClick={() => open(item)}
+      info={() => info(item)}
+      branch={child || item.isFork}
+      status={item.status.idle ? elapsed(item.mtimeMs) : <Spinner label="Running" />}
+    />
+  );
+}
+
+export function ThreadLine({
+  title,
+  branch,
+  status,
+  info,
+  ...props
+}: ComponentProps<"button"> & {
+  title: string;
+  branch?: boolean;
+  status: ReactNode;
+  info: () => void;
+}) {
+  return (
+    <div className="thread-line ui-swap">
+      <button type="button" className="rollout-item" title={title} {...props}>
+        {branch && <GitBranch size={14} />}
         <span className="title">{title}</span>
-        <span className="thread-info text-label-12">
-          {item.status.idle ? elapsed(item.mtimeMs) : <Spinner label="Running" />}
-        </span>
+        <span className="thread-info text-label-12 ui-swap-rest">{status}</span>
       </button>
       <IconButton
         label={`Conversation info for ${title}`}
         title="Conversation info"
-        className="thread-details"
-        onClick={() => info(item)}
+        className="thread-details ui-swap-action"
+        onClick={info}
       >
-        <Information size={14} />
+        <Information />
       </IconButton>
     </div>
   );
@@ -155,7 +170,8 @@ export function Sidebar({ items, unavailable, current, open, busy }: SidebarProp
           groups.map(({ root, subagents }, index) => {
             const id = root.threadId ?? root.path;
             const childActive = subagents.some((item) => item.path === active);
-            const showSubagents = subagents.length > 0 && (root.path === active || childActive);
+            const showSubagents = root.path === active || childActive;
+            const listId = `subagents-${index}`;
             const visible =
               expanded.get(id) ??
               (childActive || Boolean(query && subagents.some((item) => matches(item, query))));
@@ -167,22 +183,25 @@ export function Sidebar({ items, unavailable, current, open, busy }: SidebarProp
                 )}
                 <div className="thread-row">
                   <Thread item={root} {...threadProps} />
-                  {showSubagents && (
-                    <button
-                      type="button"
-                      className="subagent-toggle"
-                      data-parent={id}
-                      aria-expanded={visible}
-                      aria-label={`${visible ? "Collapse" : "Expand"} ${description}`}
-                      onClick={() => setExpanded(new Map(expanded).set(id, !visible))}
-                    >
-                      <ChevronRight size={14} aria-hidden="true" />
-                      <span>{description}</span>
-                    </button>
+                  {subagents.length > 0 && (
+                    <Collapse open={showSubagents}>
+                      <button
+                        type="button"
+                        className="subagent-toggle"
+                        data-parent={id}
+                        aria-controls={listId}
+                        aria-expanded={visible}
+                        aria-label={`${visible ? "Collapse" : "Expand"} ${description}`}
+                        onClick={() => setExpanded(new Map(expanded).set(id, !visible))}
+                      >
+                        <ChevronRight size={14} aria-hidden="true" />
+                        <span>{description}</span>
+                      </button>
+                    </Collapse>
                   )}
                 </div>
-                {showSubagents && (
-                  <div className="subagent-fold" inert={!visible} aria-hidden={!visible}>
+                {subagents.length > 0 && (
+                  <Collapse id={listId} open={showSubagents && visible}>
                     <div className="subagent-list">
                       {subagents
                         .filter((child) => !query || matches(child, query) || matches(root, query))
@@ -192,7 +211,7 @@ export function Sidebar({ items, unavailable, current, open, busy }: SidebarProp
                           </div>
                         ))}
                     </div>
-                  </div>
+                  </Collapse>
                 )}
               </div>
             );

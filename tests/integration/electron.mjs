@@ -73,6 +73,7 @@ export async function startElectron(env, file) {
       open: (args) => page.evaluate((payload) => window.studio.open(payload), args),
       save: (args) => page.evaluate((payload) => window.studio.save(payload), args),
       backups: (args) => page.evaluate((payload) => window.studio.backups(payload), args),
+      deleteBackup: (args) => page.evaluate((payload) => window.studio.deleteBackup(payload), args),
       restore: (args) => page.evaluate((payload) => window.studio.restore(payload), args),
       close: () => app.close(),
     };

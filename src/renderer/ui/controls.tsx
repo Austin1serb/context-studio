@@ -97,7 +97,7 @@ export function SearchInput({
             ref.current?.focus();
           }}
         >
-          <Cross size={14} />
+          <Cross />
         </IconButton>
       ) : (
         shortcut && <kbd>{shortcut}</kbd>
@@ -212,6 +212,22 @@ export function EmptyState({
   );
 }
 
+export function Collapse({
+  open,
+  id,
+  children,
+}: {
+  open: boolean;
+  id?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div id={id} className="ui-disclosure-body" inert={!open} aria-hidden={!open}>
+      <div>{children}</div>
+    </div>
+  );
+}
+
 export function Disclosure({
   open,
   toggle,
@@ -243,14 +259,14 @@ export function Disclosure({
             toggle();
           }}
         >
-          {chevron && <ChevronRight size={15} aria-hidden="true" className="ui-chevron" />}
+          {chevron && <ChevronRight size={16} aria-hidden="true" className="ui-chevron" />}
           {summary}
         </button>
         {actions}
       </div>
-      <div id={id} className="ui-disclosure-body" inert={!open} aria-hidden={!open}>
-        <div>{(visited || open) && children}</div>
-      </div>
+      <Collapse id={id} open={open}>
+        {(visited || open) && children}
+      </Collapse>
     </>
   );
 }

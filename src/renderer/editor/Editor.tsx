@@ -153,7 +153,7 @@ function EntryCard({
             <span className="entry-identity">
               <span className="entry-role">
                 <span className="role-symbol" data-role={entry.role}>
-                  <RoleIcon size={15} />
+                  <RoleIcon size={16} />
                 </span>
                 {title}
               </span>
@@ -182,7 +182,7 @@ function EntryCard({
                   disabled={busy}
                   onClick={() => edit(entry, entry.text)}
                 >
-                  <RefreshCounterClockwise size={15} />
+                  <RefreshCounterClockwise />
                 </IconButton>
               )}
               {entry.deletable && (
@@ -192,7 +192,7 @@ function EntryCard({
                   disabled={busy}
                   onClick={() => toggleDeletion(entry)}
                 >
-                  {deleted ? <ClockRewind size={15} /> : <Trash size={15} />}
+                  {deleted ? <ClockRewind /> : <Trash />}
                 </IconButton>
               )}
             </div>
@@ -245,7 +245,7 @@ function EntryCard({
           <>
             <div className="locked-text">{text}</div>
             <div className="lock-note">
-              <LockClosed size={13} />{" "}
+              <LockClosed size={12} />{" "}
               {deleted
                 ? "Undo deletion to keep this entry."
                 : entry.lockedReason || "This record is read-only."}

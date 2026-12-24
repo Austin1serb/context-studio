@@ -54,6 +54,14 @@ function run({ method, data }: Request) {
       return { backups: listBackups(readRollout(filePath).summary.meta.threadId) };
     case "createBackup":
       return manualBackup(filePath, data);
+    case "deleteBackup": {
+      // This only affects stored versions. Live history and drafts can keep changing.
+      const threadId = readRollout(filePath).summary.meta.threadId;
+      if (!threadId || threadId !== data.threadId)
+        throw new Error("The selected conversation changed. Reload before deleting a backup.");
+      removeBackupFiles({ threadId, id: data.backupId });
+      return { backups: listBackups(threadId) };
+    }
     case "save": {
       checkStudioWrite();
       const result = save({

@@ -57,7 +57,7 @@ async function launch() {
       throw new Error("Untrusted sender");
     }
     if (!validRequest(request)) throw new Error("Invalid arguments");
-    const writing = ["save", "restore", "createBackup"].includes(request.method);
+    const writing = ["save", "restore", "createBackup", "deleteBackup"].includes(request.method);
     if (writing) writes++;
     try {
       return await run(request);

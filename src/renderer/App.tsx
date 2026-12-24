@@ -158,7 +158,7 @@ export function App() {
             label="Toggle threads"
             onClick={() => (narrow ? setDrawer(true) : setHidden(!hidden))}
           >
-            <SidebarLeft size={18} />
+            <SidebarLeft />
           </IconButton>
         </div>
         {current && (
@@ -178,7 +178,7 @@ export function App() {
               disabled={busy}
               onClick={reload}
             >
-              <RefreshClockwise size={16} />
+              <RefreshClockwise />
             </IconButton>
             <Button
               id="saveButton"
@@ -189,7 +189,7 @@ export function App() {
               onClick={actions.save}
               title={issue ?? "Save changes (⌘S)"}
             >
-              <FloppyDisk size={14} />
+              <FloppyDisk />
               <span>Save</span>
             </Button>
           </div>
@@ -230,6 +230,8 @@ export function App() {
           backups={backups}
           canRestore={canRestore}
           backup={actions.backup}
+          deleteBackup={actions.deleteBackup}
+          busy={busy}
           restore={actions.restore}
           theme={theme}
           setTheme={setTheme}

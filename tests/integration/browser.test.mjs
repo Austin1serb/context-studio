@@ -63,6 +63,29 @@ test("the React browser preview uses the desktop history worker", async (t) => {
     assert.equal(fs.readFileSync(file, "utf8"), original);
   });
 
+  await t.test(
+    "deletion checks the session, version and stored paths before removing anything",
+    async () => {
+      const [manual] = (await studio.backups(request)).backups;
+      const selection = { ...request, threadId: opened.meta.threadId, backupId: manual.id };
+      const remove = (overrides = {}) => studio.deleteBackup({ ...selection, ...overrides });
+      await assert.rejects(remove({ threadId: "another" }), /conversation changed/i);
+      await assert.rejects(remove({ backupId: "../sample" }), /invalid arguments/i);
+      await assert.rejects(remove({ backupId: "missing" }), /unavailable/i);
+      const meta = path.join(path.dirname(manual.dataPath), `${manual.id}.meta.json`);
+      fs.writeFileSync(meta, JSON.stringify({ ...manual, dataPath: file }));
+      await assert.rejects(remove(), /do not match/i);
+      fs.writeFileSync(meta, JSON.stringify(manual));
+      assert.equal(fs.readFileSync(file, "utf8"), original);
+      assert.equal(fs.readFileSync(manual.dataPath, "utf8"), original);
+      const result = await remove();
+      assert.deepEqual(result.backups, []);
+      assert.ok(!fs.existsSync(meta));
+      assert.ok(!fs.existsSync(manual.dataPath));
+      await assert.rejects(remove(), /unavailable/i);
+    },
+  );
+
   await t.test("versioned edits reject stale writes and restore the original", async () => {
     const edit = { ...snapshot, patches: [{ id: output.id, text: "Short" }], deletions: [] };
     const { summary } = await studio.save(edit);
@@ -77,8 +100,17 @@ test("the React browser preview uses the desktop history worker", async (t) => {
       backupId,
     });
     assert.equal(fs.readFileSync(file, "utf8"), original);
-    assert.ok(
-      (await studio.backups(request)).backups.some((backup) => backup.kind === "automatic"),
+    const versions = (await studio.backups(request)).backups;
+    const automatic = versions.find((version) => version.kind === "automatic");
+    const result = await studio.deleteBackup({
+      ...request,
+      threadId: opened.meta.threadId,
+      backupId: automatic.id,
+    });
+    assert.deepEqual(
+      result.backups.map((version) => version.id),
+      [backupId],
     );
+    assert.equal(fs.readFileSync(file, "utf8"), original);
   });
 });
