@@ -243,7 +243,7 @@ function buildEntries(document) {
         inActiveContext: afterCompaction,
         contextScope: afterCompaction ? "post-compact" : "pre-compact",
         deletable: afterCompaction && turnComplete, deleteLineIndices: [record.index],
-        lockedReason: !afterCompaction ? "Reasoning before the last compaction is retained" : !turnComplete ? "Reasoning belongs to an incomplete turn" : "Encrypted reasoning can only be removed as a whole",
+        lockedReason: !afterCompaction ? "Reasoning before the last compaction is retained" : !turnComplete ? "Reasoning belongs to an incomplete turn" : "Reasoning can only be removed as a whole",
         archived: !afterCompaction, sourceLabel: afterCompaction ? "Since compaction" : "Before compaction", sortIndex: record.index * 100000,
       });
     }
@@ -532,7 +532,7 @@ function buildReplacementHistoryEntries(document, lineIndex, history) {
         text, originalText: text, tokens: approxTokens(summary) + Math.ceil(encryptedBytes / 4),
         editable: false, deletable: true, deleteLineIndices: raw.deleteLineIndices, deleteHistoryIndices: [historyIndex],
         desktopDisplaySync: displaySyncState(raw.matchCount),
-        lockedReason: "Compacted encrypted reasoning can only be removed as a whole",
+        lockedReason: "Compacted reasoning can only be removed as a whole",
         inActiveContext: true, contextScope: "compact", archived: false, sourceLabel: "Compacted",
       });
     }
@@ -1014,11 +1014,14 @@ function activityEntry(item, activity, tokens, lineIndex, historyIndex) {
   };
 }
 
-export function mediaForEntry(document, entry) {
+function sourceItem(document, entry) {
   const payload = payloadOf(document.records[entry.lineIndex]);
-  const item = entry.container === "replacement_history"
+  return entry.container === "replacement_history"
     ? payload?.replacement_history?.[entry.historyIndex] : payload;
-  return entryMedia(entry, item);
+}
+
+export function mediaForEntry(document, entry) {
+  return entryMedia(entry, sourceItem(document, entry));
 }
 
 function displayEntries(document, actions) {
@@ -1052,8 +1055,13 @@ function displayEntries(document, actions) {
   });
   const visible = actions.length ? entries.concat(actions).sort(byPosition) : entries;
   for (const entry of visible) {
+    const item = sourceItem(document, entry);
+    // A readable summary can coexist with encrypted state. Only expose its presence.
+    if (typeof item?.encrypted_content === "string" && item.encrypted_content.length > 0) {
+      entry.hasEncryptedContent = true;
+    }
     if (entry.kind !== "message-part" && !entry.structuredOutput && entry.kind !== "tool-activity") continue;
-    const media = mediaForEntry(document, entry);
+    const media = entryMedia(entry, item);
     if (media) {
       entry.imageCount = media.parts.length;
       entry.text = media.text;

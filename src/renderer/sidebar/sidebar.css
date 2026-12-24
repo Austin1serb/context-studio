@@ -42,6 +42,29 @@
   }
 }
 
+.subagent-row {
+  --connector: 1px solid var(--ds-gray-500);
+
+  &::before {
+    content: "";
+    box-sizing: content-box;
+    height: 50%;
+    border-bottom: var(--connector);
+  }
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-left: var(--connector);
+  }
+
+  &:last-child::before {
+    border-left: var(--connector);
+    border-bottom-left-radius: var(--control-radius);
+  }
+}
+
 .thread-line {
   --details-size: 26px;
 

@@ -29,13 +29,43 @@ const statuses = [
 ] as const;
 
 const sampleEntries = [
-  { role: "user", kind: "message", tokens: 6, text: "Check the release notes." },
-  { role: "reasoning", kind: "reasoning", tokens: 8, text: "Checking the list of changes." },
-  { role: "tool", kind: "tool-output", toolActivity: "read", tokens: 5, text: "Read CHANGELOG.md" },
-  { role: "assistant", kind: "message", tokens: 7, text: "The notes are up to date." },
+  {
+    role: "user",
+    kind: "message",
+    editable: true,
+    imageCount: 2,
+    tokens: 348,
+    text: "Check the release notes against these screenshots.",
+  },
+  {
+    role: "reasoning",
+    kind: "reasoning",
+    editable: false,
+    hasEncryptedContent: true,
+    tokens: 1240,
+    text: "Checking the list of changes.",
+  },
+  {
+    role: "tool",
+    kind: "tool-activity",
+    toolActivity: "generate_image",
+    editable: false,
+    imageCount: 1,
+    hasEncryptedContent: true,
+    tokens: 1844,
+    text: "Generated a release illustration.",
+  },
+  {
+    role: "assistant",
+    kind: "message",
+    editable: true,
+    tokens: 7,
+    text: "The notes are up to date.",
+  },
   {
     role: "summary",
     kind: "compaction-summary",
+    editable: false,
     tokens: 8,
     text: "The release notes were reviewed.",
   },

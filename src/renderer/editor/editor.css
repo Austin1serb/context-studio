@@ -162,6 +162,10 @@
 }
 
 .entry-card {
+  & > .ui-disclosure-head .ui-disclosure-trigger {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
   & .role-symbol {
     color: var(--muted);
     transition: color var(--motion-control);

@@ -23,7 +23,7 @@ If the database is unavailable or the scan finds no unique match, keep the disco
 ## Three independent relationships
 
 - Spawn edges or source metadata identify the parent for sidebar grouping. Children nest only when their parent is present in the current list. Show the subagent toggle when the parent or a child is selected.
-- `forked_from_id` identifies a fork for the sidebar. The editor can open existing forks. Fork creation belongs to Codex.
+- `forked_from_id` identifies a fork. The sidebar shows the fork icon only when `isSubagent` is false. [Thread groups](../../../src/renderer/sidebar/thread-group.tsx) connect nested subagents with lines that end at the last visible child after filtering. Fork creation belongs to Codex.
 - `history_base` identifies a [physical segment](shared-history.md). After a revert its ID can differ from the conversation ID even within one thread. The inherited-history hint compares header IDs and cannot establish that another conversation owns the referenced file.
 
 `scanLifecycle` caches file summaries by size and modification time. It scans backward for the last lifecycle event. The editor reparses the complete file on open. The sidebar shows a rotating ring during active turns. An idle indicator alone cannot authorize a save.

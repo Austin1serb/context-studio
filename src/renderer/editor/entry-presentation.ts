@@ -5,7 +5,14 @@ import { toolPresentation } from "./tool-presentation";
 
 export type EntryLabel = Pick<
   Entry,
-  "role" | "kind" | "toolActivity" | "toolName" | "lockedReason"
+  | "role"
+  | "kind"
+  | "toolActivity"
+  | "toolName"
+  | "lockedReason"
+  | "imageCount"
+  | "hasEncryptedContent"
+  | "editable"
 >;
 
 export function entrySymbol(entry: EntryLabel): { Icon: typeof Code; label: string; tone?: Tone } {

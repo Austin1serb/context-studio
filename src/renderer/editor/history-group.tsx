@@ -4,7 +4,8 @@ import type { Entry } from "../../shared/studio";
 import { Badge, Disclosure } from "../ui/controls";
 import { fmtNumber } from "./budget";
 import { EntryList } from "./entry-list";
-import { SummaryLabel, TokenCount } from "./entry-summary";
+import { EntryStats } from "./entry-stats";
+import { SummaryLabel } from "./entry-summary";
 import type { HistoryGroup as Group } from "./timeline";
 
 function HistorySummary({ group }: { group: Group }) {
@@ -32,7 +33,7 @@ function HistorySummary({ group }: { group: Group }) {
           </Badge>
         )}
       </SummaryLabel>
-      <TokenCount tokens={group.tokens} title="Estimated tokens in the entire group" />
+      <EntryStats tokens={group.tokens} title="Estimated tokens in the entire group" />
     </>
   );
 }

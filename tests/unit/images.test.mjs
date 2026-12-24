@@ -45,6 +45,7 @@ for (const compacted of [false, true]) {
     assert.doesNotMatch(JSON.stringify(ui), /base64|PRIVATE|missing\.png/);
     const [message, tool, generated] = ui.entries;
     assert.deepEqual(ui.entries.map(e => e.imageCount), [1, 3, 1]);
+    assert.deepEqual(ui.entries.map(e => Boolean(e.hasEncryptedContent)), [false, false, true]);
     assert.deepEqual(ui.entries.map(e => e.tokens), [231, 4 + 231 + 2 * 1844, 1845]);
     assert.equal(ui.contextStats.activeVisibleTokens, 231 + 3 + tool.tokens + 1845);
     assert.equal(tool.text, "One tool result");

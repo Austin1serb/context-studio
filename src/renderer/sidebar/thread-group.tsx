@@ -28,7 +28,7 @@ export function ThreadGroup({
   return (
     <div className="thread-group">
       {dateLabel && (
-        <h3 className="thread-date text-label-12 px-2.5 pb-1 text-muted">{dateLabel}</h3>
+        <h3 className="thread-date text-label-12 px-2.5 pb-1 text-muted/80">{dateLabel}</h3>
       )}
       <div className="thread-row">
         <Thread item={root} {...actions} />
@@ -51,13 +51,14 @@ export function ThreadGroup({
       </div>
       {subagents.length > 0 && (
         <Collapse id={listId} open={showSubagents && visible}>
-          <div className="ml-3.5 border-l border-line pl-1.25">
-            {visibleSubagents.map((child) => (
-              <div key={child.path} className="subagent-row">
-                <Thread item={child} child {...actions} />
-              </div>
-            ))}
-          </div>
+          {visibleSubagents.map((child) => (
+            <div
+              key={child.path}
+              className="subagent-row relative ml-4 grid grid-cols-[12px_minmax(0,1fr)]"
+            >
+              <Thread item={child} {...actions} />
+            </div>
+          ))}
         </Collapse>
       )}
     </div>

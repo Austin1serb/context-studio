@@ -18,14 +18,7 @@ function elapsed(ms: number) {
   return `${Math.floor(minutes / 1440)}d`;
 }
 
-export function Thread({
-  item,
-  child,
-  active,
-  open,
-  busy,
-  info,
-}: ThreadActions & { item: Rollout; child?: boolean }) {
+export function Thread({ item, active, open, busy, info }: ThreadActions & { item: Rollout }) {
   if (item.error) {
     return <div className="text-button-14 px-2.5 py-2 text-muted">Unable to read thread</div>;
   }
@@ -37,7 +30,7 @@ export function Thread({
       disabled={busy}
       onClick={() => open(item)}
       info={() => info(item)}
-      branch={child || item.isFork}
+      branch={item.isFork && !item.isSubagent}
       status={item.status.idle ? elapsed(item.mtimeMs) : <Spinner label="Running" />}
     />
   );

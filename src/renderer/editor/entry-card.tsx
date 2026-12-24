@@ -1,4 +1,4 @@
-import { ClockRewind, LockClosed, RefreshCounterClockwise, Trash } from "@nebutra/icons";
+import { ClockRewind, RefreshCounterClockwise, Trash } from "@nebutra/icons";
 import { useRef } from "react";
 import type { Entry, EntryDetail } from "../../shared/studio";
 import { Disclosure, IconButton } from "../ui/controls";
@@ -65,11 +65,6 @@ export function EntryCard({
         }
         actions={
           <div className="mr-2 flex min-w-(--actions-width) flex-none items-center justify-end gap-1 text-muted">
-            {!entry.editable && !entry.deletable && !lock && (
-              <IconButton label="Read-only" disabled>
-                <LockClosed className="text-warning" />
-              </IconButton>
-            )}
             {changed && (
               <IconButton
                 label="Reset text"

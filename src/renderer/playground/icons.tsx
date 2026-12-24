@@ -1,10 +1,11 @@
 import * as icons from "@nebutra/icons";
 import { memo, type ReactNode, useRef, useState } from "react";
 import { SearchInput } from "../ui/controls";
+import { PencilOff } from "../ui/custom-icons";
 import { useToast } from "../ui/toast";
 
 const collator = new Intl.Collator("en", { numeric: true });
-const catalog = Object.entries(icons).sort(([a], [b]) => collator.compare(a, b));
+const catalog = Object.entries({ ...icons, PencilOff }).sort(([a], [b]) => collator.compare(a, b));
 
 function iconLabel(name: string) {
   const [first, ...words] = name.split(/(?=[A-Z])/);

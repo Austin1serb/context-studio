@@ -41,6 +41,7 @@ export interface Entry {
   turnId?: string;
   contentPartCount?: number;
   imageCount?: number;
+  hasEncryptedContent?: boolean;
   lockedReason?: string;
   sharedLocked?: boolean;
   sharedDeleteLocked?: boolean;

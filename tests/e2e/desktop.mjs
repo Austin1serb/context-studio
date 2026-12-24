@@ -52,6 +52,8 @@ function seed() {
         replacement_history: [
           message("developer", "Protected context"),
           message("user", "Compacted prompt"),
+          { type: "reasoning", summary: [], encrypted_content: "fixture state" },
+          { type: "image_generation_call", result: "fixture", encrypted_content: "fixture state" },
         ],
       },
     },
@@ -287,11 +289,19 @@ async function exercise(app, lines) {
   await toggles.first().waitFor();
   const compact = page.getByRole("button", { name: /^Compacted context/ });
   assert.equal(await compact.getAttribute("aria-expanded"), "false");
-  assert.match(await compact.innerText(), /2 entries/);
+  assert.match(await compact.innerText(), /4 entries/);
   assert.equal(await toggles.count(), 1);
   await page.getByRole("heading", { name: "Current activity" }).waitFor();
   await compact.press("Enter");
-  await toggles.nth(2).waitFor();
+  const reasoning = page.locator('[data-kind="reasoning"] .entry-stats');
+  await reasoning.getByRole("img", { name: "Contains encrypted content" }).waitFor();
+  assert.equal(await toggles.count(), 5);
+  assert.equal(await reasoning.getByRole("img").count(), 1);
+  const generated = page.locator('[data-kind="tool-activity"] .entry-stats');
+  assert.ok(await generated.getByRole("img", { name: "1 image" }).isVisible());
+  assert.ok(await generated.getByRole("img", { name: "Contains encrypted content" }).isVisible());
+  assert.equal(await generated.getByRole("img").count(), 2);
+  assert.equal(await toggles.getByRole("img", { name: "Editable text" }).count(), 2);
   assert.equal(await page.locator('.entry-card [aria-expanded="true"]').count(), 0);
   assert.equal(await page.locator(".entry-card textarea,.entry-card .locked-text").count(), 0);
   assert.equal(await toggles.locator(".ui-chevron").count(), 0);
@@ -313,6 +323,8 @@ async function exercise(app, lines) {
   assert.match(await page.locator(".token-pill").first().textContent(), /^[\d,]+t$/);
   assert.equal(await toggles.first().getAttribute("aria-expanded"), "false");
   const card = page.locator(".entry-card").first();
+  const pencil = card.getByRole("img", { name: "Editable text" });
+  assert.ok(await pencil.isVisible());
   const symbol = card.locator(".role-symbol");
   assert.equal(
     await symbol.evaluate((icon) => getComputedStyle(icon).backgroundColor),
@@ -321,10 +333,12 @@ async function exercise(app, lines) {
   await card.hover();
   await card.getByRole("button", { name: "Delete entry" }).click();
   await card.getByText("Pending deletion", { exact: true }).waitFor();
+  assert.equal(await pencil.count(), 0);
   assert.match(await card.locator(".token-pill").innerText(), /^[\d,]+t$/);
   assert.equal(await toggles.first().getAttribute("aria-expanded"), "false");
   await card.getByRole("button", { name: "Undo deletion" }).click();
   assert.equal(await card.getByText("Pending deletion", { exact: true }).count(), 0);
+  assert.ok(await pencil.isVisible());
   await toggles.first().press("Enter");
   assert.equal(await first.inputValue(), "Message 0");
   await page.click("#toggleThreads");
