@@ -18,7 +18,7 @@ test("original images use 32-pixel patches and other images use the Codex fallba
   assert.equal(imageTokens({ ...image, image_url: "data:image/png;base64,bad" }), 1844);
   assert.equal(imageTokens({ type: "input_image", file_id: "opaque", detail: "original" }), 10000);
   const large = await sharp({ create: { width: 3201, height: 3201, channels: 3, background: "black" } }).png().toBuffer();
-  assert.equal(imageTokens({ ...image, image_url: "data:image/png;base64," + large.toString("base64") }), 10000);
+  assert.equal(imageTokens({ ...image, image_url: `data:image/png;base64,${large.toString("base64")}` }), 10000);
   assert.equal(toolOutputTokens({ content_items: [image, { type: "input_text", text: "note" }] }), 232);
 });
 
@@ -38,7 +38,7 @@ for (const compacted of [false, true]) {
       ? [{ type: "compacted", payload: { replacement_history: items } }]
       : items.map(payload => ({ type: "response_item", payload }));
     records.unshift({ type: "session_meta", payload: { id: "images" } });
-    const source = records.map(record => JSON.stringify(record)).join("\n") + "\n";
+    const source = `${records.map(record => JSON.stringify(record)).join("\n")}\n`;
     const document = parseJsonl(Buffer.from(source));
     const summary = documentSummary(document);
     const ui = studioSummary(summary);

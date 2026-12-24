@@ -14,7 +14,7 @@ const messages: Record<string, string> = {
 };
 function validationLabel(doc: Summary) {
   if (doc.stale) return "History changed. Reload to continue.";
-  if (doc.historyError) return "Read-only. " + doc.historyError;
+  if (doc.historyError) return `Read-only. ${doc.historyError}`;
   if (doc.validation.ok) return null;
   const issues = doc.validation.issues.filter((issue) => issue.severity === "error");
   return (

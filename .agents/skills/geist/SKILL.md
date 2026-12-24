@@ -22,6 +22,7 @@ Work in [src/renderer](../../../src/renderer/). Match the Vercel dashboard’s d
 
 ## Tailwind and native CSS
 
+- Use [cn and tw](../../../src/utils.ts) for class composition. Keep static JSX classes inline. Combine base classes, conditional classes and caller overrides with `cn`, passing `className` last. Wrap class strings defined outside JSX in `tw("...")` so Biome sorts them.
 - Start with Tailwind v4 utilities in JSX for layout, spacing, sizing, overflow and simple states. Combine them with the Geist classes, e.g. `className="text-label-13-mono ml-auto whitespace-nowrap text-muted"`. Keep complete class names visible to Tailwind in conditionals. Extract repeated groups into shared React components.
 - Use [semantic aliases](../../../src/renderer/ui/foundations.css) such as `bg-canvas`, `bg-surface`, `text-fg`, `border-divider` and `hover:bg-hover`. Keep the measured type and material classes intact. Avoid raw palette utilities and per-component dark mode overrides.
 - For interdependent states, pseudo-elements, animation and complex responsive rules, use native nesting in the component stylesheet. Keep selectors shallow, e.g. `&:focus-visible` or `&[aria-expanded="true"]`. Keep a property's default and its overrides together. [Layer order](../../../src/renderer/styles.css) gives utilities precedence over component rules.

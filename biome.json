@@ -13,7 +13,7 @@
   },
   "tailwind": {
     "stylesheet": "./src/renderer/styles.css",
-    "attributes": ["class", "className", "classList"],
+    "attributes": ["class", "className", "classList", "optionClassName"],
     "mergeFunctions": ["clsx", "cn", "tw"],
     "variantFunctions": ["cva"]
   },

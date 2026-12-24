@@ -1,3 +1,4 @@
+import { cn } from "../../utils";
 import { useToast } from "../ui/toast";
 
 const scales = {
@@ -70,7 +71,7 @@ function Swatch({ token, description }: { token: string; description?: string })
       }}
     >
       <span
-        className={`pg-chip h-10 rounded-sm ${description ? "w-10 flex-none" : "flex-1"}`}
+        className={cn("pg-chip h-10 rounded-sm", description ? "w-10 flex-none" : "flex-1")}
         style={{ backgroundColor: variable }}
       />
       {description && (

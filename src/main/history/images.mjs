@@ -75,7 +75,7 @@ export async function thumbnail(part) {
       .resize(360, 240, { fit: "inside", withoutEnlargement: true })
       .webp({ quality: 80 })
       .toBuffer();
-    return "data:image/webp;base64," + bytes.toString("base64");
+    return `data:image/webp;base64,${bytes.toString("base64")}`;
   } catch {
     return null;
   }

@@ -152,11 +152,11 @@ function writeChanges(db, table, id, old, updated) {
     if (previous && JSON.stringify(previous) === JSON.stringify(row)) byOrdinal.delete(row.rollout_ordinal);
     else pending.push(row);
   }
-  const remove = db.prepare("DELETE FROM " + table + " WHERE thread_id=? AND rollout_ordinal=?");
+  const remove = db.prepare(`DELETE FROM ${table} WHERE thread_id=? AND rollout_ordinal=?`);
   for (const ordinal of byOrdinal.keys()) remove.run(id, ordinal);
   if (!pending.length) return;
-  const columns = db.prepare("PRAGMA table_info(" + table + ")").all().map(c => c.name);
-  const insert = db.prepare("INSERT INTO " + table + " VALUES (" + columns.map(() => "?").join(",") + ")");
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
+  const insert = db.prepare(`INSERT INTO ${table} VALUES (${columns.map(() => "?").join(",")})`);
   for (const row of pending) insert.run(...columns.map(k => row[k]));
 }
 

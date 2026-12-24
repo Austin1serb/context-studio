@@ -1,5 +1,6 @@
 import { Cross } from "@nebutra/icons";
 import { createContext, type ReactNode, useContext, useLayoutEffect, useRef } from "react";
+import { cn } from "../../utils";
 import { IconButton } from "./button";
 
 // Native modal dialogs make the rest of the document inert, including overlays.
@@ -12,7 +13,7 @@ export function Modal({
   close,
   children,
   fullscreen = false,
-  className = "",
+  className,
 }: {
   id?: string;
   headingId: string;
@@ -49,7 +50,10 @@ export function Modal({
       id={id}
       ref={ref}
       data-fullscreen={fullscreen || undefined}
-      className={`ui-modal material-modal overflow-auto overscroll-contain p-0 text-fg ${className}`}
+      className={cn(
+        "ui-modal material-modal overflow-auto overscroll-contain p-0 text-fg",
+        className,
+      )}
       aria-labelledby={headingId}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;

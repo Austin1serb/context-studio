@@ -1,4 +1,5 @@
 import { type ReactNode, useId } from "react";
+import { cn } from "../../utils";
 
 type Option = string | { label: string; icon: ReactNode };
 
@@ -20,7 +21,7 @@ export function RadioGroup<T extends string>({
   const name = useId();
   return (
     <fieldset
-      className={`ui-choice m-0 inline-flex min-w-0 items-center border-0 ${className}`}
+      className={cn("ui-choice m-0 inline-flex min-w-0 items-center border-0", className)}
       aria-label={label}
     >
       {(Object.keys(options) as T[]).map((key) => {
@@ -30,7 +31,10 @@ export function RadioGroup<T extends string>({
           <label
             key={key}
             title={title}
-            className={`relative grid place-items-center whitespace-nowrap select-none ${optionClassName}`}
+            className={cn(
+              "relative grid place-items-center whitespace-nowrap select-none",
+              optionClassName,
+            )}
           >
             <input
               className="absolute inset-0 m-0 cursor-pointer opacity-0"

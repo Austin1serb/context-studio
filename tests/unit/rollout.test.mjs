@@ -288,7 +288,7 @@ test("backend rechecks activity immediately before replacement", () => {
   assert.throws(
     () => safeSave({
       filePath, expectedHash: opened.hash, patches: [], quietPeriodMs: 0,
-      beforeCommit: () => fs.appendFileSync(filePath, line("event_msg", { type: "task_started", turn_id: "turn-race" }) + "\n"),
+      beforeCommit: () => fs.appendFileSync(filePath, `${line("event_msg", { type: "task_started", turn_id: "turn-race" })}\n`),
     }),
     (error) => error.code === "THREAD_BECAME_ACTIVE",
   );
@@ -374,6 +374,6 @@ test("discovery cache refreshes lifecycle state when a rollout grows", () => {
   const filePath = path.join(dir, "rollout-live.jsonl");
   fs.writeFileSync(filePath, fixture({ complete: false }));
   assert.equal(discoverRollouts({ root: dir, limit: 5 })[0].status.idle, false);
-  fs.appendFileSync(filePath, line("event_msg", { type: "task_complete", turn_id: "turn-1" }) + "\n");
+  fs.appendFileSync(filePath, `${line("event_msg", { type: "task_complete", turn_id: "turn-1" })}\n`);
   assert.equal(discoverRollouts({ root: dir, limit: 5 })[0].status.idle, true);
 });

@@ -17,7 +17,7 @@ assert.equal(
 );
 assert.ok(
   process.platform === "darwin" && fs.existsSync(binary),
-  "Requires ChatGPT for Mac at " + binary,
+  `Requires ChatGPT for Mac at ${binary}`,
 );
 const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "studio-codex-")));
 const root = path.join(home, ".codex");
@@ -59,15 +59,15 @@ const mock = http.createServer(async (req, res) => {
   let body = "";
   for await (const chunk of req.setEncoding("utf8")) body += chunk;
   inputs.push(JSON.parse(body).input);
-  const output = responses.shift().map((item) => ({ id: "msg_" + ++sequence, ...item }));
+  const output = responses.shift().map((item) => ({ id: `msg_${++sequence}`, ...item }));
   const response = {
-    id: "resp_" + sequence,
+    id: `resp_${sequence}`,
     object: "response",
     created_at: Math.floor(Date.now() / 1000),
   };
   res.writeHead(200, { "Content-Type": "text/event-stream" });
   const send = (type, data) =>
-    res.write("event: " + type + "\ndata: " + JSON.stringify({ type, ...data }) + "\n\n");
+    res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
   send("response.created", { response: { ...response, status: "in_progress", output: [] } });
   output.forEach((item, output_index) => {
     send("response.output_item.added", { item, output_index });
@@ -87,15 +87,15 @@ async function rpc(method, params) {
   });
   const closed = once(proc, "close");
   const lines = createInterface({ input: proc.stdout })[Symbol.asyncIterator]();
-  const send = (data) => proc.stdin.write(JSON.stringify(data) + "\n");
+  const send = (data) => proc.stdin.write(`${JSON.stringify(data)}\n`);
   async function ask(id, method, params) {
     send({ id, method, params });
     while (true) {
       const line = await lines.next();
-      assert.ok(!line.done, "app-server stopped during " + method);
+      assert.ok(!line.done, `app-server stopped during ${method}`);
       const reply = JSON.parse(line.value);
       if (reply.id !== id) continue;
-      assert.ok(!reply.error, method + " " + JSON.stringify(reply.error));
+      assert.ok(!reply.error, `${method} ${JSON.stringify(reply.error)}`);
       return reply.result;
     }
   }
@@ -127,10 +127,10 @@ async function resume(id) {
 }
 
 function session(id = "") {
-  const files = fs.globSync("sessions/**/*" + id + ".jsonl", { cwd: root });
-  assert.equal(files.length, 1, "Expected one disposable rollout for " + id);
+  const files = fs.globSync(`sessions/**/*${id}.jsonl`, { cwd: root });
+  assert.equal(files.length, 1, `Expected one disposable rollout for ${id}`);
   const file = fs.realpathSync(path.join(root, files[0]));
-  assert.ok(file.startsWith(root + "/sessions/"));
+  assert.ok(file.startsWith(`${root}/sessions/`));
   return file;
 }
 
@@ -139,7 +139,7 @@ async function edit(file, before, after, remove = []) {
   fs.utimesSync(file, 1, 1); // Satisfy the quiet period after the CLI exits.
   const { entries, hash } = await studio.open({ path: file });
   const target = entries.find((e) => e.role === "assistant" && e.text === before);
-  assert.ok(target?.editable, "Expected editable reply " + before);
+  assert.ok(target?.editable, `Expected editable reply ${before}`);
   const deletions = remove.map((kind) => entries.find((e) => e.kind === kind && e.deletable)?.id);
   assert.ok(deletions.every(Boolean), "Missing deletable fixture entries");
   const update = {
@@ -166,7 +166,7 @@ try {
       'model = "gpt-5.4"',
       "[model_providers.fixture]",
       'name = "fixture"',
-      'base_url = "http://127.0.0.1:' + mock.address().port + '/v1"',
+      `base_url = "http://127.0.0.1:${mock.address().port}/v1"`,
       'wire_api = "responses"',
     ].join("\n"),
   );

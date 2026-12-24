@@ -5,24 +5,23 @@ import path from "node:path";
 import test from "node:test";
 import { startBrowser } from "./browser.mjs";
 
-const original =
-  [
-    { type: "session_meta", payload: { id: "sample" } },
-    {
-      type: "response_item",
-      payload: { type: "web_search_call", action: { type: "search", query: "Example query" } },
-    },
-    {
-      type: "response_item",
-      payload: { type: "function_call", name: "docs__search", call_id: "lookup", arguments: "{}" },
-    },
-    {
-      type: "response_item",
-      payload: { type: "function_call_output", call_id: "lookup", output: "Full result" },
-    },
-  ]
-    .map((record) => JSON.stringify(record))
-    .join("\n") + "\n";
+const original = `${[
+  { type: "session_meta", payload: { id: "sample" } },
+  {
+    type: "response_item",
+    payload: { type: "web_search_call", action: { type: "search", query: "Example query" } },
+  },
+  {
+    type: "response_item",
+    payload: { type: "function_call", name: "docs__search", call_id: "lookup", arguments: "{}" },
+  },
+  {
+    type: "response_item",
+    payload: { type: "function_call_output", call_id: "lookup", output: "Full result" },
+  },
+]
+  .map((record) => JSON.stringify(record))
+  .join("\n")}\n`;
 
 test("the React browser preview uses the desktop history worker", async (t) => {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "studio-browser-")));

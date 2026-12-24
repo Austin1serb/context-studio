@@ -19,7 +19,7 @@ function fixture(history = base, start = 87, id = "sample") {
     ["response_item", { type: "message", role: "assistant", content: [{ type: "output_text", text: "Answer" }] }],
     ["event_msg", { type: "task_complete", turn_id: "turn" }],
   ];
-  return lines.map(([type, payload], index) => JSON.stringify({ ordinal: start + index, type, payload })).join("\n") + "\n";
+  return `${lines.map(([type, payload], index) => JSON.stringify({ ordinal: start + index, type, payload })).join("\n")}\n`;
 }
 
 function workspace(t) {
@@ -73,7 +73,7 @@ test("editing and dropping a tool pair preserve the inherited prefix and sequenc
 
 test("unchanged prefixes allow edits after the shared boundary only", (t) => {
   const { root, filePath, save, id } = workspace(t);
-  const bytes = Buffer.byteLength(fixture().split("\n").slice(0, 3).join("\n") + "\n");
+  const bytes = Buffer.byteLength(`${fixture().split("\n").slice(0, 3).join("\n")}\n`);
   const inherited = { thread_id: "sample", end_ordinal_exclusive: 90, end_byte_offset: bytes };
   fs.writeFileSync(path.join(root, "sessions", "child.jsonl"), fixture(inherited, 90, "child"));
   assert.throws(() => save([{ id: id("user"), text: "Change me" }]), { code: "SHARED_HISTORY" });
@@ -93,7 +93,7 @@ test("a reverted thread protects the referenced file even when all segments shar
   fs.writeFileSync(filePath, text);
   const current = readRollout(filePath);
   assert.equal(current.summary.sharedRange, null);
-  const bytes = Buffer.byteLength(text.split("\n").slice(0, 3).join("\n") + "\n");
+  const bytes = Buffer.byteLength(`${text.split("\n").slice(0, 3).join("\n")}\n`);
   const ref = { thread_id: sourceId, end_ordinal_exclusive: 90, end_byte_offset: bytes };
   fs.writeFileSync(segment(headId), fixture(ref, 90, threadId));
   const summary = readRollout(filePath).summary;
@@ -159,7 +159,7 @@ test("locks include linked display events and their compacted copies", (t) => {
   const lines = fixture().trim().split("\n").map(JSON.parse);
   lines[1].payload = { type: "user_message", message: "Keep this" };
   lines.push({ ordinal: 94, type: "compacted", payload: { message: "", replacement_history: [lines[2].payload] } });
-  fs.writeFileSync(filePath, lines.map(line => JSON.stringify(line)).join("\n") + "\n");
+  fs.writeFileSync(filePath, `${lines.map(line => JSON.stringify(line)).join("\n")}\n`);
   const ref = { thread_id: "sample", end_ordinal_exclusive: 89, end_byte_offset: 0 };
   fs.writeFileSync(path.join(root, "sessions", "child.jsonl"), fixture(ref, 89, "child"));
   const users = readRollout(filePath).summary.entries.filter(entry => entry.role === "user");
@@ -171,7 +171,7 @@ test("byte boundaries handle blank lines and UTF-8, and unreadable headers fail 
   const { root, filePath } = workspace(t);
   const source = fixture().replace("Keep this", "🌲").replace("\n", "\n\n");
   fs.writeFileSync(filePath, source);
-  const bytes = Buffer.byteLength(source.split("\n").slice(0, 4).join("\n") + "\n");
+  const bytes = Buffer.byteLength(`${source.split("\n").slice(0, 4).join("\n")}\n`);
   const ref = { thread_id: "sample", end_ordinal_exclusive: 88, end_byte_offset: bytes };
   const child = path.join(root, "sessions", "child.jsonl");
   fs.writeFileSync(child, fixture(ref, 88, "child"));
@@ -186,7 +186,7 @@ test("byte boundaries handle blank lines and UTF-8, and unreadable headers fail 
 test("oversized headers stay in sync and out-of-range dependencies lock the entire file", (t) => {
   const { root, filePath } = workspace(t);
   const ref = { thread_id: "sample", end_ordinal_exclusive: 95, end_byte_offset: 0 };
-  fs.writeFileSync(filePath, fixture().replace('"id":"sample"', '"id":"sample","padding":"' + "x".repeat(300000) + '"'));
+  fs.writeFileSync(filePath, fixture().replace('"id":"sample"', `"id":"sample","padding":"${"x".repeat(300000)}"`));
   fs.writeFileSync(path.join(root, "sessions", "child.jsonl"), fixture(ref, 95, "child"));
   const summary = readRollout(filePath).summary;
   const row = discoverRollouts().find(item => item.threadId === "sample");
@@ -255,7 +255,7 @@ test("sidebar retains files when the active segment cannot be verified", async (
 });
 
 for (const withName of [true, false]) {
-  test("sidebar titles " + (withName ? "prefer the saved name and reflect renames" : "support older databases"), async (t) => {
+  test(`sidebar titles ${withName ? "prefer the saved name and reflect renames" : "support older databases"}`, async (t) => {
     const { root } = workspace(t);
     const sqlite = await import("node:sqlite").catch(() => null);
     if (!sqlite) return t.skip("node:sqlite unavailable");

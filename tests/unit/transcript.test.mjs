@@ -22,7 +22,7 @@ function fixture(t) {
       else process.env[name] = original;
     });
   }
-  const filePath = path.join(sessions, "rollout-test-chat_" + physical + ".jsonl");
+  const filePath = path.join(sessions, `rollout-test-chat_${physical}.jsonl`);
   const db = new DatabaseSync(path.join(root, "thread_history_1.sqlite"));
   t.after(() => { db.close(); fs.rmSync(root, { recursive: true, force: true }); });
   db.exec("CREATE TABLE thread_history_projection_state(thread_id PRIMARY KEY,next_rollout_byte_offset,next_rollout_ordinal,items_revision,items_revision_byte_offset);" +
@@ -31,7 +31,7 @@ function fixture(t) {
     "CREATE TABLE thread_realtime_items(thread_id);" +
     "INSERT INTO thread_history_projection_state VALUES('chat',0,0,'other',0)");
   let data = "", ordinal = 20;
-  const add = (type, payload) => { data += JSON.stringify({ type, payload, ordinal: ordinal++ }) + "\r\n"; };
+  const add = (type, payload) => { data += `${JSON.stringify({ type, payload, ordinal: ordinal++ })}\r\n`; };
   add("session_meta", { id: "chat", history_mode: "paginated",
     history_base: { thread_id: "prior", end_ordinal_exclusive: ordinal, end_byte_offset: 123 } });
   let boundary;

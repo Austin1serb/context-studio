@@ -1,6 +1,7 @@
 import { ClockRewind, LockClosed, RefreshCounterClockwise, Trash } from "@nebutra/icons";
 import { useRef } from "react";
 import type { Entry, EntryDetail } from "../../shared/studio";
+import { cn } from "../../utils";
 import { Disclosure, IconButton } from "../ui/controls";
 import type { Draft } from "../use-studio";
 import { currentEntryTokens } from "./budget";
@@ -43,7 +44,6 @@ export function EntryCard({
   const changed = edited !== undefined;
   const deleted = draft.deletions.has(entry.id);
   const readOnly = !entry.editable && !entry.deletable;
-  const classes = ["entry-card", deleted && "deleted", readOnly && "locked"];
   function show(fullText?: string) {
     expansion.expand(fullText);
     requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "center" }));
@@ -51,7 +51,7 @@ export function EntryCard({
   return (
     <article
       data-kind={entry.kind}
-      className={classes.filter(Boolean).join(" ")}
+      className={cn("entry-card", deleted && "deleted", readOnly && "locked")}
       data-id={entry.id}
       ref={ref}
     >

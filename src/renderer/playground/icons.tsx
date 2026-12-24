@@ -73,7 +73,7 @@ export const IconGallery = memo(function IconGallery({ active }: { active: boole
           {matches.map(([name, Icon]) => (
             <button
               key={name}
-              className="pg-icon grid min-h-26 rounded-control content-start justify-items-center gap-3 px-2 pt-6 pb-3"
+              className="pg-icon grid min-h-26 content-start justify-items-center gap-3 rounded-control px-2 pt-6 pb-3"
               type="button"
               aria-label={`Copy ${name}`}
               onClick={() => copy(name)}

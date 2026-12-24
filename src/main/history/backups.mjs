@@ -51,7 +51,7 @@ function writeBackup({ sourcePath, buffer, reason, sourceHash, threadId, label =
   if (rows) {
     const snapshot = Buffer.from(JSON.stringify(rows));
     metadata.transcriptHash = sha256(snapshot);
-    fs.writeFileSync(dataPath + ".index.json", snapshot, { flag: "wx", mode: 0o600 });
+    fs.writeFileSync(`${dataPath}.index.json`, snapshot, { flag: "wx", mode: 0o600 });
   }
   fs.writeFileSync(dataPath, buffer, { flag: "wx" });
   fs.writeFileSync(metaPath, `${JSON.stringify(metadata, null, 2)}\n`, { flag: "wx" });
@@ -92,7 +92,7 @@ export function readBackup(threadId, backupId) {
   }
   let rows = null;
   if (backup.transcriptHash) {
-    const snapshot = fs.readFileSync(resolved + ".index.json");
+    const snapshot = fs.readFileSync(`${resolved}.index.json`);
     if (sha256(snapshot) !== backup.transcriptHash) throw new Error("Backup transcript checksum mismatch.");
     rows = JSON.parse(snapshot);
   }

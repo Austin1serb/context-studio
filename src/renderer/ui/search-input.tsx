@@ -1,5 +1,6 @@
 import { Cross, MagnifyingGlass } from "@nebutra/icons";
 import { type ComponentProps, useRef } from "react";
+import { cn } from "../../utils";
 import { IconButton } from "./button";
 import type { ControlSize } from "./control-size";
 
@@ -14,13 +15,13 @@ export function SearchInput({
   onChange,
   shortcut,
   controlSize = "medium",
-  className = "",
+  className,
   ...props
 }: SearchProps) {
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div
-      className={`ui-search ui-field relative flex items-center p-0 ${className}`}
+      className={cn("ui-search ui-field relative flex items-center p-0", className)}
       data-size={controlSize}
     >
       <MagnifyingGlass className="pointer-events-none absolute left-3" aria-hidden="true" />

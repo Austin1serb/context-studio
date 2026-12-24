@@ -1,17 +1,18 @@
 import { ChevronDown } from "@nebutra/icons";
 import type { ComponentProps } from "react";
+import { cn } from "../../utils";
 import type { ControlSize } from "./control-size";
 
 export function Select({
   controlSize = "medium",
-  className = "",
+  className,
   ...props
 }: ComponentProps<"select"> & { controlSize?: ControlSize }) {
   return (
     <div className="ui-select relative flex min-w-0">
       <select
         data-size={controlSize}
-        className={`ui-field appearance-none pr-7.5 text-ellipsis ${className}`}
+        className={cn("ui-field appearance-none pr-7.5 text-ellipsis", className)}
         {...props}
       />
       <ChevronDown

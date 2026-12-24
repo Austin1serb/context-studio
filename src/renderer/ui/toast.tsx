@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { cn, tw } from "../../utils";
 import { Button, IconButton } from "./button";
 import { ModalHost } from "./modal";
 
@@ -37,7 +38,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [dialogs, setDialogs] = useState<HTMLDialogElement[]>([]);
   const [layer] = useState(() => {
     const node = document.createElement("div");
-    node.className = "ui-toast-layer m-0 overflow-visible border-0 bg-transparent p-0 text-inherit";
+    node.className = tw(
+      "ui-toast-layer m-0 overflow-visible border-0 bg-transparent p-0 text-inherit",
+    );
     return node;
   });
   const next = useRef(0);
@@ -141,7 +144,10 @@ function Toast({
   return (
     <div className="ui-toast-item z-0 min-h-0" ref={ref}>
       <div
-        className={`ui-toast flex gap-3 rounded-panel p-4 ${action ? "flex-col items-stretch" : "items-center"}`}
+        className={cn(
+          "ui-toast flex gap-3 rounded-panel p-4",
+          action ? "flex-col items-stretch" : "items-center",
+        )}
         data-variant={variant}
       >
         <p

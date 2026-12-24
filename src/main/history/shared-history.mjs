@@ -92,7 +92,7 @@ export function indexHistory({ cached = false } = {}) {
 export function rolloutId(filePath, threadId) {
   const name = path.basename(filePath ?? "");
   const suffix = /_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jsonl(?:\.zst)?$/i.exec(name);
-  if (!suffix || !name.startsWith("rollout-") || !name.slice(0, suffix.index).endsWith("-" + threadId)) return threadId;
+  if (!suffix || !name.startsWith("rollout-") || !name.slice(0, suffix.index).endsWith(`-${threadId}`)) return threadId;
   return suffix[1].toLowerCase();
 }
 

@@ -1,5 +1,6 @@
 import { SidebarLeft } from "@nebutra/icons";
 import type { ComponentProps, ReactNode } from "react";
+import { cn } from "../../utils";
 import { IconButton } from "../ui/controls";
 import { StudioMark } from "./studio-mark";
 
@@ -31,7 +32,7 @@ export function Header({
         </h1>
         <ThreadsToggle
           id={drawer ? undefined : "toggleThreads"}
-          className={`ml-auto [anchor-name:--threads-toggle] ${drawer ? "invisible" : ""}`}
+          className={cn("ml-auto [anchor-name:--threads-toggle]", drawer && "invisible")}
           aria-expanded={expanded}
           onClick={toggle}
         />

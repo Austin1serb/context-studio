@@ -1,16 +1,20 @@
 import type { ComponentProps } from "react";
+import { cn } from "../../utils";
 
 export type Tone = "gray" | "blue" | "green" | "amber" | "red" | "teal" | "purple" | "pink";
 
 export function Badge({
   tone = "gray",
   size = "medium",
-  className = "",
+  className,
   ...props
 }: ComponentProps<"span"> & { tone?: Tone; size?: "small" | "medium" }) {
   return (
     <span
-      className={`ui-badge text-button-12 inline-flex items-center justify-center rounded-full py-0.5 ${className}`}
+      className={cn(
+        "ui-badge text-button-12 inline-flex items-center justify-center rounded-full py-0.5",
+        className,
+      )}
       data-tone={tone}
       data-size={size}
       {...props}
