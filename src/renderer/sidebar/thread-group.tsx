@@ -28,7 +28,7 @@ export function ThreadGroup({
   return (
     <div className="thread-group">
       {dateLabel && (
-        <h3 className="thread-date text-label-12 px-2.5 pb-1 text-muted/80">{dateLabel}</h3>
+        <h3 className="thread-date text-label-12 px-2.5 pb-1.5 text-muted/80">{dateLabel}</h3>
       )}
       <div className="thread-row">
         <Thread item={root} {...actions} />

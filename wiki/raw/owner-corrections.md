@@ -51,3 +51,7 @@ The owner rejected the role-symbol color treatment and asked to revisit the entr
 ## 2026-12-24 — Small icon buttons
 
 The owner specified a 14px glyph for `IconButton` with `size="small"`. Apply this in the shared component, including its default small size.
+
+## 2026-12-24 — Read-only entry actions
+
+After entry status icons were added, the owner asked to restore the disabled amber lock in the action slot for entries that allow neither editing nor deletion.

@@ -1,4 +1,4 @@
-import { ClockRewind, RefreshCounterClockwise, Trash } from "@nebutra/icons";
+import { ClockRewind, LockClosed, RefreshCounterClockwise, Trash } from "@nebutra/icons";
 import { useRef } from "react";
 import type { Entry, EntryDetail } from "../../shared/studio";
 import { Disclosure, IconButton } from "../ui/controls";
@@ -14,6 +14,14 @@ export interface EntryActions {
   toggleDeletion: (entry: Entry) => void;
   loadEntry: (id: string) => Promise<EntryDetail>;
   fail: (error: unknown) => void;
+}
+
+export function ReadOnlyLock() {
+  return (
+    <IconButton label="Read-only" disabled>
+      <LockClosed className="text-warning" />
+    </IconButton>
+  );
 }
 
 export function EntryCard({
@@ -34,11 +42,8 @@ export function EntryCard({
   const edited = draft.edits.get(entry.id);
   const changed = edited !== undefined;
   const deleted = draft.deletions.has(entry.id);
-  const classes = [
-    "entry-card",
-    deleted && "deleted",
-    !entry.editable && !entry.deletable && "locked",
-  ];
+  const readOnly = !entry.editable && !entry.deletable;
+  const classes = ["entry-card", deleted && "deleted", readOnly && "locked"];
   function show(fullText?: string) {
     expansion.expand(fullText);
     requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "center" }));
@@ -65,6 +70,7 @@ export function EntryCard({
         }
         actions={
           <div className="mr-2 flex min-w-(--actions-width) flex-none items-center justify-end gap-1 text-muted">
+            {readOnly && !lock && <ReadOnlyLock />}
             {changed && (
               <IconButton
                 label="Reset text"

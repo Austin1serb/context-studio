@@ -1,5 +1,6 @@
 import { Archive, LockClosed, Window } from "@nebutra/icons";
 import { useState } from "react";
+import { ReadOnlyLock } from "../editor/entry-card";
 import { EntrySummary } from "../editor/entry-summary";
 import {
   Badge,
@@ -33,6 +34,7 @@ const sampleEntries = [
     role: "user",
     kind: "message",
     editable: true,
+    deletable: true,
     imageCount: 2,
     tokens: 348,
     text: "Check the release notes against these screenshots.",
@@ -41,6 +43,7 @@ const sampleEntries = [
     role: "reasoning",
     kind: "reasoning",
     editable: false,
+    deletable: true,
     hasEncryptedContent: true,
     tokens: 1240,
     text: "Checking the list of changes.",
@@ -50,6 +53,7 @@ const sampleEntries = [
     kind: "tool-activity",
     toolActivity: "generate_image",
     editable: false,
+    deletable: false,
     imageCount: 1,
     hasEncryptedContent: true,
     tokens: 1844,
@@ -59,6 +63,7 @@ const sampleEntries = [
     role: "assistant",
     kind: "message",
     editable: true,
+    deletable: true,
     tokens: 7,
     text: "The notes are up to date.",
   },
@@ -66,6 +71,7 @@ const sampleEntries = [
     role: "summary",
     kind: "compaction-summary",
     editable: false,
+    deletable: false,
     tokens: 8,
     text: "The release notes were reviewed.",
   },
@@ -84,8 +90,21 @@ function EntryExamples() {
             summary={
               <EntrySummary entry={entry} tokens={entry.tokens} changed={entry.role === "user"} />
             }
+            actions={
+              <div className="mr-2 w-(--ds-size-small) flex-none">
+                {!entry.editable && !entry.deletable && <ReadOnlyLock />}
+              </div>
+            }
           >
-            <div className="locked-text">{entry.text}</div>
+            {entry.editable ? (
+              <textarea
+                className="ui-field"
+                aria-label={`Edit ${entry.role} example`}
+                defaultValue={entry.text}
+              />
+            ) : (
+              <div className="locked-text">{entry.text}</div>
+            )}
           </Disclosure>
         </article>
       ))}
@@ -204,9 +223,7 @@ export function Controls({ open }: { open: () => void }) {
             <Archive />
             14px
           </Button>
-          <IconButton size="small" label="Read-only" disabled>
-            <LockClosed />
-          </IconButton>
+          <ReadOnlyLock />
           <span className="text-label-13">14px</span>
           <IconButton size="medium" label="Open example dialog" onClick={open}>
             <Window />

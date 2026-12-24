@@ -302,11 +302,20 @@ async function exercise(app, lines) {
   assert.ok(await generated.getByRole("img", { name: "Contains encrypted content" }).isVisible());
   assert.equal(await generated.getByRole("img").count(), 2);
   assert.equal(await toggles.getByRole("img", { name: "Editable text" }).count(), 2);
+  const readOnly = page.locator(".entry-card").getByRole("button", { name: "Read-only" });
+  assert.equal(await readOnly.count(), 2);
+  for (const lock of await readOnly.all()) assert.ok(await lock.isDisabled());
+  const reasoningCard = page.locator('[data-kind="reasoning"]');
+  assert.equal(await reasoningCard.getByRole("button", { name: "Delete entry" }).count(), 1);
   assert.equal(await page.locator('.entry-card [aria-expanded="true"]').count(), 0);
   assert.equal(await page.locator(".entry-card textarea,.entry-card .locked-text").count(), 0);
   assert.equal(await toggles.locator(".ui-chevron").count(), 0);
   for (const button of await toggles.all()) await button.click();
   await page.getByText("Protected context", { exact: true }).waitFor();
+  assert.equal(
+    await reasoningCard.locator(".locked-text").evaluate((el) => getComputedStyle(el).resize),
+    "none",
+  );
   assert.deepEqual(
     await page.locator("textarea").evaluateAll((nodes) => nodes.map((n) => n.value)),
     ["Compacted prompt", "Current prompt"],
