@@ -3,6 +3,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./ui/foundations.css";
 @import "./ui/controls.css";
+@import "./ui/toast.css";
 @import "./editor/editor.css";
 
 .workspace {
@@ -70,8 +71,25 @@
 }
 
 .brand {
+  width: var(--sidebar-width);
   flex: none;
+  height: 100%;
+  padding-inline: 20px 12px;
+  border-right: 1px solid var(--border);
   gap: 8px;
+}
+.studio-mark {
+  flex: none;
+  width: 26px;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: url("./studio.svg?inline") center / contain no-repeat;
+}
+#toggleThreads {
+  margin-left: auto;
+}
+#reloadButton[data-issue="true"] {
+  color: var(--danger);
 }
 .brand h1 {
   white-space: nowrap;
@@ -174,6 +192,12 @@
     pointer-events: none;
   }
 }
+@media (hover: none) {
+  .thread-info:has(.ui-spinner) {
+    opacity: 1;
+    margin-right: 26px;
+  }
+}
 .subagent-toggle {
   font-size: 12px;
   line-height: 16px;
@@ -223,7 +247,7 @@
   justify-content: flex-start;
 }
 .document-bar {
-  padding-inline: 16px 24px;
+  padding-right: 24px;
   height: var(--bar-height);
   gap: 12px;
   border-bottom: 1px solid var(--border);
@@ -257,53 +281,35 @@
   }
   .document-bar {
     gap: 8px;
-    padding-inline: 10px 16px;
+    padding-right: 16px;
   }
   .document-actions {
     gap: 4px;
   }
 }
-@media (400px < width <= 480px) {
-  #saveButton svg {
-    display: none;
-  }
-}
 @media (max-width: 480px) {
+  .workspace {
+    --sidebar-width: min(284px, 100vw - 122px);
+  }
   .brand {
     gap: 5px;
+    padding-inline: 12px 6px;
   }
-  .brand svg {
+  .studio-mark {
     width: 21px;
   }
   .brand h1 {
     font-size: 14px;
   }
   .document-bar {
-    gap: 0 5px;
-    padding-inline: 6px 10px;
-  }
-}
-@media (width > 400px) {
-  .running-badge svg {
-    display: none;
-  }
-}
-@media (max-width: 400px) {
-  .document-bar {
     gap: 2px;
-    padding-inline: 4px 8px;
-  }
-  .running-badge,
-  #saveButton {
-    padding: 0;
-    font-size: 0;
-    gap: 0;
-  }
-  .running-badge {
-    width: 24px;
+    padding-right: 8px;
   }
   #saveButton {
     width: var(--control-height);
+    padding: 0;
+    font-size: 0;
+    gap: 0;
   }
 }
 .empty {
@@ -369,19 +375,6 @@
   margin-left: 6px;
   box-shadow: none;
 }
-.toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 5;
-  max-width: min(380px, 90vw);
-  padding: 14px 18px;
-  overflow-wrap: anywhere;
-}
-.toast.error {
-  color: var(--danger);
-}
-
 .detail-heading {
   justify-content: space-between;
   gap: 8px;
@@ -408,8 +401,8 @@
   font: 400 13px / 20px var(--font-mono);
   user-select: all;
 }
-.info-row [role="status"]:empty {
-  display: none;
+.settings-row.appearance {
+  margin-bottom: 20px;
 }
 .ui-modal.settings {
   width: 100%;

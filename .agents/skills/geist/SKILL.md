@@ -8,13 +8,13 @@ description: Build, review and verify Context Studio's Electron UI using the pro
 Work in [src/renderer](../../../src/renderer/). Keep the product UI compact, with neutral surfaces, thin boundaries, clear type hierarchy and color reserved for meaning.
 
 1. Read [foundations and evidence](references/foundations.md) for visual values and [components and shell](references/components.md) for behavior. A measured value takes precedence over a local approximation.
-2. Check [ui/controls.tsx](../../../src/renderer/ui/controls.tsx) and the existing feature components. Compose existing primitives first. When a pattern recurs, add a typed primitive with native semantics, variant styles in `ui/controls.css` and a live example in `ui/Playground.tsx`.
+2. Check [ui/controls.tsx](../../../src/renderer/ui/controls.tsx) and the existing feature components. Compose existing primitives first. When a pattern recurs, add a typed primitive with native semantics, styles in `ui/` and a live example in `ui/Playground.tsx`. Use [useToast](../../../src/renderer/ui/Toast.tsx) for feedback.
 3. Use semantic custom properties, Geist type utilities and the material classes. Keep theme differences in the foundations. Use the existing Tailwind v4 mappings for layout and semantic utilities where useful. Avoid hardcoded per-screen colors, arbitrary shadows and network-loaded assets.
 4. For a missing specification, inspect the relevant official example in both themes. Record the URL, property and evidence type in the references. Mark adaptations explicitly. Keep styling independent of private Vercel packages and server frameworks.
 5. Keep edits, polling and close protection in `useStudio`. View changes, dialogs and window resizing must preserve drafts. Keep filesystem access and write authorization behind the existing preload bridge.
 
 ## Verification
 
-From the repository root, use `npm run dev:browser` for live browser iteration and `npm run dev` to check the desktop app. In development, open the **Design system** book icon beside Settings. Follow system appearance in all builds. Check the relevant controls in light and dark, then check the real editor with disposable data. Inspect focus, disabled and error states, long labels, scrolling and keyboard interactions. Exercise the Threads drawer at 768px and the full layout at 1440px.
+From the repository root, use `npm run dev:browser` for live browser iteration and `npm run dev` to check the desktop app. In development, open the **Design system** book icon beside Settings. Use Settings → Appearance for System, Light and Dark. System follows live OS changes. Check the relevant controls in light and dark, then check the real editor with disposable data. Inspect focus, disabled and error states, long labels, scrolling and keyboard interactions. Exercise the Threads drawer at 768px and the full layout at 1440px.
 
 Run `npm run check` for Biome, strict types, a build and the isolated desktop checks. Use [the Codex scenarios](../../../wiki/pages/codex-tests.md) when changes affect persistence, IPC or replay. Never use private conversation contents in fixtures or screenshots.

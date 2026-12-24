@@ -2,11 +2,7 @@ import { MagnifyingGlass } from "@nebutra/icons";
 import { Button, EmptyState } from "../ui/controls";
 
 export function StudioMark() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
-      <path d="M14 1 28 8.5 14 16 0 8.5zM0 14l3.4-1.8L14 17.9l10.6-5.7L28 14l-14 7.5zM0 19.5l3.4-1.8L14 23.4l10.6-5.7 3.4 1.8L14 27z" />
-    </svg>
-  );
+  return <span className="studio-mark" aria-hidden="true" />;
 }
 
 function ThreadLayers() {

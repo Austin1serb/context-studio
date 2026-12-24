@@ -46,11 +46,6 @@
 .added {
   color: var(--warning);
 }
-#validationBadge {
-  color: var(--danger);
-  padding: 10px var(--gutter);
-  background: var(--ds-red-100);
-}
 .entry-identity {
   min-width: 0;
 }
@@ -117,13 +112,6 @@
 .toolbar .ui-search {
   max-width: 236px;
   min-width: 146px;
-}
-#historyNote {
-  padding: 12px var(--gutter);
-  color: var(--warning);
-  background: var(--ds-amber-100);
-  font-size: 13px;
-  line-height: 18px;
 }
 .entry-list {
   flex: 1;

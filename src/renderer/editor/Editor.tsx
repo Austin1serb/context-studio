@@ -15,33 +15,6 @@ import { Badge, Button, Disclosure, IconButton, SearchInput, UsageMeter } from "
 import type { Draft } from "../useStudio";
 import { calculateBudget, currentEntryTokens, fmtNumber, matchesEntryFilter } from "./budget";
 
-const messages: Record<string, string> = {
-  "invalid-json": "Unreadable JSON",
-  "missing-session-meta": "Missing session header",
-  "invalid-history-base": "Invalid inherited history",
-  "invalid-ordinal": "Unexpected record number",
-  "orphan-tool-output": "Missing tool call",
-  "duplicate-tool-pair": "Duplicate tool call or result",
-  "orphan-compacted-tool-output": "Missing compacted tool call",
-  "duplicate-compacted-tool-pair": "Duplicate compacted tool call or result",
-};
-function validationLabel(doc: Summary) {
-  if (doc.stale) return "History changed. Reload to continue.";
-  const issues = doc.validation.issues.filter((issue) => issue.severity === "error");
-  return (
-    [
-      ...new Set(
-        issues.map(
-          ({ code, line }) =>
-            (messages[code] || "Invalid structure") + (line ? ` (line ${line})` : ""),
-        ),
-      ),
-    ]
-      .slice(0, 2)
-      .join(" · ") || "Invalid structure"
-  );
-}
-
 interface Props {
   doc: Summary;
   draft: Draft;
@@ -86,14 +59,6 @@ function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
       </div>
     </div>
   );
-}
-
-function HistoryNote({ doc }: { doc: Summary }) {
-  const hints = [];
-  if (doc.meta.inheritsHistory && !doc.meta.isFork)
-    hints.push("Only local entries are shown. Earlier history lives in another conversation.");
-  if (doc.historyError) hints.push(`Read-only. ${doc.historyError}`);
-  return hints.length ? <div id="historyNote">{hints.join(" ")}</div> : null;
 }
 
 function entryIcon(entry: Entry) {
@@ -180,6 +145,7 @@ function EntryCard({
       ref={ref}
     >
       <Disclosure
+        chevron={false}
         open={open}
         toggle={toggle}
         summary={
@@ -353,11 +319,6 @@ export function Editor(props: Props) {
   return (
     <div id="editorContent">
       <ContextUsage doc={doc} draft={draft} />
-      {(doc.stale || !doc.validation.ok) && (
-        <div id="validationBadge" className="bad" role="alert">
-          {validationLabel(doc)}
-        </div>
-      )}
       <div className="toolbar">
         <fieldset className="filters" aria-label="Entry type">
           {Object.entries(filters).map(([id, label]) => (
@@ -386,7 +347,6 @@ export function Editor(props: Props) {
           }}
         />
       </div>
-      <HistoryNote doc={doc} />
       <div id="entryList" className="entry-list" ref={list}>
         {!matched.length ? (
           <div className="empty">No matching entries</div>

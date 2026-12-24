@@ -1,6 +1,5 @@
 import {
   BookOpen,
-  Clock,
   Cross,
   FloppyDisk,
   RefreshClockwise,
@@ -12,7 +11,10 @@ import { ConfirmationDialog, Settings } from "./components/Details";
 import { Sidebar } from "./components/Sidebar";
 import { StudioMark, Welcome } from "./components/Welcome";
 import { Editor } from "./editor/Editor";
-import { Badge, Button, IconButton, Modal } from "./ui/controls";
+import { useHistoryNotice } from "./editor/useHistoryNotice";
+import { Button, IconButton, Modal, Spinner } from "./ui/controls";
+import type { Theme } from "./ui/ThemeSwitcher";
+import { ToastProvider } from "./ui/Toast";
 import { useStudio } from "./useStudio";
 
 const Playground = import.meta.env.DEV
@@ -31,6 +33,13 @@ function useMedia(query: string) {
   return matches;
 }
 
+const themeKey = "studio.appearance";
+
+function initialTheme(): Theme {
+  const saved = localStorage.getItem(themeKey);
+  return saved === "light" || saved === "dark" ? saved : "system";
+}
+
 export function App() {
   const {
     current,
@@ -38,8 +47,7 @@ export function App() {
     draft,
     backups,
     items,
-    error,
-    notice,
+    unavailable,
     confirmation,
     busy,
     idle,
@@ -48,10 +56,19 @@ export function App() {
     canRestore,
     actions,
   } = useStudio();
+  const [theme, updateTheme] = useState(initialTheme);
+  function setTheme(next: Theme) {
+    updateTheme(next);
+    localStorage.setItem(themeKey, next);
+  }
   const dark = useMedia("(prefers-color-scheme: dark)");
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
+    document.documentElement.dataset.theme = theme === "system" ? (dark ? "dark" : "light") : theme;
+  }, [dark, theme]);
+  const reload = () => {
+    if (current) actions.open(current);
+  };
+  const issue = useHistoryNotice(current, reload);
   const narrow = useMedia("(max-width: 820px)");
   const [hidden, setHidden] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -99,7 +116,7 @@ export function App() {
       <Sidebar
         items={items}
         current={current}
-        error={error}
+        unavailable={unavailable}
         busy={busy}
         open={(item) => {
           actions.open(item);
@@ -127,64 +144,55 @@ export function App() {
       </div>
     </>
   );
-  const message = notice && (
-    <div role="status" id="toast" className={`material-menu toast ${notice.error ? "error" : ""}`}>
-      {notice.text}
-    </div>
-  );
   return (
     <main className="workspace" data-compact={narrow} data-collapsed={hidden}>
       <header className="document-bar">
-        <IconButton
-          id="toggleThreads"
-          aria-expanded={narrow ? drawer : !hidden}
-          label="Toggle threads"
-          onClick={() => (narrow ? setDrawer(true) : setHidden(!hidden))}
-        >
-          <SidebarLeft size={18} />
-        </IconButton>
         <div className="brand">
           <StudioMark />
           <h1 className="text-heading-16" id="studioTitle">
             Context Studio
           </h1>
+          <IconButton
+            id="toggleThreads"
+            aria-expanded={narrow ? drawer : !hidden}
+            label="Toggle threads"
+            onClick={() => (narrow ? setDrawer(true) : setHidden(!hidden))}
+          >
+            <SidebarLeft size={18} />
+          </IconButton>
         </div>
         {current && (
-          <>
-            {!current.status.idle && (
-              <Badge tone="amber" title="Running" className="running-badge">
-                <Clock size={14} aria-hidden="true" />
-                Running
-              </Badge>
+          <div className="document-actions">
+            {!current.status.idle && (hidden || narrow) && <Spinner label="Running" />}
+            {dirty && (
+              <span id="dirtyBadge" title="Unsaved changes">
+                Unsaved changes
+              </span>
             )}
-            <div className="document-actions">
-              {dirty && (
-                <span id="dirtyBadge" title="Unsaved changes">
-                  Unsaved changes
-                </span>
-              )}
-              <IconButton
-                id="reloadButton"
-                label="Reload conversation"
-                disabled={busy}
-                onClick={() => actions.open(current)}
-              >
-                <RefreshClockwise size={16} />
-              </IconButton>
-              <Button
-                id="saveButton"
-                aria-label="Save"
-                variant="primary"
-                size="small"
-                disabled={!canSave}
-                onClick={actions.save}
-                title="Save changes (⌘S)"
-              >
-                <FloppyDisk size={14} />
-                <span>Save</span>
-              </Button>
-            </div>
-          </>
+            <IconButton
+              id="reloadButton"
+              label="Reload conversation"
+              title={issue ?? "Reload conversation"}
+              aria-description={issue ?? undefined}
+              data-issue={Boolean(issue)}
+              disabled={busy}
+              onClick={reload}
+            >
+              <RefreshClockwise size={16} />
+            </IconButton>
+            <Button
+              id="saveButton"
+              aria-label="Save"
+              variant="primary"
+              size="small"
+              disabled={!canSave}
+              onClick={actions.save}
+              title={issue ?? "Save changes (⌘S)"}
+            >
+              <FloppyDisk size={14} />
+              <span>Save</span>
+            </Button>
+          </div>
         )}
       </header>
       {narrow ? (
@@ -213,7 +221,6 @@ export function App() {
           <Welcome search={search} empty={items?.length === 0} />
         )}
       </section>
-      {panel !== "settings" && message}
       {panel === "settings" && (
         <Settings
           title={current ? title : null}
@@ -224,13 +231,15 @@ export function App() {
           canRestore={canRestore}
           backup={actions.backup}
           restore={actions.restore}
-        >
-          {message}
-        </Settings>
+          theme={theme}
+          setTheme={setTheme}
+        />
       )}
       {panel === "playground" && Playground && (
         <Suspense fallback={null}>
-          <Playground close={close} />
+          <ToastProvider>
+            <Playground close={close} theme={theme} setTheme={setTheme} />
+          </ToastProvider>
         </Suspense>
       )}
       {confirmation && <ConfirmationDialog {...confirmation} />}

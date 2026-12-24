@@ -29,6 +29,7 @@
 [data-theme] {
   --surface: var(--ds-background-100);
   --canvas: var(--ds-background-200);
+  --toast-surface: var(--ds-background-100);
   --fg: var(--ds-gray-1000);
   --muted: var(--ds-gray-900);
   --border: var(--ds-gray-400);
@@ -49,6 +50,7 @@
   --space-8: 32px;
   --ease: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --motion-collapse: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-toast: 350ms cubic-bezier(0.25, 0.75, 0.6, 0.98);
   --motion-modal: 300ms cubic-bezier(0.175, 0.885, 0.32, 1.1);
   --motion-drawer: 500ms cubic-bezier(0.32, 0.72, 0, 1);
   --motion-scrim: 300ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -59,6 +61,7 @@
   --badge-c: 1;
 }
 [data-theme="dark"] {
+  --toast-surface: var(--ds-background-200);
   --secondary-hover: var(--ds-gray-200);
   --primary-hover: #ccc;
   --danger-hover: #ff6166;
@@ -151,6 +154,7 @@ body {
   [data-theme] {
     --ease: 0s;
     --motion-collapse: 0s;
+    --motion-toast: 0s;
     --motion-modal: 0s;
     --motion-drawer: 0s;
     --motion-scrim: 0s;

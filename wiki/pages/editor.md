@@ -14,6 +14,12 @@ paths:
 
 Use the [project Geist skill](../../.agents/skills/geist/SKILL.md) for desktop visuals and interaction conventions. The [shared controls](../../src/renderer/ui/controls.tsx) are exercised in the [playground](../../src/renderer/ui/Playground.tsx). In development, open the **Design system** book icon beside Settings to check light and dark appearance without closing the loaded document. The Transitions tab demonstrates the shared disclosure, modal and drawer with system motion preferences.
 
+## Appearance and notifications
+
+Settings → Appearance stores the selected theme in `studio.appearance` in each host’s local storage. System follows OS changes. The running indicator is a ring in the thread list, or in the header when the list is hidden.
+
+Use [useToast](../../src/renderer/ui/Toast.tsx) for operation results. The provider mounts notifications in the active native dialog so its focus trap includes toast controls. [History feedback](../../src/renderer/editor/useHistoryNotice.ts) groups polling updates by thread and issue. A blocking issue keeps a Reload action until dismissed or resolved. Both reload controls use the same draft guard. Dismissing the notification leaves the reason on the toolbar control and keeps Save disabled.
+
 ## State that must survive a redraw
 
 - Keep drafts and pending deletions keyed by entry ID in the draft. Save includes edits and deletions even when scrolling or filtering hides entries.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Backup, Entry, Rollout, Summary } from "../shared/studio";
+import { useToast } from "./ui/Toast";
 
 export interface Confirmation {
   title: string;
@@ -20,34 +21,6 @@ function isStale(doc: Summary, item: Rollout) {
     doc.size !== item.size ||
     JSON.stringify(doc.sharedRange) !== JSON.stringify(item.sharedRange)
   );
-}
-
-function useToasts() {
-  const [notice, setNotice] = useState<{ text: string; error: boolean; centered: boolean } | null>(
-    null,
-  );
-  useEffect(() => {
-    if (!notice) return;
-    const id = setTimeout(
-      () => setNotice(null),
-      notice.error ? 8000 : notice.centered ? 1600 : 5000,
-    );
-    return () => clearTimeout(id);
-  }, [notice]);
-  const notify = useCallback(
-    (text: string, centered = false) => setNotice({ text, error: false, centered }),
-    [],
-  );
-  const fail = useCallback(
-    (error: unknown) =>
-      setNotice({
-        text: error instanceof Error ? error.message : String(error),
-        error: true,
-        centered: false,
-      }),
-    [],
-  );
-  return { notice, notify, fail };
 }
 
 function useDirtyGuard(dirty: boolean) {
@@ -71,7 +44,19 @@ export function useStudio() {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
-  const { notice, notify, fail } = useToasts();
+  const notify = useToast();
+  const fail = useCallback(
+    (error: unknown) => {
+      notify(error instanceof Error ? error.message : String(error), {
+        variant: "error",
+        preserve: true,
+      });
+    },
+    [notify],
+  );
+  useEffect(() => {
+    if (error) return notify(error, { variant: "error", preserve: true });
+  }, [error, notify]);
   const dirty = Boolean(draft.edits.size || draft.deletions.size);
   useDirtyGuard(dirty);
   const polling = useRef(false);
@@ -210,7 +195,7 @@ export function useStudio() {
       });
       backupRequest.current++;
       setBackups(result.backups);
-      notify("Backup created.");
+      notify("Backup created", { variant: "success" });
     });
   }
 
@@ -235,7 +220,7 @@ export function useStudio() {
             backupId,
           });
           replace(result.summary, false);
-          notify("Backup restored.", true);
+          notify("Backup restored", { variant: "success" });
         }),
     });
   }
@@ -250,7 +235,7 @@ export function useStudio() {
         deletions: [...draft.deletions],
       });
       replace(result.summary, false);
-      notify("Changes saved.");
+      notify("Changes saved", { variant: "success" });
     });
   }
 
@@ -258,8 +243,7 @@ export function useStudio() {
     current,
     revision,
     items,
-    error,
-    notice,
+    unavailable: Boolean(error),
     confirmation,
     busy,
     idle,

@@ -1,7 +1,9 @@
 import { Check, ChevronDown, ChevronRight, Cross, MagnifyingGlass } from "@nebutra/icons";
 import {
   type ComponentProps,
+  createContext,
   type ReactNode,
+  useContext,
   useId,
   useLayoutEffect,
   useRef,
@@ -129,6 +131,13 @@ export function Checkbox({ children, ...props }: ComponentProps<"input">) {
   );
 }
 // Keep the invoking element mounted until the dialog closes, including on Escape.
+export function Spinner({ label = "Loading" }: { label?: string }) {
+  return <span className="ui-spinner" role="img" aria-label={label} title={label} />;
+}
+
+// Native modal dialogs make the rest of the document inert, including overlays.
+export const ModalHost = createContext<((dialog: HTMLDialogElement) => () => void) | null>(null);
+
 export function Modal({
   id,
   headingId,
@@ -143,15 +152,19 @@ export function Modal({
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const register = useContext(ModalHost);
   useLayoutEffect(() => {
     const dialog = ref.current;
     const trigger = document.activeElement;
-    dialog?.showModal();
+    if (!dialog) return;
+    dialog.showModal();
+    const unregister = register?.(dialog);
     return () => {
-      dialog?.close();
+      unregister?.();
+      dialog.close();
       if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
-  }, []);
+  }, [register]);
   async function dismiss() {
     const dialog = ref.current;
     if (!dialog?.open || dialog.hasAttribute("data-closing")) return;
@@ -203,12 +216,14 @@ export function Disclosure({
   open,
   toggle,
   summary,
+  chevron = true,
   actions,
   children,
 }: {
   open: boolean;
   toggle: () => void;
   summary: ReactNode;
+  chevron?: boolean;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -228,7 +243,7 @@ export function Disclosure({
             toggle();
           }}
         >
-          <ChevronRight size={15} aria-hidden="true" className="ui-chevron" />
+          {chevron && <ChevronRight size={15} aria-hidden="true" className="ui-chevron" />}
           {summary}
         </button>
         {actions}

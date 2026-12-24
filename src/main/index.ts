@@ -6,6 +6,7 @@ import { historyClient } from "./history-client";
 import { validRequest } from "./validate";
 
 async function launch() {
+  if (!app.isPackaged) app.dock?.setIcon(join(app.getAppPath(), "resources/icon.png"));
   const run = historyClient(new Worker(join(import.meta.dirname, "history.js")));
   const page =
     import.meta.env.DEV && process.env.ELECTRON_RENDERER_URL

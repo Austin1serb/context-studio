@@ -56,6 +56,7 @@ function seed() {
       },
     },
     { type: "response_item", payload: message("user", "Current prompt") },
+    { type: "event_msg", payload: { type: "task_started", turn_id: "live" } },
   ];
   fs.writeFileSync(
     path.join(sessions, "child.jsonl"),
@@ -129,6 +130,7 @@ async function checkEscape(page, trigger, content) {
     const header = await page.locator(".document-bar").boundingBox();
     const drawer = await page.locator("dialog.drawer").boundingBox();
     assert.ok(drawer.y >= header.y + header.height);
+    assert.equal(drawer.width, (await page.locator(".brand").boundingBox()).width);
   }
   await page.keyboard.press("Tab");
   await page.keyboard.press("Escape");
@@ -151,6 +153,11 @@ async function checkAppearance(page) {
       .count(),
     0,
   );
+  const brand = await page.locator(".brand").boundingBox();
+  const toggle = await page.locator("#toggleThreads").boundingBox();
+  const title = await page.locator("#studioTitle").boundingBox();
+  assert.ok(toggle.x > title.x + title.width && toggle.x + toggle.width < brand.width);
+  assert.equal(brand.width, (await page.locator(".panel-left").boundingBox()).width);
   const info = ".thread-line:has(.rollout-item[aria-current]) .thread-details";
   await checkEscape(page, info, "#info-title");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -181,9 +188,25 @@ async function checkAppearance(page) {
   });
   await page.getByRole("button", { name: "Copy JSONL file path" }).click();
   assert.equal(await page.evaluate(() => window.copied), file);
+  await page.locator("dialog .ui-toast").getByText("JSONL file path copied").waitFor();
+  await page.getByRole("button", { name: "Dismiss notification" }).click();
+  await page.locator(".ui-toast").waitFor({ state: "hidden" });
   await page.keyboard.press("Escape");
   await page.locator("#info-title").waitFor({ state: "hidden" });
   await checkEscape(page, "#settingsButton", "#settings-title");
+  await page.click("#settingsButton");
+  const appearance = page.getByRole("group", { name: "Appearance" });
+  await appearance.getByRole("radio", { name: "Dark" }).check();
+  await page.locator('html[data-theme="dark"]').waitFor();
+  await page.emulateMedia({ colorScheme: "light" });
+  await appearance.getByRole("radio", { name: "Dark" }).press("ArrowLeft");
+  await page.locator('html[data-theme="light"]').waitFor();
+  await page.emulateMedia({ colorScheme: "dark" });
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  await appearance.getByRole("radio", { name: "System" }).check();
+  await page.locator('html[data-theme="dark"]').waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#settings-title").waitFor({ state: "hidden" });
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.allSettled(
@@ -227,11 +250,16 @@ async function exercise(app, lines) {
     .filter({ hasText: "Compacted subagent" });
   assert.equal(await page.getByRole("button", { name: /^Compacted subagent/ }).count(), 0);
   await toggle.click();
+  const spinner = child.getByRole("img", { name: "Running" });
+  await spinner.waitFor();
+  assert.doesNotMatch(await child.innerText(), /Running/);
   await child.click();
+  await child.and(page.locator('[aria-current="page"]')).waitFor();
   const toggles = page.locator(".entry-card .ui-disclosure-trigger");
   await toggles.first().waitFor();
   assert.equal(await page.locator('.entry-card [aria-expanded="true"]').count(), 0);
   assert.equal(await page.locator(".entry-card textarea,.entry-card .locked-text").count(), 0);
+  assert.equal(await toggles.locator(".ui-chevron").count(), 0);
   for (const button of await toggles.all()) await button.click();
   await page.getByText("Protected context", { exact: true }).waitFor();
   assert.deepEqual(
@@ -305,10 +333,13 @@ async function exercise(app, lines) {
   await page.locator("#settings-title").waitFor({ state: "hidden" });
   assert.equal(await first.inputValue(), "Local draft");
   await page.click("#saveButton");
-  await page.getByText("Changes saved.", { exact: true }).waitFor();
+  await page.getByText("Changes saved", { exact: true }).waitFor();
   assert.match(fs.readFileSync(file, "utf8"), /Local draft/);
   await page.click("#settingsButton");
   await page.click("#backupButton");
+  const creation = page.locator("dialog .ui-toast").getByText("Backup created");
+  await creation.waitFor();
+  await creation.waitFor({ state: "hidden" });
   await page.getByText("Manual backup", { exact: true }).waitFor();
   await page.keyboard.press("Escape");
   await page.locator("#settings-title").waitFor({ state: "hidden" });
@@ -326,7 +357,7 @@ async function exercise(app, lines) {
     .getByRole("button", { name: "Restore" })
     .click();
   await page.getByRole("button", { name: "Restore version" }).click();
-  await page.getByText("Backup restored.", { exact: true }).waitFor();
+  await page.getByText("Backup restored", { exact: true }).waitFor();
   assert.equal(await page.getByText("Automatic backup", { exact: true }).count(), 2);
   await page.keyboard.press("Escape");
   await page.locator("#settings-title").waitFor({ state: "hidden" });
@@ -350,7 +381,17 @@ async function exercise(app, lines) {
     path.join(archived, "child.jsonl.zst"),
     zstdCompressSync(Buffer.from(`${JSON.stringify(dependency)}\n`)),
   );
-  await page.waitForSelector("#validationBadge.bad");
+  const stale = page
+    .locator(".ui-toast")
+    .filter({ hasText: "History changed. Reload to continue." });
+  await stale.waitFor();
+  assert.equal(await page.locator("#validationBadge,#historyNote").count(), 0);
+  await stale.getByRole("button", { name: "Reload", exact: true }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.locator("#confirm-title").waitFor({ state: "hidden" });
+  await stale.getByRole("button", { name: "Dismiss" }).click();
+  await stale.waitFor({ state: "hidden" });
+  assert.match(await page.locator("#reloadButton").getAttribute("title"), /History changed/);
   assert.ok(await page.isDisabled("#saveButton"));
   assert.equal(await first.inputValue(), "Local draft");
   assert.equal(fs.readFileSync(file, "utf8"), lines.join(""));
@@ -374,7 +415,7 @@ try {
   });
   await exercise(app, lines);
   console.log(
-    "PASS SQLite discovery, system themes at 420/768/1440px, conversation info, Geist fonts, reduced motion, entry disclosures, keyboard navigation, Escape and focus return, filters, infinite scroll, close/quit, settings, versioned save/restore and stale draft after compressed fork",
+    "PASS SQLite discovery, toasts, theme preferences and system themes at 420/768/1440px, conversation info, Geist fonts, reduced motion, entry disclosures, keyboard navigation, Escape and focus return, filters, infinite scroll, close/quit, settings, versioned save/restore and stale draft after compressed fork",
   );
 } finally {
   if (app) {

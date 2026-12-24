@@ -13,7 +13,7 @@ Install dependencies with `npm ci` at the repository root. Use macOS with Node 2
 - Run `npm run test:codex` after changing history, IPC or browser transport. It tests both hosts.
 - Run `npm run test:codex:browser` for the [HTTP adapter](../../tests/integration/browser.mjs). It starts the real Vite preview and uses the renderer's client against the bound port. It does not click through a browser window.
 - Run `npm run test:codex:electron` for the [preload adapter](../../tests/integration/electron.mjs). It builds Electron and checks the real isolated window and sender restrictions.
-- Run `npm run check` for lint, unit and [browser bridge](../../tests/integration/browser.test.mjs) tests, type checking, a build and the [desktop UI tests](../../tests/e2e/desktop.mjs). These cover appearance at 420, 768 and 1440px, reduced motion, disclosure, filtering, keyboard navigation, backups, draft retention, close and quit prompts, and stale drafts when a compressed dependent appears.
+- Run `npm run check` for lint, unit and [browser bridge](../../tests/integration/browser.test.mjs) tests, type checking, a build and the [desktop UI tests](../../tests/e2e/desktop.mjs). These cover appearance at 420, 768 and 1440px, theme overrides, toast actions, reduced motion, disclosure, filtering, keyboard navigation, backups, draft retention, close and quit prompts, and stale drafts when a compressed dependent appears.
 
 ## Where to debug
 

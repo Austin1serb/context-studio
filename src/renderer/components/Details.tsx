@@ -1,17 +1,19 @@
-import { Archive, ArrowLeft, Check, ClockRewind, Copy, Cross } from "@nebutra/icons";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Archive, ArrowLeft, ClockRewind, Copy, Cross } from "@nebutra/icons";
+import { useEffect, useRef, useState } from "react";
 import type { Backup, Rollout, Summary } from "../../shared/studio";
 import { Button, IconButton, Modal } from "../ui/controls";
+import { type Theme, ThemeSwitcher } from "../ui/ThemeSwitcher";
+import { useToast } from "../ui/Toast";
 import type { Confirmation } from "../useStudio";
 
 function CopyValue({ label, value }: { label: string; value: string }) {
-  const [result, setResult] = useState("");
+  const notify = useToast();
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setResult("Copied");
+      notify(`${label} copied`);
     } catch {
-      setResult("Copy failed. Select the text to copy it manually.");
+      notify("Copy failed. Select the text to copy it manually.", { variant: "error" });
     }
   }
   return (
@@ -21,16 +23,9 @@ function CopyValue({ label, value }: { label: string; value: string }) {
         <code title={value} dir="ltr">
           {value}
         </code>
-        <IconButton
-          label={`Copy ${label}`}
-          onClick={() => void copy()}
-          onBlur={() => setResult("")}
-        >
-          {result === "Copied" ? <Check /> : <Copy />}
+        <IconButton label={`Copy ${label}`} onClick={() => void copy()}>
+          <Copy />
         </IconButton>
-      </dd>
-      <dd role="status" className="text-label-12">
-        {result}
       </dd>
     </div>
   );
@@ -46,23 +41,31 @@ export function ConversationInfo({
   close: () => void;
 }) {
   const [doc, setDoc] = useState(current?.path === item.path ? current : null);
-  const [error, setError] = useState("");
+  const notify = useToast();
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (doc) return;
     let closed = false;
+    let dismiss: (() => void) | undefined;
     // Read a snapshot without switching the active editor or touching its draft.
     window.studio.open({ path: item.path }).then(
       (snapshot) => {
         if (!closed) setDoc(snapshot);
       },
       (cause) => {
-        if (!closed) setError(cause instanceof Error ? cause.message : String(cause));
+        if (closed) return;
+        setFailed(true);
+        dismiss = notify(cause instanceof Error ? cause.message : String(cause), {
+          variant: "error",
+          preserve: true,
+        });
       },
     );
     return () => {
       closed = true;
+      dismiss?.();
     };
-  }, [doc, item.path]);
+  }, [doc, item.path, notify]);
   const threadId = doc?.meta.threadId ?? item.threadId;
   const turns = [
     ...new Set(doc?.entries.map((entry) => entry.turnId).filter((id): id is string => Boolean(id))),
@@ -87,7 +90,7 @@ export function ConversationInfo({
                 <CopyValue key={id} label={`Turn ${index + 1} ID`} value={id} />
               ))}
             </dl>
-            {error ? <p role="alert">{error}</p> : !doc && <p role="status">Loading turns…</p>}
+            {!doc && !failed && <p role="status">Loading turns…</p>}
           </div>
         </>
       )}
@@ -106,7 +109,8 @@ interface SettingsProps {
   backups: Backup[];
   restore: (id: string) => void;
   canRestore: boolean;
-  children: ReactNode;
+  theme: Theme;
+  setTheme: (value: Theme) => void;
 }
 export function Settings({
   title,
@@ -117,7 +121,8 @@ export function Settings({
   backups,
   restore,
   canRestore,
-  children,
+  theme,
+  setTheme,
 }: SettingsProps) {
   return (
     <Modal className="settings" headingId="settings-title" close={close}>
@@ -131,6 +136,15 @@ export function Settings({
             <h1 id="settings-title" className="text-heading-24">
               Settings
             </h1>
+            <section className="material-base settings-row appearance">
+              <div>
+                <h2 className="text-heading-16">Appearance</h2>
+                <p>
+                  {theme === "system" ? "System default" : theme === "light" ? "Light" : "Dark"}
+                </p>
+              </div>
+              <ThemeSwitcher value={theme} onChange={setTheme} />
+            </section>
             <section className="material-base">
               <div className="settings-row">
                 <div>
@@ -174,7 +188,6 @@ export function Settings({
               </>
             )}
           </div>
-          {children}
         </>
       )}
     </Modal>

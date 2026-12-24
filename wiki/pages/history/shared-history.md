@@ -5,6 +5,7 @@ paths:
   - src/main/history/rollout.mjs
   - src/main/history/discovery.mjs
   - src/renderer/editor/Editor.tsx
+  - src/renderer/editor/useHistoryNotice.ts
 ---
 
 # Forks and shared history
@@ -13,7 +14,7 @@ paths:
 
 In [rollout.mjs](../../../src/main/history/rollout.mjs), `firstLocalOrdinal` starts paginated validation at `history_base.end_ordinal_exclusive` or zero when no base exists. A missing or malformed boundary cannot be inferred from the first item. Count nonblank records. Physical line indexes still include blank lines.
 
-[The editor](../../../src/renderer/editor/Editor.tsx) adds **After fork** above the local entries of an explicit fork. It marks the visible local section. The actual split can precede the first local record. No ancestor transcript is loaded. Shared lock pills identify entries another session depends on. Reserve `HistoryNote` for inherited segments and read-only errors.
+[The editor](../../../src/renderer/editor/Editor.tsx) adds **After fork** above the local entries of an explicit fork. It marks the visible local section. The actual split can precede the first local record. No ancestor transcript is loaded. Shared lock pills identify entries another session depends on. The [history notification hook](../../../src/renderer/editor/useHistoryNotice.ts) reports inherited segments and read-only errors in toasts.
 
 ## Why an action is locked
 

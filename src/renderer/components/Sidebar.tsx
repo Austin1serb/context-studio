@@ -1,12 +1,12 @@
 import { ChevronRight, GitBranch, Information } from "@nebutra/icons";
 import { useState } from "react";
 import type { Rollout, Summary } from "../../shared/studio";
-import { IconButton, SearchInput } from "../ui/controls";
+import { IconButton, SearchInput, Spinner } from "../ui/controls";
 import { ConversationInfo } from "./Details";
 
 interface SidebarProps {
   items: Rollout[] | null;
-  error: string | null;
+  unavailable: boolean;
   current: Summary | null;
   open: (item: Rollout) => void;
   busy: boolean;
@@ -78,7 +78,7 @@ function Thread({
         {(child || item.isFork) && <GitBranch size={14} />}
         <span className="title">{title}</span>
         <span className="thread-info text-label-12">
-          {item.status.idle ? elapsed(item.mtimeMs) : "Running"}
+          {item.status.idle ? elapsed(item.mtimeMs) : <Spinner label="Running" />}
         </span>
       </button>
       <IconButton
@@ -116,7 +116,7 @@ function groupThreads(items: Rollout[], query: string) {
     );
 }
 
-export function Sidebar({ items, error, current, open, busy }: SidebarProps) {
+export function Sidebar({ items, unavailable, current, open, busy }: SidebarProps) {
   const [info, setInfo] = useState<Rollout | null>(null);
   const active = current?.path;
   const threadProps = { active, open, busy, info: setInfo };
@@ -124,7 +124,11 @@ export function Sidebar({ items, error, current, open, busy }: SidebarProps) {
   const [expanded, setExpanded] = useState(new Map<string, boolean>());
   const query = search.trim().toLowerCase();
   const groups = groupThreads(items ?? [], query);
-  const hint = error ?? (items ? "No matching threads" : "Loading Codex sessions…");
+  const hint = unavailable
+    ? "Threads unavailable"
+    : items
+      ? "No matching threads"
+      : "Loading Codex sessions…";
   return (
     <nav className="sidebar" aria-label="Codex threads">
       <div className="panel-heading">
@@ -145,7 +149,7 @@ export function Sidebar({ items, error, current, open, busy }: SidebarProps) {
         }}
       />
       <div id="rolloutList" className="rollout-list">
-        {error || !groups.length ? (
+        {!groups.length ? (
           <div className="empty">{hint}</div>
         ) : (
           groups.map(({ root, subagents }, index) => {

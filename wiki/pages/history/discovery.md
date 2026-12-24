@@ -20,6 +20,6 @@ paths:
 - `forked_from_id` identifies a fork for the sidebar. The editor can open existing forks. Fork creation belongs to Codex.
 - `history_base` identifies a [physical segment](shared-history.md). After a revert its ID can differ from the conversation ID even within one thread. The inherited-history hint compares header IDs and cannot establish that another conversation owns the referenced file.
 
-`scanLifecycle` caches file summaries by size and modification time. It scans backward for the last lifecycle event. The editor reparses the complete file on open. A sidebar idle indicator alone cannot authorize a save.
+`scanLifecycle` caches file summaries by size and modification time. It scans backward for the last lifecycle event. The editor reparses the complete file on open. The sidebar shows a rotating ring during active turns. An idle indicator alone cannot authorize a save.
 
 Check [title and dependency fixtures](../../../tests/unit/history-and-titles.test.mjs) and [lifecycle tests](../../../tests/unit/rollout.test.mjs).

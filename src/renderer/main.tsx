@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { ToastProvider } from "./ui/Toast";
 import "./styles.css";
 
 if (import.meta.env.DEV && import.meta.env.MODE === "browser") {
@@ -7,4 +8,9 @@ if (import.meta.env.DEV && import.meta.env.MODE === "browser") {
 }
 
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root)
+  createRoot(root).render(
+    <ToastProvider>
+      <App />
+    </ToastProvider>,
+  );

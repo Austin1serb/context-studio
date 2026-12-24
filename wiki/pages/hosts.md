@@ -22,7 +22,7 @@ Run npm commands at the repo root. See [setup](../../README.md). Use Node 24.2+ 
 
 ## Electron
 
-`npm run dev` runs Electron with Vite. `npm run build` writes the main process, history worker, preload and renderer to `out/`. `npm start` launches that build.
+`npm run dev` runs Electron with Vite. `npm run build` writes the main process, history worker, preload and renderer to `out/`. `npm start` launches that build. Unpackaged launches use [the Dock icon](../../resources/icon.png). The [studio mark](../../src/renderer/studio.svg) supplies the header and favicon.
 
 The [preload](../../src/preload/index.ts) exposes only named [Studio methods](../../src/shared/bridge.ts) on `window.studio`. The [main process](../../src/main/index.ts) checks the sending window, frame, URL and arguments. Test native close and quit handling in Electron.
 

@@ -57,7 +57,9 @@ Token 数量为估算值。**Full history** 包含已不在当前上下文中的
 
 Electron 通过 IPC 发送请求。浏览器开发模式通过 Vite 的 `POST /api/studio` 发送请求。两者使用同一个历史记录工作线程。桌面应用无需启动 HTTP 接口。
 
-开发模式下，点击设置旁的书本图标可打开 **Design system**，查看组件和过渡动画示例。[Geist 指南](.agents/skills/geist/SKILL.md) 介绍了共享组件、主题和视觉检查方法。
+在 **Settings → Appearance**（设置 → 外观）中选择跟随系统、浅色或深色。浏览器预览和 Electron 应用分别记住各自的偏好。
+
+开发模式下，点击设置旁的书本图标可打开 **Design system**，查看组件、通知和过渡动画示例。[Geist 指南](.agents/skills/geist/SKILL.md) 介绍了共享组件、主题和视觉检查方法。
 
 ## 验证
 

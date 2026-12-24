@@ -57,7 +57,9 @@ Token counts are estimates. **Full history** includes inactive entries. Codex co
 
 Electron sends requests through IPC. Browser development sends them to `POST /api/studio` on the Vite server. Both use the same history worker. The desktop app runs without an HTTP API.
 
-In development, open the book icon beside Settings to inspect **Design system** examples, including transitions. The [Geist guide](.agents/skills/geist/SKILL.md) covers shared controls, themes and visual checks.
+Choose **System**, **Light** or **Dark** under **Settings → Appearance**. The browser preview and Electron remember their own preferences.
+
+In development, open the book icon beside Settings to inspect **Design system** examples, including toasts and transitions. The [Geist guide](.agents/skills/geist/SKILL.md) covers shared controls, themes and visual checks.
 
 ## Verification
 

@@ -27,3 +27,7 @@ Complete the Geist design system, componentization and full desktop redesign bef
 ## 2026-12-23 — Simplify the React editor
 
 Remove the explicit offline editing mode. Keep manual backups in Settings, full-history token counts and active read-only context. Move IDs and paths to copyable conversation info. Keep subagents collapsed with animated disclosure and follow the system theme.
+
+## 2026-12-23 — Appearance and editor feedback
+
+Allow light and dark overrides in Settings. Use Geist toasts for user messages instead of banners between the usage meter and editor. Show a spinner for running threads and place the sidebar control to the right of the brand, with a divider aligned to the drawer.

@@ -1,5 +1,6 @@
-import { Cross, Layers, Window } from "@nebutra/icons";
+import { Cross, Window } from "@nebutra/icons";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
+import { StudioMark } from "../components/Welcome";
 import {
   Badge,
   Button,
@@ -10,9 +11,12 @@ import {
   Modal,
   SearchInput,
   Select,
+  Spinner,
   StatusDot,
   UsageMeter,
 } from "./controls";
+import { type Theme, ThemeSwitcher } from "./ThemeSwitcher";
+import { useToast } from "./Toast";
 import "./playground.css";
 
 const tabs = ["Controls", "Typography", "Colors", "Materials", "Transitions"] as const;
@@ -53,8 +57,13 @@ function Specimen({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-function Controls({ open }: { open: () => void }) {
+interface Appearance {
+  theme: Theme;
+  setTheme: (value: Theme) => void;
+}
+function Controls({ open, theme, setTheme }: Appearance & { open: () => void }) {
   const [query, setQuery] = useState("");
+  const toast = useToast();
 
   const [clicked, setClicked] = useState("");
   return (
@@ -111,12 +120,40 @@ function Controls({ open }: { open: () => void }) {
       </Specimen>
       <Specimen name="Status">
         <div className="pg-line">
+          <Spinner />
           {tones.map((tone, i) => (
             <Badge tone={tone} key={tone}>
               <StatusDot tone={tone} />
               {statuses[i]}
             </Badge>
           ))}
+        </div>
+      </Specimen>
+      <Specimen name="Theme switcher">
+        <div className="pg-line">
+          <ThemeSwitcher value={theme} onChange={setTheme} />
+        </div>
+      </Specimen>
+      <Specimen name="Toasts">
+        <div className="pg-line">
+          <Button onClick={() => toast("Thread ID copied")}>Default</Button>
+          <Button onClick={() => toast("Changes saved", { variant: "success" })}>Success</Button>
+          <Button onClick={() => toast("Only local entries are shown", { variant: "warning" })}>
+            Warning
+          </Button>
+          <Button onClick={() => toast("Couldn’t load backups. Try again.", { variant: "error" })}>
+            Error
+          </Button>
+          <Button
+            onClick={() => {
+              toast("Entry deleted", {
+                duration: 7500,
+                action: { label: "Undo", onClick: () => toast("Entry restored") },
+              });
+            }}
+          >
+            Action
+          </Button>
         </div>
       </Specimen>
       <Specimen name="Usage meter">
@@ -282,11 +319,11 @@ function Transitions({ open }: { open: () => void }) {
     </>
   );
 }
-interface PlaygroundProps {
+interface PlaygroundProps extends Appearance {
   close: () => void;
 }
 
-export function Playground({ close }: PlaygroundProps) {
+export function Playground({ close, theme, setTheme }: PlaygroundProps) {
   const [tab, setTab] = useState<Tab>("Controls");
   const [example, setExample] = useState(false);
   function activate(next: Tab) {
@@ -314,7 +351,7 @@ export function Playground({ close }: PlaygroundProps) {
           <>
             <header className="pg-header">
               <div className="pg-wrap pg-top">
-                <Layers size={18} />
+                <StudioMark />
                 <h1 className="text-heading-16" id="pg-title">
                   Design system
                 </h1>
@@ -351,7 +388,9 @@ export function Playground({ close }: PlaygroundProps) {
                 aria-labelledby={`pg-${name}`}
                 hidden={tab !== name}
               >
-                {name === "Controls" && <Controls open={() => setExample(true)} />}
+                {name === "Controls" && (
+                  <Controls open={() => setExample(true)} theme={theme} setTheme={setTheme} />
+                )}
                 {name === "Typography" && <Typography />}
                 {name === "Colors" && <Colors />}
                 {name === "Materials" && <Materials />}
