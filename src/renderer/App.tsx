@@ -43,6 +43,7 @@ function initialTheme(): Theme {
 export function App() {
   const {
     current,
+    active,
     revision,
     draft,
     backups,
@@ -66,7 +67,7 @@ export function App() {
     document.documentElement.dataset.theme = theme === "system" ? (dark ? "dark" : "light") : theme;
   }, [dark, theme]);
   const reload = () => {
-    if (current) actions.open(current);
+    if (current) actions.open(active ?? current);
   };
   const issue = useHistoryNotice(current, reload);
   const narrow = useMedia("(max-width: 820px)");
@@ -75,7 +76,6 @@ export function App() {
   const [hidden, setHidden] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [panel, setPanel] = useState<"settings" | "playground" | null>(null);
-  const active = items?.find((item) => item.path === current?.path);
   const title = active?.title || current?.title || "Untitled thread";
   const close = () => setPanel(null);
   useEffect(() => {
@@ -118,6 +118,7 @@ export function App() {
       <Sidebar
         items={items}
         current={current}
+        active={active?.path}
         unavailable={unavailable}
         busy={busy}
         open={(item) => {

@@ -26,7 +26,7 @@ const activities = new Map([
   ["subagent", { label: "Subagent", Icon: Users }],
 ]);
 
-export function toolPresentation(entry: Entry) {
+export function toolPresentation(entry: Pick<Entry, "kind" | "toolActivity" | "toolName">) {
   if (entry.kind !== "tool-output" && entry.kind !== "tool-activity") return;
   return (
     (entry.toolActivity && activities.get(entry.toolActivity)) || {

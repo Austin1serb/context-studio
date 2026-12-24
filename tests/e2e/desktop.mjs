@@ -313,9 +313,18 @@ async function exercise(app, lines) {
   assert.match(await page.locator(".token-pill").first().textContent(), /^[\d,]+t$/);
   assert.equal(await toggles.first().getAttribute("aria-expanded"), "false");
   const card = page.locator(".entry-card").first();
+  const symbol = card.locator(".role-symbol");
+  assert.equal(
+    await symbol.evaluate((icon) => getComputedStyle(icon).backgroundColor),
+    "rgba(0, 0, 0, 0)",
+  );
+  await card.hover();
   await card.getByRole("button", { name: "Delete entry" }).click();
+  await card.getByText("Pending deletion", { exact: true }).waitFor();
+  assert.match(await card.locator(".token-pill").innerText(), /^[\d,]+t$/);
   assert.equal(await toggles.first().getAttribute("aria-expanded"), "false");
   await card.getByRole("button", { name: "Undo deletion" }).click();
+  assert.equal(await card.getByText("Pending deletion", { exact: true }).count(), 0);
   await toggles.first().press("Enter");
   assert.equal(await first.inputValue(), "Message 0");
   await page.click("#toggleThreads");
@@ -325,6 +334,7 @@ async function exercise(app, lines) {
   assert.ok(!(await page.locator("#editorContent").innerText()).includes("\u2248"));
   await checkAppearance(page);
   await first.fill("Local draft");
+  await card.getByText("Edited", { exact: true }).waitFor();
   await toggle.click();
   await child.hover();
   const childRow = page.locator(".subagent-row");

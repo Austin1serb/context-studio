@@ -10,6 +10,12 @@ paths:
 
 [discoverRollouts](../../../src/main/history/discovery.mjs) starts from uncompressed JSONL files. The default view scans the sessions tree with a file cap before sorting by modification time. A database row alone never creates a sidebar item. Archived and compressed files still count for [shared history](shared-history.md).
 
+## Which file appears in Threads
+
+Codex can keep the same conversation ID across several files after a revert. Before sorting and limiting the list, `currentSegments` checks each file’s header ID and resolved path against `threads.id` and `threads.rollout_path` in `state_5.sqlite`. A unique match gets `isCurrentSegment` and represents that conversation in the sidebar. A newer modification time on another file cannot override Codex’s choice.
+
+If the database is unavailable or the scan finds no unique match, keep the discovered files visible. Forks with distinct IDs remain separate even when their titles match. The sidebar filter leaves the full [shared history index](shared-history.md#why-an-action-is-locked) intact. See [editor refresh](../editor.md#state-that-must-survive-a-redraw) for active file changes.
+
 ## If a title looks like prompt text
 
 `threadMetadata` opens `state_5.sqlite` for reading. It selects available columns and joins by resolved rollout path first, then header ID. A nonempty `threads.name` wins. Otherwise subagents use their nickname and path. Other threads fall back to cleaned title or opening message. Check SQLite availability, schema and path matching before changing truncation in [the sidebar](../../../src/renderer/components/Sidebar.tsx).

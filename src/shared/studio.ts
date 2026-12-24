@@ -8,6 +8,7 @@ export interface Rollout {
   path: string;
   name: string;
   threadId: string | null;
+  isCurrentSegment?: boolean;
   title: string;
   error?: string;
   size: number;

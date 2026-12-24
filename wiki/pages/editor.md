@@ -18,7 +18,7 @@ Use the [project Geist skill](../../.agents/skills/geist/SKILL.md) for desktop v
 
 [buildTimeline](../../src/renderer/editor/timeline.ts) walks active entries in stored order. Each consecutive run of **Compacted context** or **Shared history** starts collapsed. Compacted entries that are also shared appear once under Compacted context and keep their locks. A lock on deletion alone or a history error does not make an entry part of Shared history.
 
-Each group and the **Current activity** that follows it load independently. Opening a group reveals the entry headers. Search and type filters temporarily open matching groups and show the match count against the full group size. The token estimate covers the whole group, including edits and excluding pending deletions. Clearing filters restores the previous group state. Automatic refreshes of the same conversation keep the editor mounted.
+Each group and the **Current activity** that follows it load independently. Opening a group reveals the entry headers. Search and type filters temporarily open matching groups and show the match count against the full group size. The token estimate covers the whole group, including edits and excluding pending deletions. Clearing filters restores the previous group state. Automatic refreshes of the same file keep the editor mounted.
 
 [Tool presentation](../../src/renderer/editor/toolPresentation.ts) maps optional [activity hints](history/entries.md#tool-activity) to a Geist icon and label. Unknown tools keep their original name and terminal icon. Hover a recognized label to see the tool name. Search matches both names. **Tool outputs** includes read-only web and image actions.
 
@@ -31,7 +31,9 @@ Use [useToast](../../src/renderer/ui/Toast.tsx) for operation results. The provi
 ## State that must survive a redraw
 
 - Keep drafts and pending deletions keyed by entry ID in the draft. Save includes edits and deletions even when scrolling or filtering hides entries.
-- `refresh` in `useStudio` polls the thread list. A changed size, modification time or shared range triggers a reload when idle and clean. Otherwise preserve drafts, mark stale and block saving. A new dependent thread can change locks without touching this file.
+- `refresh` in `useStudio` polls the thread list. Follow the [active file](history/discovery.md#which-file-appears-in-threads) for the open conversation ID when Codex confirms it. Otherwise match the exact open path.
+- A changed path, size, modification time or shared range triggers a reload when idle and clean. A new dependent thread can change locks without touching the open file. Switching files resets the editor because entry IDs can repeat across files.
+- If the thread is running or has a draft when a change arrives, preserve edits on the original file, mark it stale and block saving. Both Reload controls target the active file and ask before discarding edits.
 - Honor `editable` and `deletable` independently. [UI summaries](../../src/main/history/ui-summary.mjs) shorten large noneditable text. Fetch the full entry by ID for display without changing permissions.
 
 For a smoke test, edit a disposable thread, switch filters, then introduce a dependent session. Confirm the draft survives, save disables and reload shows [shared locks](history/shared-history.md). Check both themes and [both launch modes](hosts.md).

@@ -72,14 +72,71 @@ export function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
   );
 }
 
-function entrySymbol(entry: Entry): { Icon: typeof Code; label?: string; tone?: Tone } {
+type EntryLabel = Pick<
+  Entry,
+  "role" | "kind" | "toolActivity" | "toolName" | "lockedReason" | "contentPartCount"
+>;
+
+function entrySymbol(entry: EntryLabel): { Icon: typeof Code; label: string; tone?: Tone } {
   const tool = toolPresentation(entry);
   if (tool) return { ...tool, tone: "teal" };
-  if (entry.kind === "reasoning") return { Icon: Brain, tone: "purple" };
+  if (entry.kind === "reasoning") return { Icon: Brain, label: "Reasoning", tone: "purple" };
   if (entry.kind === "compaction-summary")
     return { Icon: Layers, label: "Compaction summary", tone: "pink" };
-  if (entry.role === "user") return { Icon: User, tone: "blue" };
-  return { Icon: entry.role === "assistant" ? Message : Code };
+  if (entry.role === "user") return { Icon: User, label: "User", tone: "blue" };
+  return {
+    Icon: entry.role === "assistant" ? Message : Code,
+    label: entry.role.charAt(0).toUpperCase() + entry.role.slice(1),
+  };
+}
+
+export function EntrySummary({
+  entry,
+  tokens,
+  lock,
+  changed,
+  deleted,
+}: {
+  entry: EntryLabel;
+  tokens: number;
+  lock?: string;
+  changed?: boolean;
+  deleted?: boolean;
+}) {
+  const { Icon, tone, label: title } = entrySymbol(entry);
+  return (
+    <>
+      <span className="role-symbol" data-tone={tone}>
+        <Icon size={16} aria-hidden="true" />
+      </span>
+      <span className="entry-identity">
+        <span
+          className="text-button-14"
+          title={entry.toolName !== title ? entry.toolName : undefined}
+        >
+          {title}
+        </span>
+        {(entry.contentPartCount ?? 0) > 1 && (
+          <span className="entry-meta text-label-13">{entry.contentPartCount} parts</span>
+        )}
+        {lock && (
+          <Badge size="small" tone="amber" title={entry.lockedReason}>
+            <LockClosed />
+            {lock}
+          </Badge>
+        )}
+        {(deleted || changed) && (
+          <Badge size="small" tone={deleted ? "red" : "blue"}>
+            {deleted ? "Pending deletion" : "Edited"}
+          </Badge>
+        )}
+      </span>
+      <span className="token-pill">
+        {fmtNumber(tokens)}
+        <abbr title="tokens">t</abbr>
+      </span>
+    </>
+  );
 }
 
 const filters = {
@@ -110,8 +167,6 @@ function EntryCard({
 }) {
   const [loading, setLoading] = useState("Load full text");
   const ref = useRef<HTMLElement>(null);
-  const { Icon: RoleIcon, tone, label } = entrySymbol(entry);
-  const title = label ?? entry.role.charAt(0).toUpperCase() + entry.role.slice(1);
   const text = draft.edits.get(entry.id) ?? entry.text;
   const changed = draft.edits.has(entry.id);
   const deleted = draft.deletions.has(entry.id);
@@ -124,7 +179,6 @@ function EntryCard({
       : entry.sharedDeleteLocked
         ? "Shared link · Cannot delete"
         : "";
-  const meta = (entry.contentPartCount ?? 0) > 1 && `${entry.contentPartCount} parts`;
   const classes = [
     "entry-card",
     deleted && "deleted",
@@ -155,36 +209,13 @@ function EntryCard({
         open={open}
         toggle={toggle}
         summary={
-          <>
-            <span className="entry-identity">
-              <span
-                className="entry-role"
-                title={entry.toolName !== title ? entry.toolName : undefined}
-              >
-                <span className="role-symbol" data-role={entry.role} data-tone={tone}>
-                  <RoleIcon size={16} aria-hidden="true" />
-                </span>
-                {title}
-              </span>
-              {lock && (
-                <Badge size="small" tone="amber" title={entry.lockedReason}>
-                  <LockClosed size={12} />
-                  {lock}
-                </Badge>
-              )}
-              {changed && !deleted && (
-                <Badge size="small" tone="blue">
-                  Edited
-                </Badge>
-              )}
-              {meta && <span className="entry-meta">{meta}</span>}
-            </span>
-            <span className="token-pill">
-              {deleted ? "Pending deletion · " : ""}
-              {fmtNumber(currentEntryTokens(entry, draft.edits))}
-              <abbr title="tokens">t</abbr>
-            </span>
-          </>
+          <EntrySummary
+            entry={entry}
+            tokens={currentEntryTokens(entry, draft.edits)}
+            lock={lock}
+            changed={changed}
+            deleted={deleted}
+          />
         }
         actions={
           <div className="entry-actions">
@@ -204,7 +235,7 @@ function EntryCard({
             {entry.deletable && (
               <IconButton
                 label={deleted ? "Undo deletion" : "Delete entry"}
-                className="delete"
+                className={deleted ? "undo" : "delete"}
                 disabled={busy}
                 onClick={() => toggleDeletion(entry)}
               >
@@ -252,7 +283,7 @@ function EntryCard({
           <textarea
             className="ui-field"
             spellCheck={false}
-            aria-label={`Edit ${title}`}
+            aria-label={`Edit ${entrySymbol(entry).label}`}
             value={text}
             disabled={busy}
             onChange={(event) => edit(entry, event.currentTarget.value)}
@@ -261,7 +292,7 @@ function EntryCard({
           <>
             <div className="locked-text">{text}</div>
             <div className="lock-note">
-              <LockClosed size={12} />{" "}
+              {deleted ? <ClockRewind size={12} /> : <LockClosed size={12} />}
               {deleted
                 ? "Undo deletion to keep this entry."
                 : entry.lockedReason || "This record is read-only."}
@@ -322,7 +353,7 @@ function HistorySummary({ group }: { group: HistoryGroup }) {
       <Icon size={16} aria-hidden="true" />
       <span className="history-label">
         <span className="text-button-14">{compact ? "Compacted context" : "Shared history"}</span>
-        <span className="text-label-12">
+        <span className="text-label-13">
           {group.entries.length < group.total && `${fmtNumber(group.entries.length)} of `}
           {fmtNumber(group.total)} {group.total === 1 ? "entry" : "entries"}
         </span>

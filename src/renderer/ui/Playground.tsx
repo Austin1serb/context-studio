@@ -2,6 +2,7 @@ import { Archive, Cross, LockClosed, Window } from "@nebutra/icons";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 import { ThreadLine } from "../components/Sidebar";
 import { StudioMark } from "../components/Welcome";
+import { EntrySummary } from "../editor/Editor";
 import { Colors } from "./Colors";
 import {
   Badge,
@@ -56,6 +57,41 @@ interface Appearance {
   theme: Theme;
   setTheme: (value: Theme) => void;
 }
+const sampleEntries = [
+  { role: "user", kind: "message", tokens: 6, text: "Check the release notes." },
+  { role: "reasoning", kind: "reasoning", tokens: 8, text: "Checking the list of changes." },
+  { role: "tool", kind: "tool-output", toolActivity: "read", tokens: 5, text: "Read CHANGELOG.md" },
+  { role: "assistant", kind: "message", tokens: 7, text: "The notes are up to date." },
+  {
+    role: "summary",
+    kind: "compaction-summary",
+    tokens: 8,
+    text: "The release notes were reviewed.",
+  },
+];
+
+function EntryExamples() {
+  const [active, setActive] = useState<string>();
+  return (
+    <div className="material-small ui-list">
+      {sampleEntries.map((entry) => (
+        <article className="entry-card" data-kind={entry.kind} key={entry.role}>
+          <Disclosure
+            chevron={false}
+            open={entry.role === active}
+            toggle={() => setActive(active === entry.role ? undefined : entry.role)}
+            summary={
+              <EntrySummary entry={entry} tokens={entry.tokens} changed={entry.role === "user"} />
+            }
+          >
+            <div className="locked-text">{entry.text}</div>
+          </Disclosure>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 function Controls({ open }: { open: () => void }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
@@ -161,14 +197,14 @@ function Controls({ open }: { open: () => void }) {
           ))}
         </div>
         <div className="pg-line">
-          <Badge tone="teal">Tool</Badge>
-          <Badge tone="purple">Reasoning</Badge>
-          <Badge tone="pink">Summary</Badge>
           <Badge size="small">17</Badge>
           <Badge size="small" tone="amber">
             <LockClosed /> Shared · Locked
           </Badge>
         </div>
+      </Specimen>
+      <Specimen name="Entry rows">
+        <EntryExamples />
       </Specimen>
       <Specimen name="Toasts">
         <div className="pg-line">

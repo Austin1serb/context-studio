@@ -8,6 +8,7 @@ interface SidebarProps {
   items: Rollout[] | null;
   unavailable: boolean;
   current: Summary | null;
+  active: string | undefined;
   open: (item: Rollout) => void;
   busy: boolean;
 }
@@ -131,9 +132,8 @@ function groupThreads(items: Rollout[], query: string) {
     );
 }
 
-export function Sidebar({ items, unavailable, current, open, busy }: SidebarProps) {
+export function Sidebar({ items, unavailable, current, active, open, busy }: SidebarProps) {
   const [info, setInfo] = useState<Rollout | null>(null);
-  const active = current?.path;
   const threadProps = { active, open, busy, info: setInfo };
   const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState(new Map<string, boolean>());

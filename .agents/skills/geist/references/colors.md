@@ -19,19 +19,21 @@ Use opaque gray for standard edges and text. Choose gray-alpha where the underly
 
 ## Context Studio roles
 
-These assignments are local decisions. The editor keeps role names and distinct glyphs visible. Color supplements those cues. Use [Badge and StatusDot](../../../../src/renderer/ui/controls.tsx) with a typed tone. Colored badges and role circles pair step 900 with 200. Dots use 700. Neutral badges use the primary foreground.
+In [Vercel Deployments](https://vercel.com/dashboard), Chrome showed gray-1000 labels, gray-900 metadata, a 10px state dot and a mix of neutral and colored badges in both themes (2026-12-24). The following mapping is a Context Studio adaptation.
+
+In entry lists, identify roles by glyph and name. Use an unfilled `--muted` glyph at rest, including for assistant messages. On hover, keyboard focus or expansion, change **only the glyph** to the role’s 900 foreground or `--fg` for neutral roles. Keep labels at `--fg` and token counts at `--muted`. One neutral hover fill covers the header. Reserve persistent color for state, using a labeled [Badge](../../../../src/renderer/ui/controls.tsx) with a typed tone. Colored badges pair 900 with 200. Status dots use 700.
 
 | Role | Tone | Meaning |
 | --- | --- | --- |
-| `--accent` | blue | User messages and edits |
-| `--tool` | teal | Tool activity and results |
-| `--reasoning` | purple | Reasoning |
-| `--summary` | pink | Compaction summaries |
+| `--accent` | blue | Active user glyph and Edited badge |
+| `--tool` | teal | Active tool glyph |
+| `--reasoning` | purple | Active reasoning glyph |
+| `--summary` | pink | Active compaction summary glyph |
 | `--success` | green | Token savings and successful validation |
 | `--warning` | amber | Shared locks, unsaved changes and token increases |
 | `--danger` | red | Errors and pending deletions. Use `--danger-bg` for destructive hover. |
 
-Keep assistant messages on an inverted neutral circle. Use `--focus` for keyboard emphasis and the shared focus-ring or focus-border styles on controls. The Tailwind text utilities include `text-tool`, `text-reasoning` and `text-summary`.
+Use the shared focus ring or focus border for keyboard emphasis. In **Controls → Entry rows**, compare closed, hovered, focused and expanded examples with the editor. The Tailwind text utilities include `text-tool`, `text-reasoning` and `text-summary`.
 
 ## Source and verification
 

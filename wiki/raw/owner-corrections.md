@@ -43,3 +43,7 @@ While reviewing how often the editor categorizes `exec` calls, the owner set a p
 ## 2026-12-23 — Tool labels
 
 Remove JavaScript parsing and speculative command classification. Keep labels that explicit tool names and Codex metadata can reliably identify.
+
+## 2026-12-24 — Entry list colors
+
+The owner rejected the role-symbol color treatment and asked to revisit the entry list against Vercel’s live dashboard. Check role and state colors together in the list when reviewing this UI.

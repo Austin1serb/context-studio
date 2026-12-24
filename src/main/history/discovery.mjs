@@ -165,44 +165,59 @@ function walkJsonl(root, output, maxFiles) {
   }
 }
 
+// A revert can create several files with the same conversation ID. Hide older
+// segments only when one discovered file agrees with Codex on both path and ID.
+function currentSegments(rollouts, byPath) {
+  const current = new Map();
+  for (const item of rollouts) {
+    const id = item.threadId;
+    if (!id || byPath.get(pathKey(item.path))?.id !== id) continue;
+    current.set(id, current.has(id) ? null : item);
+  }
+  for (const item of current.values()) {
+    if (item) item.isCurrentSegment = true;
+  }
+  return rollouts.filter(item => !current.get(item.threadId) || item.isCurrentSegment);
+}
+
 export function discoverRollouts({ root = path.join(codexHome(), "sessions"), limit = 200 } = {}) {
   const files = [];
   const metadata = threadMetadata();
   let history;
   walkJsonl(path.resolve(root), files, Math.max(limit * 4, limit));
-  return files
-    .map((filePath) => {
-      try {
-        const stat = fs.statSync(filePath);
-        const scan = scanLifecycle(filePath, stat);
-        if (scan.historyMode === "paginated") history ??= indexHistory({ cached: true });
-        const dbRow = metadata.byPath.get(pathKey(filePath)) ?? metadata.byId.get(scan.threadId);
-        const edge = metadata.parentByChild.get(scan.threadId);
-        const parentThreadId = edge?.parentThreadId ?? sourceParent(dbRow);
-        const isSubagent = Boolean(parentThreadId || dbRow?.agent_nickname || dbRow?.agent_path);
-        return {
-          path: filePath,
-          name: path.basename(filePath),
-          mtimeMs: stat.mtimeMs,
-          size: stat.size,
-          threadId: scan.threadId ?? null,
-          isFork: scan.isFork,
-          inheritsHistory: scan.inheritsHistory,
-          sharedRange: sharedRange(scan, history, filePath),
-          cwd: scan.cwd ?? null,
-          title: dbRow?.name?.trim() || (isSubagent ? childDisplayTitle(dbRow) : cleanTitle(dbRow?.title) || cleanTitle(dbRow?.first_user_message) || "Untitled thread"),
-          parentThreadId: parentThreadId ?? null,
-          isSubagent,
-          agentNickname: dbRow?.agent_nickname ?? null,
-          agentPath: dbRow?.agent_path ?? null,
-          threadSource: dbRow?.thread_source ?? null,
-          edgeStatus: edge?.edgeStatus ?? null,
-          status: scan.status,
-        };
-      } catch (error) {
-        return { path: filePath, name: path.basename(filePath), error: error.message, mtimeMs: 0, size: 0 };
-      }
-    })
+  const rollouts = files.map((filePath) => {
+    try {
+      const stat = fs.statSync(filePath);
+      const scan = scanLifecycle(filePath, stat);
+      if (scan.historyMode === "paginated") history ??= indexHistory({ cached: true });
+      const dbRow = metadata.byPath.get(pathKey(filePath)) ?? metadata.byId.get(scan.threadId);
+      const edge = metadata.parentByChild.get(scan.threadId);
+      const parentThreadId = edge?.parentThreadId ?? sourceParent(dbRow);
+      const isSubagent = Boolean(parentThreadId || dbRow?.agent_nickname || dbRow?.agent_path);
+      return {
+        path: filePath,
+        name: path.basename(filePath),
+        mtimeMs: stat.mtimeMs,
+        size: stat.size,
+        threadId: scan.threadId ?? null,
+        isFork: scan.isFork,
+        inheritsHistory: scan.inheritsHistory,
+        sharedRange: sharedRange(scan, history, filePath),
+        cwd: scan.cwd ?? null,
+        title: dbRow?.name?.trim() || (isSubagent ? childDisplayTitle(dbRow) : cleanTitle(dbRow?.title) || cleanTitle(dbRow?.first_user_message) || "Untitled thread"),
+        parentThreadId: parentThreadId ?? null,
+        isSubagent,
+        agentNickname: dbRow?.agent_nickname ?? null,
+        agentPath: dbRow?.agent_path ?? null,
+        threadSource: dbRow?.thread_source ?? null,
+        edgeStatus: edge?.edgeStatus ?? null,
+        status: scan.status,
+      };
+    } catch (error) {
+      return { path: filePath, name: path.basename(filePath), error: error.message, mtimeMs: 0, size: 0 };
+    }
+  });
+  return currentSegments(rollouts, metadata.byPath)
     .sort((a, b) => b.mtimeMs - a.mtimeMs)
     .slice(0, limit);
 }

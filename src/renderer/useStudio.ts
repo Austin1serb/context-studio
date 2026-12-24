@@ -15,8 +15,17 @@ export interface Draft {
 }
 const emptyDraft: Draft = { edits: new Map(), deletions: new Set() };
 
+function selectedRollout(items: Rollout[] | null, doc: Summary | null) {
+  if (!items || !doc) return;
+  return (
+    items.find((item) => item.isCurrentSegment && item.threadId === doc.meta.threadId) ??
+    items.find((item) => item.path === doc.path)
+  );
+}
+
 function isStale(doc: Summary, item: Rollout) {
   return (
+    doc.path !== item.path ||
     doc.mtimeMs !== item.mtimeMs ||
     doc.size !== item.size ||
     JSON.stringify(doc.sharedRange) !== JSON.stringify(item.sharedRange)
@@ -96,7 +105,7 @@ export function useStudio() {
       setItems(data.rollouts);
       setError(null);
       if (!current) return;
-      const item = data.rollouts.find((it) => it.path === current.path);
+      const item = selectedRollout(data.rollouts, current);
       if (!item) return;
       if (item.error) {
         setCurrent({ ...current, stale: true });
@@ -106,8 +115,9 @@ export function useStudio() {
       if (changed && item.status.idle && !dirty) {
         setCurrent({ ...current, stale: true });
         const fresh = await window.studio.open({ path: item.path });
-        // Keep the same editor mounted while this thread grows.
-        if (version === generation.current) replace(fresh, false);
+        // A new segment can reuse entry IDs. Reset its editor, but keep the
+        // current view mounted for ordinary appends to the same file.
+        if (version === generation.current) replace(fresh, fresh.path !== current.path);
         return;
       }
       const stale = Boolean(current.stale || changed);
@@ -267,6 +277,7 @@ export function useStudio() {
 
   return {
     current,
+    active: selectedRollout(items, current),
     revision,
     items,
     unavailable: Boolean(error),

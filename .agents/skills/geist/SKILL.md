@@ -13,7 +13,7 @@ Work in [src/renderer](../../../src/renderer/). Match the Vercel dashboard’s d
 4. Reuse semantic colors, Geist type, materials, icon sizes and motion from [ui/](../../../src/renderer/ui/). Keep theme differences in the foundations. Use Tailwind v4 mappings where useful. Avoid page-specific palettes, custom shadows, private Vercel packages and remote assets.
 5. Keep drafts, polling and close protection in `useStudio`. Preserve drafts through navigation and resizing. Keep file access and write checks behind the bridge.
 
-Use **Design system → Colors** to copy a semantic CSS variable or inspect its current value. Follow the [color guide](references/colors.md) for shade selection, editor roles and theme checks. Color roles stay the same at every viewport width.
+Use **Design system → Colors** to inspect and copy semantic variables. Follow the [color guide](references/colors.md) for shade selection. Keep entry glyphs neutral at rest and distinguish states with labeled badges. Check **Controls → Entry rows** in both themes.
 
 Use **Design system → Icons** to preview and copy an exact `@nebutra/icons` export, or search [icon names](references/icons.txt) by keyword. The gallery reads the installed exports. Refresh the text list when upgrading the package.
 

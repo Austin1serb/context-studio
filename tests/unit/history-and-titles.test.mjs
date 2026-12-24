@@ -203,6 +203,57 @@ test("a restore cannot change which history segment a session inherits", (t) => 
   assert.equal(fs.readFileSync(filePath, "utf8"), fixture());
 });
 
+test("sidebar uses the indexed segment before sorting and limiting, even after a revert", async (t) => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { root, filePath } = workspace(t);
+  const db = new DatabaseSync(path.join(root, "state_5.sqlite"));
+  t.after(() => db.close());
+  db.exec("CREATE TABLE threads(id PRIMARY KEY, rollout_path, title)");
+  const add = db.prepare("INSERT INTO threads VALUES (?, ?, 'Same title')");
+  const other = path.join(root, "sessions", "other.jsonl");
+  const fork = path.join(root, "sessions", "fork.jsonl");
+  fs.writeFileSync(other, fixture());
+  fs.writeFileSync(fork, fixture(base, 87, "fork").replace('"id":"fork"', '"id":"fork","forked_from_id":"sample"'));
+  add.run("sample", filePath);
+  add.run("fork", fork);
+  fs.utimesSync(other, 300, 300);
+  fs.utimesSync(fork, 200, 200);
+  fs.utimesSync(filePath, 100, 100);
+
+  const items = discoverRollouts({ limit: 2 });
+  assert.deepEqual(items.map(item => item.path), [fork, filePath]);
+  assert.equal(items[0].isFork, true);
+  assert.equal(items[0].title, items[1].title);
+  assert.ok(items.every(item => item.isCurrentSegment));
+  db.prepare("UPDATE threads SET rollout_path = ? WHERE id = 'sample'").run(other);
+  assert.deepEqual(discoverRollouts().map(item => item.path), [other, fork]);
+  assert.equal(fs.readFileSync(filePath, "utf8"), fixture());
+});
+
+test("sidebar retains files when the active segment cannot be verified", async (t) => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { root, filePath } = workspace(t);
+  const other = path.join(root, "sessions", "other.jsonl");
+  fs.writeFileSync(other, fixture());
+  const check = () => {
+    const items = discoverRollouts();
+    assert.deepEqual(new Set(items.map(item => item.path)), new Set([filePath, other]));
+    assert.ok(items.every(item => !item.isCurrentSegment));
+  };
+  check();
+  const db = new DatabaseSync(path.join(root, "state_5.sqlite"));
+  t.after(() => db.close());
+  db.exec("CREATE TABLE threads(id, rollout_path); INSERT INTO threads VALUES ('sample', NULL)");
+  check();
+  db.prepare("UPDATE threads SET rollout_path = ?").run(path.join(root, "sessions", "missing.jsonl"));
+  check();
+  db.prepare("UPDATE threads SET id = 'unrelated', rollout_path = ?").run(filePath);
+  check();
+  db.exec("UPDATE threads SET id = 'sample'");
+  db.prepare("INSERT INTO threads VALUES ('sample', ?)").run(other);
+  check();
+});
+
 for (const withName of [true, false]) {
   test("sidebar titles " + (withName ? "prefer the saved name and reflect renames" : "support older databases"), async (t) => {
     const { root } = workspace(t);
