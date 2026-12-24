@@ -140,7 +140,7 @@ export function Settings({
             <h1 id="settings-title" className="text-heading-24">
               Settings
             </h1>
-            <section className="material-base settings-row appearance">
+            <section className="material-small settings-row appearance">
               <div>
                 <h2 className="text-heading-16">Appearance</h2>
                 <p>
@@ -149,7 +149,7 @@ export function Settings({
               </div>
               <ThemeSwitcher value={theme} onChange={setTheme} />
             </section>
-            <section className="material-base">
+            <section className="material-small ui-list">
               <div className="settings-row">
                 <div>
                   <h2 className="text-heading-16">Conversation backups</h2>
@@ -169,7 +169,7 @@ export function Settings({
             {title && (
               <>
                 <h2 className="text-heading-16 versions-title">Version history</h2>
-                <ul className="versions">
+                <ul className="versions material-small ui-list">
                   {backups.length === 0 && <li>No backups yet.</li>}
                   {backups.map((version, index) => (
                     <li className="settings-row" key={version.id}>

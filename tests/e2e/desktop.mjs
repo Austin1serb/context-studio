@@ -186,11 +186,27 @@ async function checkAppearance(page) {
       },
     });
   });
-  await page.getByRole("button", { name: "Copy JSONL file path" }).click();
+  const copyPath = page.getByRole("button", { name: "Copy JSONL file path" });
+  await copyPath.click();
   assert.equal(await page.evaluate(() => window.copied), file);
-  await page.locator("dialog .ui-toast").getByText("JSONL file path copied").waitFor();
-  await page.getByRole("button", { name: "Dismiss notification" }).click();
-  await page.locator(".ui-toast").waitFor({ state: "hidden" });
+  const copies = page.locator("dialog .ui-toast").filter({ hasText: "JSONL file path copied" });
+  await copies.waitFor();
+  // Identical confirmations stack independently. A fourth waits behind the visible three.
+  for (let i = 0; i < 3; i++) await copyPath.click();
+  const visible = copies.filter({ visible: true });
+  await visible.nth(2).waitFor();
+  await visible.last().hover();
+  await page.waitForFunction(() => {
+    const cards = [...document.querySelectorAll("dialog .ui-toast")]
+      .map((el) => el.getBoundingClientRect())
+      .filter((rect) => rect.width);
+    return cards.length === 3 && cards[0].bottom < cards[1].top && cards[1].bottom < cards[2].top;
+  });
+  for (let count = 4; count > 0; count--) {
+    assert.equal(await visible.count(), Math.min(3, count));
+    await visible.last().getByRole("button", { name: "Dismiss notification" }).click();
+    await copies.nth(count - 1).waitFor({ state: "detached" });
+  }
   await page.keyboard.press("Escape");
   await page.locator("#info-title").waitFor({ state: "hidden" });
   await checkEscape(page, "#settingsButton", "#settings-title");
@@ -328,8 +344,10 @@ async function exercise(app, lines) {
     await page.locator(".entry-card").nth(41).locator("textarea").inputValue(),
     "Message 41",
   );
-  await page.click("[data-filter=tool-output]");
-  await page.click("[data-filter=all]");
+  await page.getByRole("radio", { name: "Tool outputs" }).check();
+  await page.getByText("No matching entries").waitFor();
+  await page.getByRole("radio", { name: "Tool outputs" }).press("ArrowRight");
+  assert.ok(await page.getByRole("radio", { name: "All", exact: true }).isChecked());
   assert.equal(await first.inputValue(), "Local draft");
   assert.ok(await page.isEnabled("#saveButton"));
   await checkDraftGuard(app, page);

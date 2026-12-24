@@ -12,16 +12,18 @@ import {
   Input,
   Modal,
   SearchInput,
+  SegmentedControl,
   Select,
   Spinner,
   StatusDot,
   UsageMeter,
 } from "./controls";
+import { IconGallery } from "./IconGallery";
 import { type Theme, ThemeSwitcher } from "./ThemeSwitcher";
 import { useToast } from "./Toast";
 import "./playground.css";
 
-const tabs = ["Controls", "Typography", "Colors", "Materials", "Transitions"] as const;
+const tabs = ["Controls", "Typography", "Icons", "Colors", "Materials", "Transitions"] as const;
 type Tab = (typeof tabs)[number];
 const sizes = ["small", "medium", "large"] as const;
 const variants = ["primary", "secondary", "tertiary", "danger"] as const;
@@ -41,6 +43,8 @@ const semantics = [
   "fg",
   "muted",
   "border",
+  "shell-border",
+  "divider",
   "hover",
   "selected",
   "accent",
@@ -63,8 +67,9 @@ interface Appearance {
   theme: Theme;
   setTheme: (value: Theme) => void;
 }
-function Controls({ open, theme, setTheme }: Appearance & { open: () => void }) {
+function Controls({ open }: { open: () => void }) {
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
   const toast = useToast();
 
   const [clicked, setClicked] = useState("");
@@ -125,7 +130,7 @@ function Controls({ open, theme, setTheme }: Appearance & { open: () => void }) 
             placeholder="Search…"
             value={query}
             onChange={setQuery}
-            controlSize="medium"
+            shortcut="⌘ K"
           />
           <Select aria-label="Entry type">
             <option>All entries</option>
@@ -139,6 +144,22 @@ function Controls({ open, theme, setTheme }: Appearance & { open: () => void }) 
           <Checkbox>Unselected</Checkbox>
           <Checkbox disabled>Disabled</Checkbox>
         </div>
+        <textarea
+          className="ui-field"
+          rows={3}
+          placeholder="Write a message"
+          aria-label="Message example"
+        />
+      </Specimen>
+      <Specimen name="Segmented control">
+        <div className="pg-line">
+          <SegmentedControl
+            label="Filter by type"
+            options={{ all: "All", message: "Messages", output: "Tool outputs" }}
+            value={filter}
+            onChange={setFilter}
+          />
+        </div>
       </Specimen>
       <Specimen name="Status">
         <div className="pg-line">
@@ -150,10 +171,11 @@ function Controls({ open, theme, setTheme }: Appearance & { open: () => void }) 
             </Badge>
           ))}
         </div>
-      </Specimen>
-      <Specimen name="Theme switcher">
         <div className="pg-line">
-          <ThemeSwitcher value={theme} onChange={setTheme} />
+          <Badge size="small">17</Badge>
+          <Badge size="small" tone="amber">
+            <LockClosed /> Shared · Locked
+          </Badge>
         </div>
       </Specimen>
       <Specimen name="Toasts">
@@ -284,7 +306,7 @@ function Materials() {
 }
 
 function Transitions({ open }: { open: () => void }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [active, setActive] = useState(false);
   const toast = useToast();
@@ -314,14 +336,21 @@ function Transitions({ open }: { open: () => void }) {
         <code>Reveal · {motion("collapse")}</code>
       </Specimen>
       <Specimen name="Collapse">
-        <div className="material-medium pg-disclosure">
-          <Disclosure
-            open={expanded}
-            toggle={() => setExpanded(!expanded)}
-            summary={<span>Toggle details</span>}
-          >
-            <p>Height and chevron rotation change together.</p>
-          </Disclosure>
+        <div className="material-small ui-list pg-disclosure">
+          {[
+            ["Toggle details", "Height and chevron rotation change together."],
+            ["Keyboard controls", "Press Enter or Space to expand or collapse a row."],
+          ].map(([title, detail]) => (
+            <div key={title}>
+              <Disclosure
+                open={expanded === title}
+                toggle={() => setExpanded(expanded === title ? null : title)}
+                summary={<span>{title}</span>}
+              >
+                <p>{detail}</p>
+              </Disclosure>
+            </div>
+          ))}
         </div>
         <code>{motion("collapse")}</code>
       </Specimen>
@@ -405,9 +434,10 @@ export function Playground({ close, theme, setTheme }: PlaygroundProps) {
             <header className="pg-header">
               <div className="pg-wrap pg-top">
                 <StudioMark />
-                <h1 className="text-heading-16" id="pg-title">
+                <h1 className="text-button-14" id="pg-title">
                   Design system
                 </h1>
+                <ThemeSwitcher value={theme} onChange={setTheme} />
                 <IconButton label="Close design system" onClick={dismiss}>
                   <Cross />
                 </IconButton>
@@ -437,14 +467,13 @@ export function Playground({ close, theme, setTheme }: PlaygroundProps) {
                 className="pg-wrap pg-view"
                 id={`pg-view-${name}`}
                 role="tabpanel"
-                tabIndex={name === "Controls" ? -1 : 0}
+                tabIndex={name === "Controls" || name === "Icons" ? -1 : 0}
                 aria-labelledby={`pg-${name}`}
                 hidden={tab !== name}
               >
-                {name === "Controls" && (
-                  <Controls open={() => setExample(true)} theme={theme} setTheme={setTheme} />
-                )}
+                {name === "Controls" && <Controls open={() => setExample(true)} />}
                 {name === "Typography" && <Typography />}
+                {name === "Icons" && <IconGallery active={tab === name} />}
                 {name === "Colors" && <Colors />}
                 {name === "Materials" && <Materials />}
                 {name === "Transitions" && <Transitions open={() => setExample(true)} />}

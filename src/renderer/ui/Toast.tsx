@@ -45,15 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const notify = useCallback<Notify>(
     (message, options) => {
       const id = ++next.current;
-      setNotices((list) => {
-        const remaining = list.filter((item) => item.message !== message);
-        // Keep a recovery action available when newer confirmations arrive.
-        if (remaining.length >= 3) {
-          const index = remaining.findIndex((item) => !item.preserve);
-          remaining.splice(Math.max(0, index), 1);
-        }
-        return [...remaining, { id, message, ...options }];
-      });
+      setNotices((list) => [...list, { id, message, ...options }]);
       return () => remove(id);
     },
     [remove],
@@ -129,7 +121,7 @@ function Toast({
 
   return (
     <div className="ui-toast-item" ref={ref}>
-      <div className="ui-toast material-menu" data-variant={variant}>
+      <div className="ui-toast" data-variant={variant}>
         <p role={blocking ? "alert" : undefined}>{message}</p>
         {action ? (
           <div className="ui-toast-actions">

@@ -1,7 +1,7 @@
 import { ChevronRight, GitBranch, Information } from "@nebutra/icons";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import type { Rollout, Summary } from "../../shared/studio";
-import { Collapse, IconButton, SearchInput, Spinner } from "../ui/controls";
+import { Badge, Collapse, IconButton, SearchInput, Spinner } from "../ui/controls";
 import { ConversationInfo } from "./Details";
 
 interface SidebarProps {
@@ -146,16 +146,10 @@ export function Sidebar({ items, unavailable, current, open, busy }: SidebarProp
       : "Loading Codex sessions…";
   return (
     <nav className="sidebar" aria-label="Codex threads">
-      <div className="panel-heading">
-        <h2 className="text-heading-16" id="thread-heading">
-          Threads
-        </h2>
-        {items && <span className="count">{groups.length}</span>}
-      </div>
       <SearchInput
         id="searchInput"
         aria-label="Search threads or paths"
-        placeholder="Search threads…"
+        placeholder="Search threads"
         shortcut="⌘ K"
         value={search}
         onChange={(value) => {
@@ -163,6 +157,12 @@ export function Sidebar({ items, unavailable, current, open, busy }: SidebarProp
           setExpanded(new Map());
         }}
       />
+      <div className="panel-heading">
+        <h2 className="text-button-14" id="thread-heading">
+          Threads
+        </h2>
+        {items && <Badge size="small">{groups.length}</Badge>}
+      </div>
       <div id="rolloutList" className="rollout-list">
         {!groups.length ? (
           <div className="empty">{hint}</div>

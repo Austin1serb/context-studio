@@ -47,10 +47,11 @@ export function IconButton({ label, className = "", ...props }: ButtonProps & { 
 }
 export function Badge({
   tone = "gray",
+  size = "medium",
   className = "",
   ...props
-}: ComponentProps<"span"> & { tone?: Tone }) {
-  return <span className={`ui-badge ${className}`} data-tone={tone} {...props} />;
+}: ComponentProps<"span"> & { tone?: Tone; size?: "small" | "medium" }) {
+  return <span className={`ui-badge ${className}`} data-tone={tone} data-size={size} {...props} />;
 }
 export function StatusDot({ tone = "green" }: { tone?: Tone }) {
   return <span aria-hidden="true" className="ui-dot" data-tone={tone} />;
@@ -74,14 +75,14 @@ export function SearchInput({
   value,
   onChange,
   shortcut,
-  controlSize = "small",
+  controlSize = "medium",
   className = "",
   ...props
 }: SearchProps) {
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div className={`ui-search ui-field ${className}`} data-size={controlSize}>
-      <MagnifyingGlass size={16} aria-hidden="true" />
+      <MagnifyingGlass aria-hidden="true" />
       <input
         ref={ref}
         type="search"
@@ -130,7 +131,36 @@ export function Checkbox({ children, ...props }: ComponentProps<"input">) {
     </label>
   );
 }
-// Keep the invoking element mounted until the dialog closes, including on Escape.
+export function SegmentedControl<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: Record<T, string>;
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset className="ui-choice ui-segments" aria-label={label}>
+      {(Object.keys(options) as T[]).map((key) => (
+        <label key={key}>
+          <input
+            type="radio"
+            name={name}
+            value={key}
+            checked={key === value}
+            onChange={() => onChange(key)}
+          />
+          {options[key]}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return <span className="ui-spinner" role="img" aria-label={label} title={label} />;
 }
@@ -138,6 +168,7 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
 // Native modal dialogs make the rest of the document inert, including overlays.
 export const ModalHost = createContext<((dialog: HTMLDialogElement) => () => void) | null>(null);
 
+// Keep the invoking element mounted until the dialog closes, including on Escape.
 export function Modal({
   id,
   headingId,
@@ -205,7 +236,7 @@ export function EmptyState({
   return (
     <div className="ui-empty">
       {icon}
-      <h2 className="text-heading-20">{title}</h2>
+      <h2 className="text-heading-24">{title}</h2>
       {description && <p className="text-copy-14">{description}</p>}
       {children}
     </div>

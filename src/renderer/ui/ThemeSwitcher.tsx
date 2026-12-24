@@ -13,7 +13,7 @@ export function ThemeSwitcher({
 }) {
   const name = useId();
   return (
-    <fieldset className="ui-theme-switcher" aria-label="Appearance">
+    <fieldset className="ui-choice ui-theme-switcher" aria-label="Appearance">
       {(Object.keys(themes) as Theme[]).map((theme) => {
         const Icon = themes[theme];
         const label = theme[0].toUpperCase() + theme.slice(1);

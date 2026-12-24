@@ -5,16 +5,18 @@ description: Build, review and verify Context Studio's Electron UI using the pro
 
 # Context Studio UI
 
-Work in [src/renderer](../../../src/renderer/). Keep the product UI compact, with neutral surfaces, thin boundaries, clear type hierarchy and color reserved for meaning.
+Work in [src/renderer](../../../src/renderer/). Match the Vercel dashboard’s density and hierarchy. Keep color for meaning.
 
-1. Read [foundations and evidence](references/foundations.md) for visual values and [components and shell](references/components.md) for behavior. A measured value takes precedence over a local approximation.
-2. Check [ui/controls.tsx](../../../src/renderer/ui/controls.tsx) and the existing feature components. Compose existing primitives first. When a pattern recurs, add a typed primitive with native semantics, styles in `ui/` and a live example in `ui/Playground.tsx`. Use [useToast](../../../src/renderer/ui/Toast.tsx) for feedback.
-3. Use semantic custom properties, Geist type utilities and the material classes. Keep theme differences in the foundations. Use the shared icon sizes and motion tokens in `ui/foundations.css` and the live Controls and Transitions examples. Use the existing Tailwind v4 mappings for layout and semantic utilities where useful. Avoid hardcoded per-screen colors, arbitrary shadows and network-loaded assets.
-4. For a missing specification, inspect the relevant official example in both themes. Record the URL, property and evidence type in the references. Mark adaptations explicitly. Keep styling independent of private Vercel packages and server frameworks.
-5. Keep edits, polling and close protection in `useStudio`. View changes, dialogs and window resizing must preserve drafts. Keep filesystem access and write authorization behind the existing preload bridge.
+1. Read [foundations](references/foundations.md) and [components](references/components.md). Use live dashboard measurements for layout and public Geist examples for control states. For missing values, inspect both themes and record the URL, property and method. Label local adaptations.
+2. Keep the shell on `--canvas`. Place related rows in one `material-small ui-list` with thin dividers. Use 14px medium labels for navigation and actions, muted text for metadata and larger headings for page titles.
+3. Compose [shared controls](../../../src/renderer/ui/controls.tsx) first. Give recurring patterns a typed primitive, native semantics and a [playground](../../../src/renderer/ui/Playground.tsx) example. Use [useToast](../../../src/renderer/ui/Toast.tsx) for feedback.
+4. Reuse semantic colors, Geist type, materials, icon sizes and motion from [ui/](../../../src/renderer/ui/). Keep theme differences in the foundations. Use Tailwind v4 mappings where useful. Avoid page-specific palettes, custom shadows, private Vercel packages and remote assets.
+5. Keep drafts, polling and close protection in `useStudio`. Preserve drafts through navigation and resizing. Keep file access and write checks behind the bridge.
+
+Use **Design system → Icons** to preview and copy an exact `@nebutra/icons` export, or search [icon names](references/icons.txt) by keyword. The gallery reads the installed exports. Refresh the text list when upgrading the package.
 
 ## Verification
 
-From the repository root, use `npm run dev:browser` for live browser iteration. Restart Vite when the worker or server changes. In development, open the **Design system** book icon beside Settings. Use Settings → Appearance for System, Light and Dark. System follows live OS changes. Check the relevant controls in light and dark, then check the real editor with disposable data. Inspect focus, disabled and error states, long labels, scrolling and keyboard interactions. Exercise the Threads drawer at 768px and the full layout at 1440px.
+Use the running Vite preview or start `npm run dev:browser` at the repo root. Restart after worker or server changes. Open the **Design system** book beside Settings. Check both themes with the header switcher, then restore the original preference. Verify focus, disabled and error states, keyboard use, truncation and scrolling. Test the editor on disposable data at 768px (drawer), 1120px (header with edits) and 1440px (full layout).
 
-Run `npm run lint`, `npm run typecheck` and `npm test` as you iterate. Defer the Electron build and packaging until the batch is settled. At that point, `npm run check` includes a build and isolated desktop checks. Use [the Codex scenarios](../../../wiki/pages/codex-tests.md) when changes affect persistence, IPC or replay. Never use private conversation contents in fixtures or screenshots.
+Run `npm run lint`, `npm run typecheck` and `npm test`. Defer `npm run check` until the owner requests the Electron rebuild. It builds and runs desktop checks. Use [disposable Codex scenarios](../../../wiki/pages/codex-tests.md) for persistence, IPC or replay changes. Keep private conversations out of fixtures and screenshots.

@@ -10,7 +10,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { ConfirmationDialog, Settings } from "./components/Details";
 import { Sidebar } from "./components/Sidebar";
 import { StudioMark, Welcome } from "./components/Welcome";
-import { Editor } from "./editor/Editor";
+import { ContextUsage, Editor } from "./editor/Editor";
 import { useHistoryNotice } from "./editor/useHistoryNotice";
 import { Button, IconButton, Modal, Spinner } from "./ui/controls";
 import type { Theme } from "./ui/ThemeSwitcher";
@@ -70,6 +70,8 @@ export function App() {
   };
   const issue = useHistoryNotice(current, reload);
   const narrow = useMedia("(max-width: 820px)");
+  const wide = useMedia("(min-width: 1120px)");
+  const usage = current && <ContextUsage doc={current} draft={draft} />;
   const [hidden, setHidden] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [panel, setPanel] = useState<"settings" | "playground" | null>(null);
@@ -149,7 +151,7 @@ export function App() {
       <header className="document-bar">
         <div className="brand">
           <StudioMark />
-          <h1 className="text-heading-16" id="studioTitle">
+          <h1 className="text-button-14" id="studioTitle">
             Context Studio
           </h1>
           <IconButton
@@ -161,6 +163,7 @@ export function App() {
             <SidebarLeft />
           </IconButton>
         </div>
+        {wide && usage}
         {current && (
           <div className="document-actions">
             {!current.status.idle && (hidden || narrow) && <Spinner label="Running" />}
@@ -207,6 +210,7 @@ export function App() {
         </aside>
       )}
       <section className="editor" aria-label="Thread editor">
+        {!wide && usage}
         {current ? (
           <Editor
             key={revision}

@@ -11,7 +11,15 @@ import {
 } from "@nebutra/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Entry, Summary } from "../../shared/studio";
-import { Badge, Button, Disclosure, IconButton, SearchInput, UsageMeter } from "../ui/controls";
+import {
+  Badge,
+  Button,
+  Disclosure,
+  IconButton,
+  SearchInput,
+  SegmentedControl,
+  UsageMeter,
+} from "../ui/controls";
 import type { Draft } from "../useStudio";
 import { calculateBudget, currentEntryTokens, fmtNumber, matchesEntryFilter } from "./budget";
 
@@ -23,14 +31,14 @@ interface Props {
   toggleDeletion: (entry: Entry) => void;
   fail: (error: unknown) => void;
 }
-function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
+export function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
   const { projected, percent, size, delta, historyEdited, measured } = useMemo(
     () => calculateBudget(doc, draft.edits, draft.deletions),
     [doc, draft],
   );
   return (
-    <div className="context-strip text-label-13">
-      <div className="usage-line">
+    <div className="usage-line text-label-14">
+      <div className="usage-active">
         <span
           title={
             measured
@@ -47,16 +55,16 @@ function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
             <span>{percent.toFixed(1)}%</span>
           </>
         )}
-        {delta !== 0 && (
-          <span id="tokenDelta" className={delta < 0 ? "saved" : "added"}>
-            {delta < 0 ? "−" : "+"}
-            {fmtNumber(Math.abs(delta))} tokens
-          </span>
-        )}
-        <span id="historyTokens">
-          Full history <strong>{fmtNumber(historyEdited)}</strong>
-        </span>
       </div>
+      {delta !== 0 && (
+        <span id="tokenDelta" className={delta < 0 ? "saved" : "added"}>
+          {delta < 0 ? "−" : "+"}
+          {fmtNumber(Math.abs(delta))} tokens
+        </span>
+      )}
+      <span id="historyTokens">
+        Full history <strong>{fmtNumber(historyEdited)}</strong>
+      </span>
     </div>
   );
 }
@@ -119,8 +127,6 @@ function EntryCard({
     .join(" · ");
   const classes = [
     "entry-card",
-    entry.sharedLocked && "shared-locked",
-    changed && "changed",
     deleted && "deleted",
     !entry.editable && !entry.deletable && "locked",
   ];
@@ -158,12 +164,17 @@ function EntryCard({
                 {title}
               </span>
               {lock && (
-                <Badge tone="amber" title={entry.lockedReason}>
+                <Badge size="small" tone="amber" title={entry.lockedReason}>
                   <LockClosed size={12} />
                   {lock}
                 </Badge>
               )}
-              <span className="entry-meta">{meta}</span>
+              {changed && !deleted && (
+                <Badge size="small" tone="blue">
+                  Edited
+                </Badge>
+              )}
+              {meta && <span className="entry-meta">{meta}</span>}
             </span>
             <span className="token-pill">
               {deleted ? "Pending deletion · " : ""}
@@ -173,30 +184,31 @@ function EntryCard({
           </>
         }
         actions={
-          (changed || entry.deletable) && (
-            <div className="entry-actions">
-              {changed && (
-                <IconButton
-                  label="Reset text"
-                  className="restore"
-                  disabled={busy}
-                  onClick={() => edit(entry, entry.text)}
-                >
-                  <RefreshCounterClockwise />
-                </IconButton>
-              )}
-              {entry.deletable && (
-                <IconButton
-                  label={deleted ? "Undo deletion" : "Delete entry"}
-                  className="delete"
-                  disabled={busy}
-                  onClick={() => toggleDeletion(entry)}
-                >
-                  {deleted ? <ClockRewind /> : <Trash />}
-                </IconButton>
-              )}
-            </div>
-          )
+          <div className="entry-actions">
+            {!entry.editable && !entry.deletable && !lock && (
+              <LockClosed size={14} role="img" aria-label="Read-only" />
+            )}
+            {changed && (
+              <IconButton
+                label="Reset text"
+                className="restore"
+                disabled={busy}
+                onClick={() => edit(entry, entry.text)}
+              >
+                <RefreshCounterClockwise />
+              </IconButton>
+            )}
+            {entry.deletable && (
+              <IconButton
+                label={deleted ? "Undo deletion" : "Delete entry"}
+                className="delete"
+                disabled={busy}
+                onClick={() => toggleDeletion(entry)}
+              >
+                {deleted ? <ClockRewind /> : <Trash />}
+              </IconButton>
+            )}
+          </div>
         }
       >
         {entry.textOmitted ? (
@@ -235,6 +247,7 @@ function EntryCard({
           </>
         ) : entry.editable && !deleted ? (
           <textarea
+            className="ui-field"
             spellCheck={false}
             aria-label={`Edit ${title}`}
             value={text}
@@ -318,31 +331,23 @@ export function Editor(props: Props) {
   }, [limit, matched.length]);
   return (
     <div id="editorContent">
-      <ContextUsage doc={doc} draft={draft} />
       <div className="toolbar">
-        <fieldset className="filters" aria-label="Entry type">
-          {Object.entries(filters).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              data-filter={id}
-              aria-pressed={filter === id}
-              onClick={() => {
-                setFilter(id);
-                resetList();
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </fieldset>
         <SearchInput
           id="entrySearch"
           aria-label="Search context"
-          placeholder="Search context…"
+          placeholder="Search context"
           value={query}
           onChange={(q) => {
             setQuery(q);
+            resetList();
+          }}
+        />
+        <SegmentedControl
+          label="Entry type"
+          options={filters}
+          value={filter}
+          onChange={(value) => {
+            setFilter(value);
             resetList();
           }}
         />
@@ -353,24 +358,26 @@ export function Editor(props: Props) {
         ) : (
           <>
             {doc.meta.isFork && <div className="fork-divider">After fork</div>}
-            {matched.slice(0, limit).map((entry) => (
-              <EntryCard
-                key={entry.id}
-                {...props}
-                entry={entry}
-                open={opened.has(entry.id)}
-                toggle={() => toggle(entry.id)}
-                expanded={expanded.has(entry.id)}
-                expand={(text) =>
-                  setLoaded((previous) => ({
-                    hash: doc.hash,
-                    entries: new Map(
-                      previous.hash === doc.hash ? previous.entries : emptyExpansion,
-                    ).set(entry.id, text),
-                  }))
-                }
-              />
-            ))}
+            <div className="ui-list material-small">
+              {matched.slice(0, limit).map((entry) => (
+                <EntryCard
+                  key={entry.id}
+                  {...props}
+                  entry={entry}
+                  open={opened.has(entry.id)}
+                  toggle={() => toggle(entry.id)}
+                  expanded={expanded.has(entry.id)}
+                  expand={(text) =>
+                    setLoaded((previous) => ({
+                      hash: doc.hash,
+                      entries: new Map(
+                        previous.hash === doc.hash ? previous.entries : emptyExpansion,
+                      ).set(entry.id, text),
+                    }))
+                  }
+                />
+              ))}
+            </div>
             {limit < matched.length && (
               <div ref={more} className="load-more">
                 <Button size="small" onClick={() => setLimit((n) => n + batchSize)}>
