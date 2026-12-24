@@ -2,31 +2,31 @@
   "version": 1,
   "pages": {
     "pages/codex-tests.md": {
-      "fingerprint": "sha256:da567e7c1b787cac2bde090ac7f924b62ecc346757f62e2cb018933e98f8f17b"
+      "fingerprint": "sha256:4717b9a5a615288c534f179baab8b132b01a3042a5efd2958718a8fba4fccbd4"
     },
     "pages/editor.md": {
-      "fingerprint": "sha256:39170067daeef643c80c2b7a78a597afa234e02155d7c59447d9e43a5a25d640"
+      "fingerprint": "sha256:3b9d9961a102db3c4bb60fba038061692a697560bd1b426aea1685e0ce2fc699"
     },
     "pages/history/budget.md": {
-      "fingerprint": "sha256:427035b25c91bbbe9cad978acff9779aacd6e38490352294f3984862e9fa581c"
+      "fingerprint": "sha256:1af57394536a65bf05017e73dd3dd0749c7468d017d075e8b1a1405a58ae210b"
     },
     "pages/history/discovery.md": {
       "fingerprint": "sha256:88457f4d491b928653dd478fa4b47ab1ee25bcbbb01d3c91250f66d0b07fc7cb"
     },
     "pages/history/entries.md": {
-      "fingerprint": "sha256:2c4c9e5a61daf7c6c9006ba61e05837d1b15830623fa74e27548d6627184287c"
+      "fingerprint": "sha256:a27d2829710ff193c66da6e0983493247601ff760d9aa7a0779a44031a087fe3"
     },
     "pages/history/shared-history.md": {
-      "fingerprint": "sha256:2cc7ef5f99bbd73be90a6e3d1d94ecf50cfd21724fd1a3653734411c0a59b8d4"
+      "fingerprint": "sha256:0ce41e513f388ed00ee8673d4f2c23109f1fcadeb7d45fb2c5e541e43a1a4f9e"
     },
     "pages/hosts.md": {
-      "fingerprint": "sha256:a2d99d0f398a00bcf6a3e2f0d14d61b7a5a2c3c138274a4b69aee81ed9b906e6"
+      "fingerprint": "sha256:fc9a5610f060a77eeace2a02fd7cb91fc03feade040b0303d0a99d0a9878c5fb"
     },
     "pages/writes/persistence.md": {
-      "fingerprint": "sha256:069f5932f3f39e6bc002702cfc9328629c21b898ec0dea87dfba3f5812e3413a"
+      "fingerprint": "sha256:08544a2dfe16ce31700143a9c422ee161ba765eb477ff32d794df701a21122c0"
     },
     "pages/writes/transcript.md": {
-      "fingerprint": "sha256:d6ba0a0face65928440140257db267cbadfe1a687c3cc8832e3f818239d855cd"
+      "fingerprint": "sha256:9961bc42f43189b317fa617b70d4e0ca23f3244c9d371b8d21b41b95c04d66c7"
     }
   }
 }

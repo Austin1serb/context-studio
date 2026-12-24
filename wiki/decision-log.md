@@ -29,3 +29,7 @@ Keep transcript sync even though [editing active JSONL alone changed the next mo
 ## 2026-12-23 | Keep one editor and one history worker
 
 Electron replaced the standalone website. The React browser preview once depended on a second server with separate write and backup paths. Keeping both risked testing different behavior from the desktop app. Vite now adapts the same named requests to the same worker for browser development. Keep separate checks for the real Electron preload and sender boundary.
+
+## 2026-12-23 | Keep Code Mode exec labels literal
+
+In a real conversation the JavaScript classifier recognized none of 121 `exec` rows. Nested commands had independent IDs, and Codex marked every shell action in the sample as unknown. Matching identical outputs could suggest a shell call but could not establish its purpose. Use [explicit tool names and structured actions](pages/history/entries.md#tool-activity) for labels.

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { checkSharedHistory, historyMetadata, indexHistory, protectedPrefix, sharedRange } from "./shared-history.mjs";
+import { classifyTool, nativeActivity } from "./tool-activity.mjs";
 import { replaceWithTranscript } from "./transcript.mjs";
 
 const EDITABLE_ROLES = new Set(["user", "assistant"]);
@@ -270,6 +271,7 @@ function buildEntries(document) {
         phase: null,
         turnId: call?.turnId ?? currentTurnId,
         callId: payload.call_id,
+        callIndex: call?.lineIndex,
         toolName: call?.name ?? "Unknown tool",
         paired: Boolean(call),
         text: output,
@@ -326,7 +328,11 @@ function buildEntries(document) {
   if (document.records.find((r) => r.value)?.value.payload?.history_mode === "paginated") {
     linkCompletedItems(document, entries);
   }
-  return entries.sort((a, b) => (a.sortIndex ?? a.lineIndex) - (b.sortIndex ?? b.lineIndex));
+  return entries.sort(byPosition);
+}
+
+function byPosition(a, b) {
+  return (a.sortIndex ?? a.lineIndex) - (b.sortIndex ?? b.lineIndex);
 }
 
 // Codex can assign the user's UI message a different ID from the model input.
@@ -541,7 +547,8 @@ function buildReplacementHistoryEntries(document, lineIndex, history) {
         container: "replacement_history", sortIndex: lineIndex * 100000 + historyIndex + 1,
         kind: "tool-output", role: "tool", phase: null,
         turnId: item.internal_chat_message_metadata_passthrough?.turn_id ?? null,
-        callId: item.call_id, toolName: call?.name ?? "Unknown tool", paired: Boolean(call),
+        callId: item.call_id, callIndex: call?.historyIndex,
+        toolName: call?.name ?? "Unknown tool", paired: Boolean(call),
         text: output, originalText: output, tokens: toolOutputTokens(item.output),
         editable: typeof item.output === "string" && Boolean(call), deletable: Boolean(call),
         deleteLineIndices: raw.deleteLineIndices, deleteHistoryIndices: call ? [call.historyIndex, historyIndex] : [],
@@ -673,12 +680,20 @@ function responseItemTokens(item) {
   return 0;
 }
 
-function deriveContextStats(document) {
+function projectActiveContext(document) {
+  const actions = [];
+  // Reuse the active token estimate, especially for large image results.
+  function count(item, lineIndex, historyIndex) {
+    const tokens = responseItemTokens(item);
+    const activity = nativeActivity(item);
+    if (activity) actions.push(activityEntry(item, activity, tokens, lineIndex, historyIndex));
+    return tokens;
+  }
   const lastCompactedIndex = activeHistoryBaseIndex(document);
   const compactedRecord = lastCompactedIndex >= 0 ? document.records.find((record) => record.index === lastCompactedIndex) : null;
   const replacementHistory = payloadOf(compactedRecord)?.replacement_history;
   const compactedHistoryTokens = Array.isArray(replacementHistory)
-    ? replacementHistory.reduce((sum, item) => sum + responseItemTokens(item), 0)
+    ? replacementHistory.reduce((sum, item, index) => sum + count(item, lastCompactedIndex, index), 0)
     : approxTokens(payloadOf(compactedRecord)?.message ?? "");
   const postCompactionTokens = document.records
     .filter((record) => record.index > lastCompactedIndex && record.value?.type === "response_item")
@@ -686,9 +701,9 @@ function deriveContextStats(document) {
       const item = payloadOf(record);
       if (item?.type === "message" && item.role === "system") return sum;
       if (["compaction_trigger", "other"].includes(item?.type)) return sum;
-      return sum + responseItemTokens(item);
+      return sum + count(item, record.index);
     }, 0);
-  return { activeVisibleTokens: compactedHistoryTokens + postCompactionTokens };
+  return { actions, contextStats: { activeVisibleTokens: compactedHistoryTokens + postCompactionTokens } };
 }
 
 // Codex stores inherited history in a separate segment. The first local
@@ -983,13 +998,61 @@ function markSharedEntries(document, entries, buffer, range) {
   return error;
 }
 
+// Native actions have no editable output. Only the active response item is
+// displayed, never its mirror in an event or a second copy of the image.
+function activityEntry(item, activity, tokens, lineIndex, historyIndex) {
+  const compact = historyIndex != null;
+  return {
+    id: compact ? replacementEntryId(lineIndex, historyIndex, "tool-activity") : stableEntryId(lineIndex, "tool-activity"),
+    lineIndex, sortIndex: lineIndex * 100000 + (compact ? historyIndex + 1 : 0),
+    ...(compact && { container: "replacement_history", historyIndex }),
+    kind: "tool-activity", role: "tool", toolName: item.type, ...activity,
+    tokens, inActiveContext: true, contextScope: compact ? "compact" : "post-compact",
+    editable: false, deletable: false, lockedReason: "This tool activity is read-only.",
+  };
+}
+
+function displayEntries(document, actions) {
+  const { records } = document;
+  // Some older clients saved exec_command_end instead of a completed item.
+  // Pair only by a unique call ID, never by proximity in the timeline.
+  const legacyCommands = new Map();
+  if (document.meta.historyMode !== "paginated") {
+    for (const record of records) {
+      if (record.value?.type !== "event_msg") continue;
+      const event = payloadOf(record);
+      if (event?.type !== "exec_command_end" || !event.call_id) continue;
+      legacyCommands.set(event.call_id, legacyCommands.has(event.call_id) ? null : event);
+    }
+  }
+  const entries = document.entries.map(({ originalText, callIndex, ...entry }) => {
+    if (entry.kind !== "tool-output") return entry;
+    if (typeof entry.toolName !== "string") entry.toolName = "Unknown tool";
+    if (!entry.inActiveContext || callIndex == null || entry.ambiguousTranscript) return entry;
+    const call = entry.container === "replacement_history"
+      ? payloadOf(records[entry.lineIndex])?.replacement_history?.[callIndex]
+      : payloadOf(records[callIndex]);
+    const item = payloadOf(records[entry.completedLine])?.item;
+    const legacy = legacyCommands.get(entry.callId);
+    const parsed = item?.type === "CommandExecution" && item.id === entry.callId
+      ? item.parsed_cmd
+      : legacy && (!legacy.turn_id || legacy.turn_id === entry.turnId) ? legacy.parsed_cmd : undefined;
+    const activity = classifyTool(call, parsed);
+    if (activity) entry.toolActivity = activity;
+    return entry;
+  });
+  return actions.length ? entries.concat(actions).sort(byPosition) : entries;
+}
+
 export function documentSummary(document, stat, hash, buffer) {
-  const entries = document.entries.map(({ originalText, ...entry }) => entry);
+  const { actions, contextStats } = projectActiveContext(document);
+  const entries = displayEntries(document, actions);
   const range = buffer && document.meta.historyMode === "paginated"
     ? sharedRange(document.meta, indexHistory({ cached: true }), document.filePath) : null;
   const historyError = range && markSharedEntries(document, entries, buffer, range);
   const editableTokens = entries.filter((entry) => entry.editable).reduce((sum, entry) => sum + entry.tokens, 0);
-  const allVisibleTokens = entries.reduce((sum, entry) => sum + entry.tokens, 0);
+  // Presentation-only activity must not change the original history budget.
+  const allVisibleTokens = document.entries.reduce((sum, entry) => sum + entry.tokens, 0);
   return {
     path: document.filePath,
     fileName: path.basename(document.filePath),
@@ -1001,7 +1064,7 @@ export function documentSummary(document, stat, hash, buffer) {
     historyError,
     status: document.status,
     usage: document.usage,
-    contextStats: deriveContextStats(document),
+    contextStats,
     validation: document.validation,
     tokenStats: { editableTokens, allVisibleTokens },
     entries,

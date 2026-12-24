@@ -10,6 +10,10 @@ const original =
     { type: "session_meta", payload: { id: "sample" } },
     {
       type: "response_item",
+      payload: { type: "web_search_call", action: { type: "search", query: "Example query" } },
+    },
+    {
+      type: "response_item",
       payload: { type: "function_call", name: "docs__search", call_id: "lookup", arguments: "{}" },
     },
     {
@@ -56,6 +60,21 @@ test("the React browser preview uses the desktop history worker", async (t) => {
   const output = opened.entries.find((entry) => entry.kind === "tool-output");
   assert.equal((await studio.entry({ ...request, entryId: output.id })).text, "Full result");
 
+  await t.test("native activity is read-only and an unknown tool keeps its name", async () => {
+    const [search] = opened.entries;
+    assert.equal(search.toolActivity, "web_search");
+    assert.equal(search.text, "Example query");
+    assert.equal(search.editable, false);
+    assert.equal(search.deletable, false);
+    assert.equal(output.toolName, "docs__search");
+    assert.equal(output.toolActivity, undefined);
+    await assert.rejects(
+      studio.save({ ...snapshot, patches: [], deletions: [search.id] }),
+      /Unknown deletable entry/,
+    );
+    assert.equal(fs.readFileSync(file, "utf8"), original);
+  });
+
   await t.test("manual backup leaves the source intact", async () => {
     const { backup } = await studio.createBackup(snapshot);
     assert.equal(backup.kind, "manual");
@@ -89,6 +108,7 @@ test("the React browser preview uses the desktop history worker", async (t) => {
   await t.test("versioned edits reject stale writes and restore the original", async () => {
     const edit = { ...snapshot, patches: [{ id: output.id, text: "Short" }], deletions: [] };
     const { summary } = await studio.save(edit);
+    assert.equal(summary.entries[0].toolActivity, "web_search");
     assert.equal(fs.readFileSync(file, "utf8"), original.replace("Full result", "Short"));
     await assert.rejects(studio.save(edit), /RACE_DETECTED/);
     const { backups } = await studio.backups(request);

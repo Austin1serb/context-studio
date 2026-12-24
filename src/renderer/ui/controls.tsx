@@ -11,7 +11,7 @@ import {
 } from "react";
 
 type Size = "small" | "medium" | "large";
-type Tone = "gray" | "blue" | "green" | "amber" | "red";
+export type Tone = "gray" | "blue" | "green" | "amber" | "red" | "teal" | "purple" | "pink";
 
 type ButtonProps = ComponentProps<"button"> & {
   variant?: "primary" | "secondary" | "tertiary" | "danger";

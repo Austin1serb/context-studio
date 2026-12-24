@@ -106,7 +106,8 @@ export function useStudio() {
       if (changed && item.status.idle && !dirty) {
         setCurrent({ ...current, stale: true });
         const fresh = await window.studio.open({ path: item.path });
-        if (version === generation.current) replace(fresh, true);
+        // Keep the same editor mounted while this thread grows.
+        if (version === generation.current) replace(fresh, false);
         return;
       }
       const stale = Boolean(current.stale || changed);

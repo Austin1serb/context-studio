@@ -2,6 +2,7 @@ import { Archive, Cross, LockClosed, Window } from "@nebutra/icons";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 import { ThreadLine } from "../components/Sidebar";
 import { StudioMark } from "../components/Welcome";
+import { Colors } from "./Colors";
 import {
   Badge,
   Button,
@@ -27,8 +28,13 @@ const tabs = ["Controls", "Typography", "Icons", "Colors", "Materials", "Transit
 type Tab = (typeof tabs)[number];
 const sizes = ["small", "medium", "large"] as const;
 const variants = ["primary", "secondary", "tertiary", "danger"] as const;
-const tones = ["gray", "blue", "green", "amber", "red"] as const;
-const statuses = ["Draft", "Running", "Validated", "Changed", "Blocked"];
+const statuses = [
+  ["gray", "Draft"],
+  ["blue", "Running"],
+  ["green", "Validated"],
+  ["amber", "Changed"],
+  ["red", "Blocked"],
+] as const;
 const materials = ["base", "small", "medium", "large", "tooltip", "menu", "modal", "fullscreen"];
 const typeScale = {
   heading: [72, 64, 56, 48, 40, 32, 24, 20, 16, 14],
@@ -37,23 +43,6 @@ const typeScale = {
   copy: [24, 20, 18, 16, 14, 13],
 };
 const mono = ["label-14-mono", "label-13-mono", "label-12-mono", "copy-13-mono"];
-const semantics = [
-  "surface",
-  "canvas",
-  "fg",
-  "muted",
-  "border",
-  "shell-border",
-  "divider",
-  "hover",
-  "selected",
-  "accent",
-  "success",
-  "warning",
-  "danger",
-];
-const shades = Array.from({ length: 10 }, (_, i) => (i + 1) * 100);
-
 function Specimen({ name, children }: { name: string; children: ReactNode }) {
   return (
     <section className="pg-specimen">
@@ -164,14 +153,17 @@ function Controls({ open }: { open: () => void }) {
       <Specimen name="Status">
         <div className="pg-line">
           <Spinner />
-          {tones.map((tone, i) => (
+          {statuses.map(([tone, label]) => (
             <Badge tone={tone} key={tone}>
               <StatusDot tone={tone} />
-              {statuses[i]}
+              {label}
             </Badge>
           ))}
         </div>
         <div className="pg-line">
+          <Badge tone="teal">Tool</Badge>
+          <Badge tone="purple">Reasoning</Badge>
+          <Badge tone="pink">Summary</Badge>
           <Badge size="small">17</Badge>
           <Badge size="small" tone="amber">
             <LockClosed /> Shared · Locked
@@ -238,57 +230,6 @@ function Typography() {
         </div>
       ))}
     </dl>
-  );
-}
-
-function Swatch({ token }: { token: string }) {
-  return (
-    <span
-      className="pg-swatch"
-      title={`--${token}`}
-      style={{ backgroundColor: `var(--${token})` }}
-    />
-  );
-}
-
-function Colors() {
-  return (
-    <>
-      <h2 className="text-heading-16">Semantic colors</h2>
-      <ul className="pg-semantic">
-        {semantics.map((token) => (
-          <li key={token}>
-            <Swatch token={token} />
-            <code className="text-label-12-mono">--{token}</code>
-          </li>
-        ))}
-      </ul>
-      <h2 className="text-heading-16">Color scales</h2>
-      <div className="pg-swatches">
-        <table aria-label="Geist color scales">
-          <thead>
-            <tr>
-              <th>Color</th>
-              {shades.map((shade) => (
-                <th key={shade}>{shade}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[...tones, "gray-alpha"].map((name) => (
-              <tr key={name}>
-                <th scope="row">{name}</th>
-                {shades.map((shade) => (
-                  <td key={shade}>
-                    <Swatch token={`ds-${name}-${shade}`} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
   );
 }
 

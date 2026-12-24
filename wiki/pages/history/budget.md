@@ -8,7 +8,7 @@ paths:
 
 # Token estimates
 
-[deriveContextStats](../../../src/main/history/rollout.mjs) estimates active history from the latest compacted base plus eligible later response items. `tokenStats.allVisibleTokens` includes earlier transcript cards. Summing cards can double count compacted material and miss items without cards.
+[projectActiveContext](../../../src/main/history/rollout.mjs) estimates active history from the latest compacted base plus eligible later response items. Read-only [web and image actions](entries.md#tool-activity) reuse their response item estimates. `tokenStats.allVisibleTokens` still sums the underlying document entries, including earlier transcript cards. Summing timeline rows can double count compacted material and miss items without cards.
 
 [studioSummary](../../../src/main/history/studio.mjs) retains these totals and selects the last positive input usage, but sends only active entries. [calculateBudget](../../../src/renderer/editor/budget.ts) adds the token change from every active draft to measured input or the local active estimate, and separately to full history. Changing filters must leave both counts unchanged.
 

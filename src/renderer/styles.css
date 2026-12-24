@@ -443,7 +443,7 @@
 }
 .version-actions .ui-icon:enabled:hover {
   color: var(--danger);
-  background: var(--ds-red-100);
+  background: var(--danger-bg);
 }
 .versions strong {
   color: var(--fg);

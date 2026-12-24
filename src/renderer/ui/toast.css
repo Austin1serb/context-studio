@@ -1,3 +1,11 @@
+.ui-toast-layer {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
 .ui-toasts {
   --inset: 24px;
   position: fixed;

@@ -202,13 +202,25 @@ async function checkAppearance(page) {
       .filter((rect) => rect.width);
     return cards.length === 3 && cards[0].bottom < cards[1].top && cards[1].bottom < cards[2].top;
   });
+  await page.keyboard.press("Escape");
+  await page.locator("#info-title").waitFor({ state: "hidden" });
+  await checkLayout(page, 768);
+  await page.locator("#toggleThreads").press("Enter");
+  // Measure during the slide, before the drawer's transform returns to none.
+  const insets = await page.locator("dialog.drawer .ui-toasts").evaluate((region) => {
+    const rect = region.getBoundingClientRect();
+    return [window.innerWidth - rect.right, window.innerHeight - rect.bottom];
+  });
+  assert.deepEqual(insets, [24, 24]);
+  await visible.last().hover();
   for (let count = 4; count > 0; count--) {
     assert.equal(await visible.count(), Math.min(3, count));
     await visible.last().getByRole("button", { name: "Dismiss notification" }).click();
     await copies.nth(count - 1).waitFor({ state: "detached" });
   }
   await page.keyboard.press("Escape");
-  await page.locator("#info-title").waitFor({ state: "hidden" });
+  await page.locator("dialog.drawer").waitFor({ state: "hidden" });
+  await checkLayout(page, 1440);
   await checkEscape(page, "#settingsButton", "#settings-title");
   await page.click("#settingsButton");
   const appearance = page.getByRole("group", { name: "Appearance" });
@@ -273,6 +285,13 @@ async function exercise(app, lines) {
   await child.and(page.locator('[aria-current="page"]')).waitFor();
   const toggles = page.locator(".entry-card .ui-disclosure-trigger");
   await toggles.first().waitFor();
+  const compact = page.getByRole("button", { name: /^Compacted context/ });
+  assert.equal(await compact.getAttribute("aria-expanded"), "false");
+  assert.match(await compact.innerText(), /2 entries/);
+  assert.equal(await toggles.count(), 1);
+  await page.getByRole("heading", { name: "Current activity" }).waitFor();
+  await compact.press("Enter");
+  await toggles.nth(2).waitFor();
   assert.equal(await page.locator('.entry-card [aria-expanded="true"]').count(), 0);
   assert.equal(await page.locator(".entry-card textarea,.entry-card .locked-text").count(), 0);
   assert.equal(await toggles.locator(".ui-chevron").count(), 0);

@@ -2,14 +2,14 @@ import {
   Brain,
   ClockRewind,
   Code,
+  Layers,
   LockClosed,
   Message,
   RefreshCounterClockwise,
-  Terminal,
   Trash,
   User,
 } from "@nebutra/icons";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { Entry, Summary } from "../../shared/studio";
 import {
   Badge,
@@ -18,10 +18,13 @@ import {
   IconButton,
   SearchInput,
   SegmentedControl,
+  type Tone,
   UsageMeter,
 } from "../ui/controls";
 import type { Draft } from "../useStudio";
-import { calculateBudget, currentEntryTokens, fmtNumber, matchesEntryFilter } from "./budget";
+import { calculateBudget, currentEntryTokens, fmtNumber } from "./budget";
+import { buildTimeline, type HistoryGroup } from "./timeline";
+import { toolPresentation } from "./toolPresentation";
 
 interface Props {
   doc: Summary;
@@ -69,12 +72,14 @@ export function ContextUsage({ doc, draft }: Pick<Props, "doc" | "draft">) {
   );
 }
 
-function entryIcon(entry: Entry) {
-  if (entry.kind === "reasoning") return Brain;
-  if (entry.kind === "tool-output") return Terminal;
-  if (entry.role === "user") return User;
-  if (entry.role === "assistant") return Message;
-  return Code;
+function entrySymbol(entry: Entry): { Icon: typeof Code; label?: string; tone?: Tone } {
+  const tool = toolPresentation(entry);
+  if (tool) return { ...tool, tone: "teal" };
+  if (entry.kind === "reasoning") return { Icon: Brain, tone: "purple" };
+  if (entry.kind === "compaction-summary")
+    return { Icon: Layers, label: "Compaction summary", tone: "pink" };
+  if (entry.role === "user") return { Icon: User, tone: "blue" };
+  return { Icon: entry.role === "assistant" ? Message : Code };
 }
 
 const filters = {
@@ -84,6 +89,7 @@ const filters = {
 };
 function EntryCard({
   entry,
+  inSharedGroup,
   doc,
   draft,
   busy,
@@ -96,6 +102,7 @@ function EntryCard({
   expand,
 }: Props & {
   entry: Entry;
+  inSharedGroup: boolean;
   open: boolean;
   toggle: () => void;
   expanded: boolean;
@@ -103,28 +110,21 @@ function EntryCard({
 }) {
   const [loading, setLoading] = useState("Load full text");
   const ref = useRef<HTMLElement>(null);
-  const title =
-    entry.kind === "tool-output"
-      ? entry.toolName || "Tool output"
-      : entry.role.charAt(0).toUpperCase() + entry.role.slice(1);
+  const { Icon: RoleIcon, tone, label } = entrySymbol(entry);
+  const title = label ?? entry.role.charAt(0).toUpperCase() + entry.role.slice(1);
   const text = draft.edits.get(entry.id) ?? entry.text;
   const changed = draft.edits.has(entry.id);
   const deleted = draft.deletions.has(entry.id);
   const collapsed = entry.editable && !deleted && !changed && text.length > 20000 && !expanded;
-  const RoleIcon = entryIcon(entry);
-  const lock = entry.sharedLocked
-    ? doc.historyError
-      ? "Read-only"
-      : "Shared · Locked"
-    : entry.sharedDeleteLocked
-      ? "Shared link · Cannot delete"
-      : "";
-  const meta = [
-    entry.contextScope === "compact" && "Compacted",
-    (entry.contentPartCount ?? 0) > 1 && `${entry.contentPartCount} parts`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const lock =
+    entry.sharedLocked && !inSharedGroup
+      ? doc.historyError
+        ? "Read-only"
+        : "Shared · Locked"
+      : entry.sharedDeleteLocked
+        ? "Shared link · Cannot delete"
+        : "";
+  const meta = (entry.contentPartCount ?? 0) > 1 && `${entry.contentPartCount} parts`;
   const classes = [
     "entry-card",
     deleted && "deleted",
@@ -157,9 +157,12 @@ function EntryCard({
         summary={
           <>
             <span className="entry-identity">
-              <span className="entry-role">
-                <span className="role-symbol" data-role={entry.role}>
-                  <RoleIcon size={16} />
+              <span
+                className="entry-role"
+                title={entry.toolName !== title ? entry.toolName : undefined}
+              >
+                <span className="role-symbol" data-role={entry.role} data-tone={tone}>
+                  <RoleIcon size={16} aria-hidden="true" />
                 </span>
                 {title}
               </span>
@@ -271,24 +274,93 @@ function EntryCard({
 }
 
 const batchSize = 40;
+
+// Each visible run pages independently. A long collapsed history must never
+// consume the first page of current activity.
+function EntryRows({
+  entries,
+  active = true,
+  render,
+}: {
+  entries: Entry[];
+  active?: boolean;
+  render: (entry: Entry) => ReactNode;
+}) {
+  const [limit, setLimit] = useState(batchSize);
+  const more = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sentinel = more.current;
+    if (!active || !sentinel || limit >= entries.length) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setLimit((n) => n + batchSize);
+      },
+      { root: sentinel.closest(".entry-list"), rootMargin: "0px 0px 500px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [active, limit, entries.length]);
+  return (
+    <div className="ui-list">
+      {entries.slice(0, limit).map((entry) => render(entry))}
+      {limit < entries.length && (
+        <div ref={more} className="load-more">
+          <Button size="small" onClick={() => setLimit((n) => n + batchSize)}>
+            Show more entries
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HistorySummary({ group }: { group: HistoryGroup }) {
+  const compact = group.kind === "compact";
+  const Icon = compact ? Layers : LockClosed;
+  return (
+    <>
+      <Icon size={16} aria-hidden="true" />
+      <span className="history-label">
+        <span className="text-button-14">{compact ? "Compacted context" : "Shared history"}</span>
+        <span className="text-label-12">
+          {group.entries.length < group.total && `${fmtNumber(group.entries.length)} of `}
+          {fmtNumber(group.total)} {group.total === 1 ? "entry" : "entries"}
+        </span>
+        {compact && group.allShared && (
+          <Badge size="small" tone="amber">
+            <LockClosed /> Shared · Locked
+          </Badge>
+        )}
+        {group.dirty && (
+          <Badge size="small" tone="blue">
+            Edited
+          </Badge>
+        )}
+      </span>
+      <span className="token-pill" title="Estimated tokens in the entire group">
+        {fmtNumber(group.tokens)}
+        <abbr title="tokens">t</abbr>
+      </span>
+    </>
+  );
+}
+
+function toggled(previous: Set<string>, id: string) {
+  const next = new Set(previous);
+  if (!next.delete(id)) next.add(id);
+  return next;
+}
+
 type Expansion = Map<string, string | undefined>;
 const emptyExpansion: Expansion = new Map();
 export function Editor(props: Props) {
   const { doc, draft } = props;
   const list = useRef<HTMLDivElement>(null);
   const [opened, setOpened] = useState(new Set<string>());
-  function toggle(id: string) {
-    setOpened((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
+  const [closedMatches, setClosedMatches] = useState(new Set<string>());
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [limit, setLimit] = useState(batchSize);
-  const more = useRef<HTMLDivElement>(null);
+  const filtering = filter !== "all" || query !== "";
   // Entry IDs can be reused after deleting records or restoring a backup.
   const [loaded, setLoaded] = useState({ hash: doc.hash, entries: emptyExpansion });
   const expanded = loaded.hash === doc.hash ? loaded.entries : emptyExpansion;
@@ -300,35 +372,57 @@ export function Editor(props: Props) {
       }),
     [expanded, doc.entries],
   );
-  const matched = useMemo(() => {
-    const q = query.toLowerCase();
-    return entries.filter(
-      (entry) =>
-        entry.inActiveContext &&
-        matchesEntryFilter(entry, filter) &&
-        (!q ||
-          [entry.role, entry.toolName, draft.edits.get(entry.id) ?? entry.text]
-            .join(" ")
-            .toLowerCase()
-            .includes(q)),
-    );
-  }, [query, filter, entries, draft.edits]);
+  const timeline = useMemo(
+    () => buildTimeline(entries, Boolean(doc.historyError), draft, filter, query),
+    [entries, doc.historyError, draft, filter, query],
+  );
   function resetList() {
-    setLimit(batchSize);
+    setClosedMatches(new Set());
     if (list.current) list.current.scrollTop = 0;
   }
-  useEffect(() => {
-    const sentinel = more.current;
-    if (!sentinel || limit >= matched.length) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setLimit((n) => n + batchSize);
-      },
-      { root: list.current, rootMargin: "0px 0px 500px" },
+
+  function renderEntry(entry: Entry, inSharedGroup = false) {
+    return (
+      <EntryCard
+        key={entry.id}
+        {...props}
+        entry={entry}
+        inSharedGroup={inSharedGroup}
+        open={opened.has(entry.id)}
+        toggle={() => setOpened((previous) => toggled(previous, entry.id))}
+        expanded={expanded.has(entry.id)}
+        expand={(text) =>
+          setLoaded((previous) => ({
+            hash: doc.hash,
+            entries: new Map(previous.hash === doc.hash ? previous.entries : emptyExpansion).set(
+              entry.id,
+              text,
+            ),
+          }))
+        }
+      />
     );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [limit, matched.length]);
+  }
+
+  function renderHistory(group: HistoryGroup) {
+    const open = filtering ? !closedMatches.has(group.id) : opened.has(group.id);
+    const update = filtering ? setClosedMatches : setOpened;
+    return (
+      <div key={group.id} className="history-group">
+        <Disclosure
+          open={open}
+          toggle={() => update((previous) => toggled(previous, group.id))}
+          summary={<HistorySummary group={group} />}
+        >
+          <EntryRows
+            entries={group.entries}
+            active={open}
+            render={(entry) => renderEntry(entry, group.allShared)}
+          />
+        </Disclosure>
+      </div>
+    );
+  }
   return (
     <div id="editorContent">
       <div className="toolbar">
@@ -353,38 +447,28 @@ export function Editor(props: Props) {
         />
       </div>
       <div id="entryList" className="entry-list" ref={list}>
-        {!matched.length ? (
+        {!timeline.length ? (
           <div className="empty">No matching entries</div>
         ) : (
           <>
-            {doc.meta.isFork && <div className="fork-divider">After fork</div>}
-            <div className="ui-list material-small">
-              {matched.slice(0, limit).map((entry) => (
-                <EntryCard
-                  key={entry.id}
-                  {...props}
-                  entry={entry}
-                  open={opened.has(entry.id)}
-                  toggle={() => toggle(entry.id)}
-                  expanded={expanded.has(entry.id)}
-                  expand={(text) =>
-                    setLoaded((previous) => ({
-                      hash: doc.hash,
-                      entries: new Map(
-                        previous.hash === doc.hash ? previous.entries : emptyExpansion,
-                      ).set(entry.id, text),
-                    }))
-                  }
-                />
-              ))}
-            </div>
-            {limit < matched.length && (
-              <div ref={more} className="load-more">
-                <Button size="small" onClick={() => setLimit((n) => n + batchSize)}>
-                  Show more entries
-                </Button>
-              </div>
-            )}
+            {doc.meta.isFork && <div className="timeline-divider">After fork</div>}
+            {timeline.map(({ id, history, activity }) => (
+              <Fragment key={id}>
+                {history.length > 0 && (
+                  <div className="material-small ui-list history-list">
+                    {history.map(renderHistory)}
+                  </div>
+                )}
+                {activity.length > 0 && (
+                  <>
+                    {history.length > 0 && <h2 className="timeline-divider">Current activity</h2>}
+                    <div className="material-small">
+                      <EntryRows entries={activity} render={renderEntry} />
+                    </div>
+                  </>
+                )}
+              </Fragment>
+            ))}
           </>
         )}
       </div>

@@ -2,6 +2,8 @@
 summary: "Change editability, tool deletion, compacted messages and Desktop duplicates. Trace which raw records an entry can modify."
 paths:
   - src/main/history/rollout.mjs
+  - src/main/history/tool-activity.mjs
+  - tests/unit/tool-activity.test.mjs
   - src/main/history/ui-summary.mjs
   - src/main/history/studio.mjs
 ---
@@ -15,6 +17,14 @@ In [rollout.mjs](../../../src/main/history/rollout.mjs), `parseJsonl` retains or
 The latest `compacted` record defines the active base. `buildReplacementHistoryEntries` addresses items inside its `replacement_history` array. [studioSummary](../../../src/main/history/studio.mjs) excludes inactive entries from the editor. Keep their raw records for matching, synchronization and full-history totals. A legacy compaction may supply only a summary.
 
 A compacted edit can also affect the Desktop transcript. The raw counterpart helpers link a unique match before compaction. Ambiguous or missing matches do not justify guessing. For messages, `synchronizeDisplayEvents` also updates matching user or assistant events within three lines. Keep its matching rules aligned with deletion and [shared locks](shared-history.md).
+
+## Tool activity
+
+[Tool classification](../../../src/main/history/tool-activity.mjs) uses explicit tool names and structured Codex data on summary copies. Direct shell tools show **Run command**. A linked `CommandExecution.parsed_cmd` or an unambiguous legacy `exec_command_end` gives a more specific label only when every action agrees on read, list files or search. Direct web requests can identify search, open and find actions through their structured arguments.
+
+Code Mode `exec` keeps its [original name and terminal icon](../editor.md#conversation-timeline). Never parse stored scripts or shell text to infer an action, or match nested tools by position or output similarity.
+
+Native `web_search_call` and `image_generation_call` rows come from active response items, including the compacted base. Their completed events are mirrors. These read-only rows exist only in the summary and cannot be targeted by patches or deletions. Keep image bytes and encrypted fields out of the renderer. [Activity tests](../../../tests/unit/tool-activity.test.mjs) check ordering, fallback, search, budgets and write protection.
 
 ## Adding a record type
 

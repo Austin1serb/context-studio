@@ -33,6 +33,7 @@ export interface Entry {
   inActiveContext: boolean;
   contextScope: string;
   toolName?: string;
+  toolActivity?: string;
   container?: string;
   archived?: boolean;
   desktopDisplaySync?: string;

@@ -15,6 +15,8 @@ Install dependencies with `npm ci` at the repository root. Use macOS with Node 2
 - Run `npm run test:codex:electron` for the [preload adapter](../../tests/integration/electron.mjs). It builds Electron and checks the real isolated window and sender restrictions.
 - Run `npm run check` for lint, unit and [browser bridge](../../tests/integration/browser.test.mjs) tests, type checking, a build and the [desktop UI tests](../../tests/e2e/desktop.mjs). These cover appearance at 420, 768 and 1440px, theme overrides, toast actions and stacking, reduced motion, disclosure, filtering, keyboard navigation, backup creation and confirmed deletion, draft retention, close and quit prompts, and stale drafts when a compressed dependent appears.
 
+Run `npm test` for [timeline tests](../../tests/unit/timeline.test.mjs) covering group order, overlapping locks, filters and draft totals. The desktop UI test also opens a compacted group with the keyboard and checks that its entries start collapsed.
+
 ## Where to debug
 
 - **Generation** uses `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`. See `config.toml` setup and `mock` for local Responses SSE events. Close stdin or `exec` waits.

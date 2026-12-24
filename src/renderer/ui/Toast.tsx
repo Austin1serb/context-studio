@@ -34,6 +34,11 @@ export function useToast() {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [dialogs, setDialogs] = useState<HTMLDialogElement[]>([]);
+  const [layer] = useState(() => {
+    const node = document.createElement("div");
+    node.className = "ui-toast-layer";
+    return node;
+  });
   const next = useRef(0);
   const register = useCallback((dialog: HTMLDialogElement) => {
     setDialogs((list) => [...list, dialog]);
@@ -51,6 +56,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [remove],
   );
   const dialog = dialogs.at(-1);
+  // Keep one portal so moving between dialogs doesn't restart the toast timers.
+  // A manual popover escapes the dialog's transform while retaining its focus scope.
+  useLayoutEffect(() => {
+    layer.popover = dialog ? "manual" : null;
+    (dialog ?? document.body).append(layer);
+    if (dialog) layer.showPopover();
+    // Reparenting reapplies @starting-style to cards that were already visible.
+    for (const animation of layer.getAnimations({ subtree: true })) {
+      if (animation instanceof CSSTransition) animation.finish();
+    }
+    return () => layer.remove();
+  }, [dialog, layer]);
+
   return (
     <ToastContext.Provider value={notify}>
       <ModalHost.Provider value={register}>{children}</ModalHost.Provider>
@@ -59,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           notices={dialog ? notices.filter((item) => !item.workspaceOnly) : notices}
           remove={remove}
         />,
-        dialog ?? document.body,
+        layer,
       )}
     </ToastContext.Provider>
   );

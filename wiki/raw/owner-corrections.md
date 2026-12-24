@@ -35,3 +35,11 @@ Allow light and dark overrides in Settings. Use Geist toasts for user messages i
 ## 2026-12-23 — Browser iteration and motion
 
 Use the browser preview during UI iteration and defer rebuilding Electron until the batch is settled. Keep transition durations, easing and icon sizing in the shared Geist system. Animate the active thread’s subagent control and the transition from timestamp or spinner to the info icon.
+
+## 2026-12-23 — Feature complexity
+
+While reviewing how often the editor categorizes `exec` calls, the owner set a project-wide rule. Do not support a feature if its implementation is overly complex and fragile.
+
+## 2026-12-23 — Tool labels
+
+Remove JavaScript parsing and speculative command classification. Keep labels that explicit tool names and Codex metadata can reliably identify.

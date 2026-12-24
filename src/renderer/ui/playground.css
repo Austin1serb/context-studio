@@ -97,8 +97,7 @@
 }
 .pg-line output,
 .pg-type dt,
-.pg-materials code,
-.pg-swatches th {
+.pg-materials code {
   color: var(--muted);
 }
 .pg-type > div {
@@ -172,49 +171,89 @@
   color: var(--muted);
   text-align: center;
 }
-.pg-semantic,
-.pg-materials {
+.pg-color-note {
+  color: var(--muted);
+  margin: 8px 0 24px;
+  text-wrap: pretty;
+}
+.pg-palette {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
-  gap: 16px;
-  list-style: none;
+  gap: 20px;
 }
-.pg-semantic {
-  margin-block: 16px 40px;
-}
-.pg-semantic li {
-  display: flex;
-  gap: 10px;
+.pg-scale {
+  display: grid;
+  grid-template-columns: 100px repeat(10, minmax(0, 1fr));
+  gap: 8px;
   align-items: center;
 }
-.pg-swatch {
-  display: block;
-  height: 40px;
-  border-radius: var(--control-radius);
-  box-shadow: var(--ds-shadow-border-inset);
+.pg-steps {
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: -12px;
 }
-.pg-semantic .pg-swatch {
-  width: 32px;
-  height: 32px;
-}
-.pg-swatches {
-  overflow-x: auto;
-  padding-top: 12px;
-}
-.pg-swatches table {
-  width: 100%;
-  min-width: 560px;
-  border-spacing: 6px;
-  table-layout: fixed;
-}
-.pg-swatches th {
-  font: 400 12px / 16px var(--font-mono);
-}
-.pg-swatches th:first-child {
+.pg-color {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   text-align: left;
-  width: 80px;
+  scroll-margin-top: calc(var(--pg-header-height) + 12px);
+  border-radius: 4px;
+}
+.pg-chip {
+  flex: 1;
+  height: 40px;
+  border-radius: 4px;
+  box-shadow: var(--ds-shadow-border-inset);
+  transition: box-shadow var(--motion-control);
+}
+:where(.pg-color:hover) .pg-chip {
+  box-shadow: inset 0 0 0 2px var(--ds-gray-alpha-600);
+}
+.pg-guide,
+.pg-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 20px;
+}
+.pg-guide {
+  grid-template-columns: repeat(4, 1fr);
+  padding-block: 20px;
+  margin-block: 28px 32px;
+  border-block: 1px solid var(--shell-border);
+}
+.pg-guide dt {
+  font-weight: 500;
+}
+.pg-guide dd,
+.pg-roles .text-copy-13 {
+  display: block;
+  color: var(--muted);
+}
+.pg-roles .pg-chip {
+  flex: none;
+  width: 40px;
+}
+@media (max-width: 650px) {
+  .pg-scale {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pg-scale h3 {
+    grid-column: 1 / -1;
+  }
+  .pg-steps span:first-child {
+    display: none;
+  }
+  .pg-steps {
+    font-size: 10px;
+  }
+  .pg-guide {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 .pg-materials {
+  display: grid;
+  list-style: none;
   gap: 32px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 }
@@ -265,7 +304,8 @@
 .pg-disclosure p {
   padding: 0 16px 16px;
 }
-#pg-view-Transitions :is(code, p) {
+#pg-view-Transitions > p,
+#pg-view-Transitions :is(.pg-specimen, .modal-body) :is(code, p) {
   color: var(--muted);
   font-size: 13px;
   overflow-wrap: anywhere;

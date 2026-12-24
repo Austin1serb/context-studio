@@ -13,7 +13,8 @@ function estimateTokens(text: string) {
 
 export function matchesEntryFilter(entry: Entry, filter: string) {
   if (filter === "all") return true;
-  if (filter === "tool-output") return entry.kind === "tool-output";
+  if (filter === "tool-output")
+    return entry.kind === "tool-output" || entry.kind === "tool-activity";
   if (filter === "message") return ["message", "message-part"].includes(entry.kind);
   return filter === entry.kind;
 }

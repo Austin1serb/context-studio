@@ -243,6 +243,21 @@ textarea.ui-field {
   --ink: var(--danger);
   --dot: var(--ds-red-700);
 }
+[data-tone="teal"] {
+  --tint: var(--ds-teal-200);
+  --ink: var(--tool);
+  --dot: var(--ds-teal-700);
+}
+[data-tone="purple"] {
+  --tint: var(--ds-purple-200);
+  --ink: var(--reasoning);
+  --dot: var(--ds-purple-700);
+}
+[data-tone="pink"] {
+  --tint: var(--ds-pink-200);
+  --ink: var(--summary);
+  --dot: var(--ds-pink-700);
+}
 .ui-badge {
   --icon-size: var(--icon-small);
   display: inline-flex;
@@ -255,7 +270,7 @@ textarea.ui-field {
   padding: 2px 12px;
   font: 500 12px / 16px var(--font-sans);
   color: var(--ink);
-  background: oklch(from var(--tint) var(--badge-l) calc(c * var(--badge-c)) h);
+  background: var(--tint);
 }
 .ui-badge[data-size="small"] {
   gap: 4px;
@@ -363,6 +378,9 @@ textarea.ui-field {
 }
 .ui-disclosure-head:hover {
   background: var(--hover);
+}
+.ui-disclosure-head:has(.ui-disclosure-trigger:active) {
+  background: var(--selected);
 }
 .ui-disclosure-trigger:focus-visible {
   outline-offset: -3px;
