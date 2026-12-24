@@ -22,6 +22,34 @@ function tool(id, toolName, props) {
   return row(id, { kind: "tool-output", role: "tool", toolName, ...props });
 }
 
+test("Editable shows only text that can be changed, including drafts and delete-locked outputs", () => {
+  const prompt = row("prompt", { editable: true });
+  const result = tool("result", "exec", { editable: true, sharedDeleteLocked: true });
+  const entries = [
+    row("protected", { ...shared, editable: false }),
+    prompt,
+    row("delete-only", { kind: "reasoning", editable: false, deletable: true }),
+    result,
+    tool("image", "js", { imageCount: 1, editable: false }),
+    tool("removed", "wait", { editable: true }),
+  ];
+  const draft = { edits: new Map([["prompt", "Revised"]]), deletions: new Set(["removed"]) };
+  const [block] = buildTimeline(entries, false, draft, "editable", "");
+  assert.deepEqual(block.history, []);
+  assert.deepEqual(block.activity, [prompt, result]);
+  assert.deepEqual(buildTimeline(entries, false, draft, "editable", "revised")[0].activity, [prompt]);
+  assert.deepEqual(buildTimeline(entries, false, draft, "editable", "removed"), []);
+});
+
+test("Editable keeps editable compacted text and the full group totals", () => {
+  const prompt = row("prompt", { ...compact, editable: true });
+  const entries = [row("locked", { ...compact, editable: false }), prompt];
+  const [block] = buildTimeline(entries, false, clean, "editable", "");
+  assert.deepEqual(block.history[0].entries, [prompt]);
+  assert.equal(block.history[0].total, 2);
+  assert.equal(block.history[0].tokens, 20);
+});
+
 test("only runs of three or more generic tool outputs collapse in place", () => {
   const run = [tool("a", "exec"), tool("b", "js"), tool("c", "wait")];
   const entries = [

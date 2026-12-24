@@ -19,7 +19,9 @@ function GroupSummary({ group }: { group: EntryGroupData }) {
   const { Icon, label } = groups[group.kind];
   return (
     <>
-      <Icon size={16} aria-hidden="true" data-count={Icon === Plug ? group.total : undefined} />
+      <span className="grid size-5 flex-none place-items-center">
+        <Icon size={16} aria-hidden="true" data-count={Icon === Plug ? group.total : undefined} />
+      </span>
       <SummaryLabel>
         <span className="entry-group-label text-button-14 text-fg">{label}</span>
         <span className="text-label-13">

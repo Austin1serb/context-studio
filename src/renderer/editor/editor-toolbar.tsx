@@ -1,13 +1,14 @@
 import { SearchInput, SegmentedControl } from "../ui/controls";
 
-const filters = {
+export const entryFilters = {
   all: "All",
   message: "Messages",
-  "tool-output": "Tool outputs",
+  "tool-output": "Tools",
+  editable: "Editable",
 };
 
 export interface EntryFilter {
-  filter: keyof typeof filters;
+  filter: keyof typeof entryFilters;
   query: string;
 }
 
@@ -29,7 +30,7 @@ export function EditorToolbar({
       />
       <SegmentedControl
         label="Entry type"
-        options={filters}
+        options={entryFilters}
         value={value.filter}
         onChange={(filter) => onChange({ ...value, filter })}
       />

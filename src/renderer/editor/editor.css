@@ -133,10 +133,14 @@
 
 .entry-group {
   & > .ui-disclosure-head .ui-disclosure-trigger {
+    position: relative;
+    padding-right: calc(20px + var(--actions-width));
     color: var(--muted);
 
-    @container editor (width > 550px) {
-      padding-right: calc(20px + var(--actions-width));
+    /* Keep the chevron centered on Delete even when Reset adds a second slot. */
+    & > .ui-chevron {
+      position: absolute;
+      right: 16px;
     }
   }
   & .ui-list {

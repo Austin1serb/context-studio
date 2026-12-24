@@ -11,8 +11,9 @@ function estimateTokens(text: string) {
   return Math.ceil(encoder.encode(text).length / 4);
 }
 
-export function matchesEntryFilter(entry: Entry, filter: string) {
+export function matchesEntryFilter(entry: Entry, filter: string, deleted = false) {
   if (filter === "all") return true;
+  if (filter === "editable") return entry.editable && !deleted;
   if (filter === "tool-output")
     return entry.kind === "tool-output" || entry.kind === "tool-activity";
   if (filter === "message") return ["message", "message-part"].includes(entry.kind);

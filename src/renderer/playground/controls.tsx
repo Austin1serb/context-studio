@@ -1,5 +1,6 @@
 import { Archive, LockClosed, Window } from "@nebutra/icons";
 import { useState } from "react";
+import { type EntryFilter, entryFilters } from "../editor/editor-toolbar";
 import { ReadOnlyLock } from "../editor/entry-card";
 import { EntrySummary } from "../editor/entry-summary";
 import {
@@ -159,9 +160,9 @@ function FieldExamples() {
           shortcut="⌘ K"
         />
         <Select aria-label="Entry type">
-          <option>All entries</option>
-          <option>Messages</option>
-          <option>Tool outputs</option>
+          {Object.values(entryFilters).map((label) => (
+            <option key={label}>{label}</option>
+          ))}
         </Select>
         <Input aria-label="Disabled input" value="Disabled" disabled />
       </div>
@@ -209,7 +210,7 @@ function ToastExamples() {
 }
 
 export function Controls({ open }: { open: () => void }) {
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<EntryFilter["filter"]>("all");
   return (
     <>
       <ButtonExamples />
@@ -240,7 +241,7 @@ export function Controls({ open }: { open: () => void }) {
         <ExampleRow>
           <SegmentedControl
             label="Filter by type"
-            options={{ all: "All", message: "Messages", output: "Tool outputs" }}
+            options={entryFilters}
             value={filter}
             onChange={setFilter}
           />

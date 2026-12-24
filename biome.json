@@ -11,6 +11,12 @@
       "biome.json"
     ]
   },
+  "tailwind": {
+    "stylesheet": "./src/renderer/styles.css",
+    "attributes": ["class", "className", "classList"],
+    "mergeFunctions": ["clsx", "cn", "tw"],
+    "variantFunctions": ["cva"]
+  },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -31,6 +37,7 @@
       "test": "recommended",
       "tailwind": "recommended"
     },
+
     "rules": {
       "preset": "recommended",
       "correctness": {
@@ -53,7 +60,11 @@
       },
       "nursery": {
         "noFloatingPromises": "error",
-        "noMisusedPromises": "error"
+        "noMisusedPromises": "error",
+        "useTailwindShorthandClasses": "on",
+        "useTailwindSortedClasses": {
+          "level": "on"
+        }
       }
     }
   },

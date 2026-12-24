@@ -407,9 +407,14 @@ async function exercise(app, lines) {
     await page.locator(".entry-card").nth(41).locator("textarea").inputValue(),
     "Message 41",
   );
-  await page.getByRole("radio", { name: "Tool outputs" }).check();
+  const tools = page.getByRole("radio", { name: "Tools", exact: true });
+  await tools.check();
   await page.getByText("No matching entries").waitFor();
-  await page.getByRole("radio", { name: "Tool outputs" }).press("ArrowRight");
+  await tools.press("ArrowRight");
+  const editable = page.getByRole("radio", { name: "Editable", exact: true });
+  assert.ok(await editable.isChecked());
+  assert.equal(await first.inputValue(), "Local draft");
+  await editable.press("ArrowRight");
   assert.ok(await page.getByRole("radio", { name: "All", exact: true }).isChecked());
   assert.equal(await first.inputValue(), "Local draft");
   assert.ok(await page.isEnabled("#saveButton"));

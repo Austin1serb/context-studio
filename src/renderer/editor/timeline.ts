@@ -70,8 +70,9 @@ export function buildTimeline(
       blocks.push(block);
     }
     const edit = draft.edits.get(entry.id);
+    const deleted = draft.deletions.has(entry.id);
     const matches =
-      matchesEntryFilter(entry, filter) &&
+      matchesEntryFilter(entry, filter, deleted) &&
       (!q ||
         [entry.role, entry.toolName, toolPresentation(entry)?.label, edit ?? entry.text]
           .join(" ")
@@ -97,7 +98,6 @@ export function buildTimeline(
       if (history) block.history.push(group);
       else block.activity.push(group);
     }
-    const deleted = draft.deletions.has(entry.id);
     group.total++;
     group.imageCount += entry.imageCount ?? 0;
     group.allShared &&= Boolean(entry.sharedLocked);
