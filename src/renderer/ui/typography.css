@@ -56,7 +56,8 @@
 .text-label-16 {
   font: 400 16px / 20px var(--font-sans);
 }
-.text-label-14 {
+.text-label-14,
+.text-copy-14 {
   font: 400 14px / 20px var(--font-sans);
 }
 .text-label-14-mono {
@@ -85,9 +86,6 @@
 }
 .text-copy-16 {
   font: 400 16px / 24px var(--font-sans);
-}
-.text-copy-14 {
-  font: 400 14px / 20px var(--font-sans);
 }
 .text-copy-13 {
   font: 400 13px / 18px var(--font-sans);

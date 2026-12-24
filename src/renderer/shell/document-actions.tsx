@@ -34,7 +34,7 @@ export function DocumentActions({
       )}
       <IconButton
         id="reloadButton"
-        className="data-[issue=true]:text-danger"
+        className="data-[issue=true]:text-accent"
         label="Reload conversation"
         title={issue ?? "Reload conversation"}
         aria-description={issue ?? undefined}

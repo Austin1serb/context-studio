@@ -38,6 +38,6 @@ Use [useToast](../../src/renderer/ui/toast.tsx) for operation results. The provi
 - `refresh` in `useStudio` polls the thread list. Follow the [active file](history/discovery.md#which-file-appears-in-threads) for the open conversation ID when Codex confirms it. Otherwise match the exact open path.
 - A changed path, size, modification time or shared range triggers a reload when idle and clean. A new dependent thread can change locks without touching the open file. Switching files resets the editor because entry IDs can repeat across files.
 - If the thread is running or has a draft when a change arrives, preserve edits on the original file, mark it stale and block saving. Both Reload controls target the active file and ask before discarding edits.
-- Honor `editable` and `deletable` independently. [UI summaries](../../src/main/history/ui-summary.mjs) shorten large noneditable text. Fetch the full entry by ID for display without changing permissions.
+- Honor `editable` and `deletable` independently. [UI summaries](../../src/main/history/ui-summary.mjs) shorten large noneditable text and hide long image data URLs. Request [image previews](history/entries.md#image-previews) or full text by entry ID and document hash. Keep placeholders out of editable drafts.
 
 For a smoke test, edit a disposable thread, switch filters, then introduce a dependent session. Confirm the draft survives, save disables and reload shows [shared locks](history/shared-history.md). Check both themes and [both launch modes](hosts.md).

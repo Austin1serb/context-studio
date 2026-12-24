@@ -26,6 +26,7 @@ Work in [src/renderer](../../../src/renderer/). Match the Vercel dashboard’s d
 - Use [semantic aliases](../../../src/renderer/ui/foundations.css) such as `bg-canvas`, `bg-surface`, `text-fg`, `border-divider` and `hover:bg-hover`. Keep the measured type and material classes intact. Avoid raw palette utilities and per-component dark mode overrides.
 - For interdependent states, pseudo-elements, animation and complex responsive rules, use native nesting in the component stylesheet. Keep selectors shallow, e.g. `&:focus-visible` or `&[aria-expanded="true"]`. Keep a property's default and its overrides together. [Layer order](../../../src/renderer/styles.css) gives utilities precedence over component rules.
 - Import feature CSS with `layer(components)` in `styles.css`. Put Tailwind `@utility` definitions at the top level there. Reuse `transition-fade` for opacity changes that follow the Geist control timing and reduced motion preference.
+- Scope feature overrides to their container. Keep shared styles in `ui/` independent of page names. For example, use `<Modal fullscreen>` for a full-screen panel and `ui-chevron` on the direct child of an expandable button.
 
 Use **Design system → Colors** to inspect and copy semantic variables. Follow the [color guide](references/colors.md) for shade selection. Keep entry glyphs neutral at rest and distinguish states with labeled badges. Check **Controls → Entry rows** in both themes.
 

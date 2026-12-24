@@ -1,4 +1,4 @@
-import { Brain, Code, Layers, Message, User } from "@nebutra/icons";
+import { Brain, Code, Image, Layers, Message, User } from "@nebutra/icons";
 import type { Entry } from "../../shared/studio";
 import type { Tone } from "../ui/controls";
 import { toolPresentation } from "./tool-presentation";
@@ -11,6 +11,7 @@ export type EntryLabel = Pick<
 export function entrySymbol(entry: EntryLabel): { Icon: typeof Code; label: string; tone?: Tone } {
   const tool = toolPresentation(entry);
   if (tool) return { ...tool, tone: "teal" };
+  if (entry.role === "image") return { Icon: Image, label: "Image" };
   if (entry.kind === "reasoning") return { Icon: Brain, label: "Reasoning", tone: "purple" };
   if (entry.kind === "compaction-summary")
     return { Icon: Layers, label: "Compaction summary", tone: "pink" };

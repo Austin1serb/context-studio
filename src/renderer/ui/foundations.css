@@ -47,12 +47,14 @@
 [data-theme] {
   --surface: var(--ds-background-100);
   --canvas: var(--ds-background-200);
-  --toast-surface: var(--ds-background-100);
+  --toast-surface: var(--surface);
   --fg: var(--ds-gray-1000);
   --muted: var(--ds-gray-900);
   --border: var(--ds-gray-400);
   --shell-border: var(--ds-gray-200);
   --divider: var(--ds-gray-alpha-400);
+  --shadow-line: 0 0 0 1px var(--border);
+  --shadow-divider: 0 0 0 1px var(--divider);
   --hover: var(--ds-gray-100);
   --selected: var(--ds-gray-200);
   --accent: var(--ds-blue-900);
@@ -76,13 +78,15 @@
   --motion-modal: 300ms cubic-bezier(0.175, 0.885, 0.32, 1.1);
   --motion-drawer: 500ms cubic-bezier(0.32, 0.72, 0, 1);
   --motion-scrim: 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  --secondary-hover: var(--ds-gray-100);
+  --transition-colors: color var(--motion-control), background-color var(--motion-control);
+  --secondary-hover: var(--hover);
+  --tertiary-hover: var(--ds-gray-alpha-400);
   --primary-hover: #383838;
   --danger-hover: #ae292f;
 }
 [data-theme="dark"] {
-  --toast-surface: var(--ds-background-200);
-  --secondary-hover: var(--ds-gray-200);
+  --toast-surface: var(--canvas);
+  --secondary-hover: var(--selected);
   --primary-hover: #ccc;
   --danger-hover: #ff6166;
 }
@@ -126,9 +130,6 @@ body {
 :where(button, select, [type="checkbox"]) {
   cursor: pointer;
 }
-:where(button, select, input, textarea):disabled {
-  cursor: not-allowed;
-}
 :where(button) {
   user-select: none;
 }
@@ -147,7 +148,7 @@ body {
   padding: 0 4px;
   border-radius: 4px;
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--divider);
+  box-shadow: var(--shadow-divider);
   font-size: 12px;
   line-height: 16px;
   color: var(--fg);
@@ -179,7 +180,14 @@ body {
     --motion-scrim: 0s;
   }
 }
-[class*="material-"] {
+.material-base,
+.material-small,
+.material-medium,
+.material-large,
+.material-tooltip,
+.material-menu,
+.material-modal,
+.material-fullscreen {
   background: var(--surface);
   border-radius: var(--panel-radius);
 }
@@ -193,13 +201,6 @@ body {
 }
 .material-small {
   box-shadow: var(--ds-shadow-border-small);
-}
-.ui-list {
-  overflow: clip;
-
-  > * + * {
-    border-top: 1px solid var(--divider);
-  }
 }
 .material-medium {
   box-shadow: var(--ds-shadow-border-medium);
@@ -219,4 +220,12 @@ body {
 .material-fullscreen {
   box-shadow: var(--ds-shadow-fullscreen);
   border-radius: 16px;
+}
+
+.ui-list {
+  overflow: clip;
+
+  > * + * {
+    border-top: 1px solid var(--divider);
+  }
 }

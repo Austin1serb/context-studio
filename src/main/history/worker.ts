@@ -50,6 +50,8 @@ function run({ method, data }: Request) {
       return studioSummary(readRollout(filePath).summary);
     case "entry": {
       const { summary, document } = readRollout(filePath);
+      if (data.expectedHash && summary.hash !== data.expectedHash)
+        throw new Error("History changed. Reload to see the current entry.");
       return findUiEntry(summary, data.entryId, document);
     }
     case "backups":

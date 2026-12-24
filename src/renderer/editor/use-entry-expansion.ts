@@ -40,7 +40,8 @@ export function useEntryExpansion(doc: Summary, filtering: boolean) {
       expand: (text) => {
         setLoaded((previous) => {
           const next = new Map(previous.hash === doc.hash ? previous.entries : emptyExpansion);
-          next.set(id, text);
+          if (next.has(id)) next.delete(id);
+          else next.set(id, text);
           return { hash: doc.hash, entries: next };
         });
       },

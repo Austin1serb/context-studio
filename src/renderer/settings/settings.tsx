@@ -21,7 +21,7 @@ export function Settings({
   ...versions
 }: SettingsProps) {
   return (
-    <Modal className="settings" headingId="settings-title" close={close}>
+    <Modal fullscreen className="settings" headingId="settings-title" close={close}>
       {(dismiss) => (
         <div className="m-auto w-full max-w-186 px-6 py-7">
           <Button className="-ml-3 text-muted" variant="tertiary" size="small" onClick={dismiss}>

@@ -8,9 +8,12 @@ export function compactUiSummary(summary) {
   return {
     ...summary,
     entries: summary.entries.map((entry) => {
-      if (entry.editable || String(entry.text || "").length <= INLINE_TEXT_LIMIT) return entry;
       const text = String(entry.text || "");
-      return { ...entry, text: text.slice(0, PREVIEW_TEXT_LIMIT), textLength: text.length, textOmitted: true };
+      // A literal data URL in text is still model text. Show the original only
+      // on explicit request, so the placeholder never becomes an editable draft.
+      const preview = text.replace(/data:image\/[\w.+-]+;base64,[a-z0-9+/=]{64,}/gi, "[image]");
+      if (preview === text && (entry.editable || text.length <= INLINE_TEXT_LIMIT)) return entry;
+      return { ...entry, text: preview.slice(0, PREVIEW_TEXT_LIMIT), textLength: text.length, textOmitted: true };
     }),
   };
 }

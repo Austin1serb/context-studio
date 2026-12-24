@@ -39,6 +39,7 @@ export function Sidebar({ items, unavailable, current, active, open, busy }: Sid
     <nav className="sidebar flex min-h-0 flex-1 flex-col" aria-label="Codex threads">
       <SearchInput
         id="searchInput"
+        className="mx-2 mt-3 mb-4 w-auto flex-none in-[.drawer]:mt-2 in-[.drawer]:mr-12"
         aria-label="Search threads or paths"
         placeholder="Search threads"
         shortcut="⌘ K"

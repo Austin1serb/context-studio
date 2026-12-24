@@ -62,9 +62,10 @@
   }
 }
 
-.toolbar {
+.editor .toolbar {
   max-width: calc(var(--content-width) + 2 * var(--gutter));
-  padding: var(--gutter) var(--gutter) 0;
+  padding-inline: var(--gutter);
+  padding-top: var(--gutter);
 
   @container editor (max-width: 550px) {
     flex-wrap: wrap;
@@ -92,14 +93,13 @@
     max-width: var(--content-width);
     margin-inline: auto;
   }
-}
-
-.material-small {
-  & > .ui-list {
-    border-radius: inherit;
-  }
-  & + .history-list {
-    margin-top: 20px;
+  & > :where(.material-small) {
+    & > .ui-list {
+      border-radius: inherit;
+    }
+    & + .history-list {
+      margin-top: 20px;
+    }
   }
 }
 
@@ -134,7 +134,10 @@
 .history-group {
   & > .ui-disclosure-head .ui-disclosure-trigger {
     color: var(--muted);
-    padding-right: calc(12px + var(--actions-width) + 8px);
+
+    @container editor (width > 550px) {
+      padding-right: calc(20px + var(--actions-width));
+    }
   }
   & .ui-list {
     margin-left: 24px;
@@ -143,9 +146,6 @@
   }
 
   @container editor (max-width: 550px) {
-    & > .ui-disclosure-head .ui-disclosure-trigger {
-      padding-right: 12px;
-    }
     & .history-label {
       width: 100%;
     }
@@ -161,19 +161,13 @@
   white-space: normal;
 }
 
-.role-symbol {
-  color: var(--muted);
-  transition: color var(--motion-control);
-
-  .ui-disclosure-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) & {
-    color: var(--ink, var(--fg));
-  }
-}
-
 .entry-card {
-  & .delete:enabled:hover {
-    color: var(--danger);
-    background: var(--danger-bg);
+  & .role-symbol {
+    color: var(--muted);
+    transition: color var(--motion-control);
+  }
+  & .ui-disclosure-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) .role-symbol {
+    color: var(--ink, var(--fg));
   }
 
   @media (hover: hover) and (pointer: fine) {

@@ -50,7 +50,7 @@ export function VersionHistory({
               </Button>
               <IconButton
                 label={`Delete ${labels[version.kind].toLowerCase()} from ${dates.format(new Date(version.createdAt))}`}
-                className="enabled:hover:bg-danger-bg enabled:hover:text-danger"
+                className="delete"
                 title="Delete backup"
                 disabled={busy}
                 onClick={() => deleteBackup(version)}

@@ -2,6 +2,9 @@
 summary: "Change editability, tool deletion, compacted messages and Desktop duplicates. Trace which raw records an entry can modify."
 paths:
   - src/main/history/rollout.mjs
+  - src/main/history/images.mjs
+  - src/renderer/editor/entry-images.tsx
+  - tests/unit/images.test.mjs
   - src/main/history/tool-activity.mjs
   - tests/unit/tool-activity.test.mjs
   - src/main/history/ui-summary.mjs
@@ -24,7 +27,13 @@ A compacted edit can also affect the Desktop transcript. The raw counterpart hel
 
 Code Mode `exec` keeps its [original name and terminal icon](../editor.md#conversation-timeline). Never parse stored scripts or shell text to infer an action, or match nested tools by position or output similarity.
 
-Native `web_search_call` and `image_generation_call` rows come from active response items, including the compacted base. Their completed events are mirrors. These read-only rows exist only in the summary and cannot be targeted by patches or deletions. Keep image bytes and encrypted fields out of the renderer. [Activity tests](../../../tests/unit/tool-activity.test.mjs) check ordering, fallback, search, budgets and write protection.
+Native `web_search_call` and `image_generation_call` rows come from active response items, including the compacted base. Their completed events are mirrors. These read-only rows exist only in the summary and cannot be targeted by patches or deletions. Keep original image bytes and encrypted fields out of the renderer. [Activity tests](../../../tests/unit/tool-activity.test.mjs) check ordering, fallback, search, budgets and write protection.
+
+## Image previews
+
+[Image handling](../../../src/main/history/images.mjs) separates structured image attachments from display text in both ordinary and compacted history. Only the image count and accompanying text travel in the initial summary. Expanding a card requests the matching entry and snapshot hash. The worker decodes up to eight local raster images and returns metadata-free WebP thumbnails up to 360 × 240 pixels. [EntryImages](../../../src/renderer/editor/entry-images.tsx) displays them at up to 180 × 120 pixels. External references, oversized inputs, decode failures and extra images get an `[image]` placeholder. Never fetch a remote URL or open a path supplied in a record.
+
+Literal image data URLs inside text have a separate display-only placeholder. Load the original text before editing. Preserve source bytes and [token estimates](budget.md#image-estimates) independently of what the card displays.
 
 ## Adding a record type
 

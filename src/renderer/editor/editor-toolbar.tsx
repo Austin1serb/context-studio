@@ -19,7 +19,7 @@ export function EditorToolbar({
   onChange: (next: EntryFilter) => void;
 }) {
   return (
-    <div className="toolbar mx-auto flex w-full flex-none items-center gap-2">
+    <div className="toolbar mx-auto flex w-full flex-none items-center gap-2 pb-px">
       <SearchInput
         id="entrySearch"
         aria-label="Search context"

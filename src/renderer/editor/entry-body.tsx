@@ -40,14 +40,27 @@ export function EntryBody({
     setLoading("Loading…");
     try {
       expand((await loadEntry(entry.id)).text);
+      setLoading("Load full text");
     } catch (error) {
       fail(error);
       setLoading("Try again");
     }
   }
 
+  const textButton = (entry.textLength !== undefined || collapsed) && (
+    <Button
+      size="small"
+      className="ml-auto flex-none"
+      aria-expanded={expanded}
+      disabled={entry.textOmitted && (busy || loading === "Loading…")}
+      onClick={() => (entry.textOmitted ? void load() : expand())}
+    >
+      {expanded ? "Hide full text" : collapsed ? "Load and edit" : loading}
+    </Button>
+  );
+
   if (entry.textOmitted || collapsed) {
-    const preview = entry.textOmitted ? text : text.slice(0, 4000);
+    const preview = entry.textOmitted ? entry.text : text.slice(0, 4000);
     const length = entry.textOmitted ? (entry.textLength ?? 0) : text.length;
     return (
       <>
@@ -58,16 +71,8 @@ export function EntryBody({
           {fmtNumber(Math.max(0, length - preview.length))} characters …
         </div>
         <LockNote>
-          {entry.textOmitted ? "Large entry · " : "Large output · "}
-          <Button
-            variant="secondary"
-            size="small"
-            className="ml-auto"
-            disabled={entry.textOmitted && (busy || loading === "Loading…")}
-            onClick={() => (entry.textOmitted ? void load() : expand())}
-          >
-            {entry.textOmitted ? loading : "Load and edit"}
-          </Button>
+          {entry.textOmitted ? "Large entry" : "Large output"}
+          {textButton}
         </LockNote>
       </>
     );
@@ -75,14 +80,17 @@ export function EntryBody({
 
   if (entry.editable && !deleted) {
     return (
-      <textarea
-        className="ui-field"
-        spellCheck={false}
-        aria-label={`Edit ${entrySymbol(entry).label}`}
-        value={text}
-        disabled={busy}
-        onChange={(event) => edit(entry, event.currentTarget.value)}
-      />
+      <>
+        <textarea
+          className="ui-field"
+          spellCheck={false}
+          aria-label={`Edit ${entrySymbol(entry).label}`}
+          value={text}
+          disabled={busy}
+          onChange={(event) => edit(entry, event.currentTarget.value)}
+        />
+        {textButton && <LockNote>Large entry{textButton}</LockNote>}
+      </>
     );
   }
 
@@ -95,6 +103,7 @@ export function EntryBody({
         {deleted
           ? "Undo deletion to keep this entry."
           : entry.lockedReason || "This record is read-only."}
+        {textButton}
       </LockNote>
     </>
   );

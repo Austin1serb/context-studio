@@ -76,7 +76,7 @@ export function Playground({ close, theme, setTheme }: PlaygroundProps) {
   }
   return (
     <>
-      <Modal className="playground" headingId="pg-title" close={close}>
+      <Modal fullscreen className="playground" headingId="pg-title" close={close}>
         {(dismiss) => (
           <>
             <header className="pg-header sticky top-0 z-1 bg-canvas">

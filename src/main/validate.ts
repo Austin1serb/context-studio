@@ -13,7 +13,10 @@ export function validRequest(input: unknown): input is Request {
   if (method === "rollouts") return data === undefined;
   if (!record(data) || !nonEmpty(data.path) || !data.path.endsWith(".jsonl")) return false;
   if (method === "open" || method === "backups") return true;
-  if (method === "entry") return nonEmpty(data.entryId);
+  if (method === "entry")
+    return (
+      nonEmpty(data.entryId) && (data.expectedHash === undefined || nonEmpty(data.expectedHash))
+    );
   if (method === "deleteBackup")
     return (
       nonEmpty(data.threadId) && nonEmpty(data.backupId) && /^[a-zA-Z0-9_-]+$/.test(data.backupId)

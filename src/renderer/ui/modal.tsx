@@ -11,12 +11,14 @@ export function Modal({
   headingId,
   close,
   children,
+  fullscreen = false,
   className = "",
 }: {
   id?: string;
   headingId: string;
   close: () => void;
   children: (dismiss: () => void) => ReactNode;
+  fullscreen?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -46,6 +48,7 @@ export function Modal({
     <dialog
       id={id}
       ref={ref}
+      data-fullscreen={fullscreen || undefined}
       className={`ui-modal material-modal overflow-auto overscroll-contain p-0 text-fg ${className}`}
       aria-labelledby={headingId}
       onCancel={(event) => {

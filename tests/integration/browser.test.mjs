@@ -58,7 +58,11 @@ test("the React browser preview uses the desktop history worker", async (t) => {
   const opened = await studio.open(request);
   const snapshot = { ...request, expectedHash: opened.hash };
   const output = opened.entries.find((entry) => entry.kind === "tool-output");
-  assert.equal((await studio.entry({ ...request, entryId: output.id })).text, "Full result");
+  assert.equal((await studio.entry({ ...snapshot, entryId: output.id })).text, "Full result");
+  await assert.rejects(
+    studio.entry({ ...request, entryId: output.id, expectedHash: "older-version" }),
+    /History changed/,
+  );
 
   await t.test("native activity is read-only and an unknown tool keeps its name", async () => {
     const [search] = opened.entries;

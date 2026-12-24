@@ -23,16 +23,48 @@
   gap: 24px;
   padding-right: 24px;
 
+  & .brand {
+    padding-inline: 18px 8px;
+    gap: 8px;
+  }
+  & .document-actions {
+    gap: 8px;
+  }
+  & #dirtyBadge {
+    font-size: 12px;
+    gap: 6px;
+
+    &::before {
+      content: "";
+      height: 7px;
+      width: 7px;
+      background: var(--ds-amber-700);
+      border-radius: 50%;
+    }
+  }
+
   @media (max-width: 920px) {
     gap: 8px;
     padding-right: 16px;
+
+    & .document-actions {
+      gap: 4px;
+    }
+    & #dirtyBadge {
+      font-size: 0;
+      gap: 0;
+    }
   }
 
   @media (max-width: 480px) {
     gap: 2px;
     padding-right: 8px;
 
-    #saveButton {
+    & .brand {
+      gap: 5px;
+      padding-inline: 12px 6px;
+    }
+    & #saveButton {
       width: var(--control-height);
       padding: 0;
       font-size: 0;
@@ -41,46 +73,11 @@
   }
 }
 
-.brand {
-  padding-inline: 18px 8px;
-  gap: 8px;
-
-  @media (max-width: 480px) {
-    gap: 5px;
-    padding-inline: 12px 6px;
-  }
-}
-
 .studio-mark {
   width: 22px;
   mask: url("../studio.svg?inline") center / contain no-repeat;
   @media (max-width: 480px) {
     width: 21px;
-  }
-}
-
-.document-actions {
-  gap: 8px;
-  @media (max-width: 920px) {
-    gap: 4px;
-  }
-}
-
-#dirtyBadge {
-  font-size: 12px;
-  gap: 6px;
-
-  &::before {
-    content: "";
-    height: 7px;
-    width: 7px;
-    background: var(--ds-amber-700);
-    border-radius: 50%;
-  }
-
-  @media (max-width: 920px) {
-    font-size: 0;
-    gap: 0;
   }
 }
 

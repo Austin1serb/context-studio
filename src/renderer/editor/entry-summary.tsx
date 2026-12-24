@@ -14,15 +14,17 @@ export function SummaryLabel({ children }: { children: ReactNode }) {
 
 export function TokenCount({ tokens, title }: { tokens: number; title?: string }) {
   return (
-    <span
-      className="token-pill text-label-13-mono ml-auto whitespace-nowrap text-muted"
-      title={title ?? "Estimated tokens for this entry"}
+    <Badge
+      title={title ?? `${tokens} tokens for this query`}
+      tone="gray"
+      size="small"
+      className="ml-auto gap-0 font-mono text-muted"
     >
       {fmtNumber(tokens)}
-      <abbr className="no-underline" title="Estimated tokens">
+      <abbr className="no-underline " title="Estimated tokens">
         t
       </abbr>
-    </span>
+    </Badge>
   );
 }
 

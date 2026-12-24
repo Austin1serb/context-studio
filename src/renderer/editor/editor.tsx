@@ -36,8 +36,8 @@ export function Editor({ doc, draft, ...actions }: EditorProps) {
   }
 
   const loadEntry = useCallback(
-    (entryId: string) => window.studio.entry({ path: doc.path, entryId }),
-    [doc.path],
+    (entryId: string) => window.studio.entry({ path: doc.path, entryId, expectedHash: doc.hash }),
+    [doc.path, doc.hash],
   );
 
   const entryActions = { ...actions, loadEntry };

@@ -98,7 +98,7 @@ export type EntryDetail = { id: string; text: string; thumbnails?: Thumbnail[] }
 export interface Studio {
   rollouts(): Promise<{ rollouts: Rollout[] }>;
   open(request: FileRequest): Promise<Summary>;
-  entry(request: FileRequest & { entryId: string }): Promise<EntryDetail>;
+  entry(request: FileRequest & { entryId: string; expectedHash?: string }): Promise<EntryDetail>;
   backups(request: FileRequest): Promise<{ backups: Backup[] }>;
   createBackup(
     request: Snapshot & { label?: string },

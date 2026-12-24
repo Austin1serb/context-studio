@@ -43,7 +43,7 @@ export function ThreadGroup({
               aria-label={`${visible ? "Collapse" : "Expand"} ${description}`}
               onClick={() => setExpanded(!visible)}
             >
-              <ChevronRight className="block flex-none" size={14} aria-hidden="true" />
+              <ChevronRight className="ui-chevron block flex-none" size={14} aria-hidden="true" />
               <span>{description}</span>
             </button>
           </Collapse>
