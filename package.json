@@ -1,16 +1,48 @@
 {
-  "name": "codex-context-studio",
+  "name": "context-studio",
+  "productName": "Context Studio",
   "version": "0.3.3",
+  "description": "Local Codex history editor for macOS",
   "author": "Wenhao He",
-  "private": true,
   "license": "MIT",
+  "private": true,
   "type": "module",
-  "scripts": {
-    "start": "node --no-warnings server.mjs --open",
-    "test": "node --no-warnings --test",
-    "test:codex": "node --no-warnings scripts/check-codex.mjs"
-  },
+  "main": "out/main/index.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=24.2.0"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "dev:browser": "node scripts/dev-browser.ts",
+    "build": "npm run typecheck && electron-vite build",
+    "start": "electron .",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome format --write .",
+    "test": "node --no-warnings --test tests/unit/*.test.mjs tests/integration/*.test.mjs",
+    "test:desktop": "npm run build && node --no-warnings tests/e2e/desktop.mjs",
+    "test:codex": "npm run test:codex:browser && npm run test:codex:electron",
+    "test:codex:browser": "node --no-warnings tests/integration/codex.mjs",
+    "test:codex:electron": "npm run build && node --no-warnings tests/integration/codex.mjs --electron",
+    "check": "npm run lint && npm test && npm run test:desktop"
+  },
+  "dependencies": {
+    "@nebutra/icons": "5.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-vite": "6.0.0",
+    "playwright-core": "1.66.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
   }
 }

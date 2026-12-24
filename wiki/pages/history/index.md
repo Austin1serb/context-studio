@@ -8,5 +8,5 @@ summary: "Trace what Codex sends to the model after a JSONL edit, find a convers
 - [Entries and linked records](./entries.md) — Change editability, tool deletion, compacted messages and Desktop duplicates. Trace which raw records an entry can modify.
 - [Forks and shared history](./shared-history.md) — Explain the After fork divider, invalid starting ordinals, shared prefixes, whole-file locks and output edits that cannot delete their tool call.
 - [Session discovery](./discovery.md) — Debug missing sessions, incorrect sidebar titles, parent grouping, running status and the difference between a subagent and a fork.
-- [Token estimates and prefix reuse](./budget.md) — Reconcile visible, active and measured tokens. Debug prefix reuse, archived edits and tool pair deletion estimates.
+- [Token estimates](./budget.md) — Reconcile active context, full history, measured input and the effect of unsaved edits on token counts.
 - [What Codex sends after an edit](./model-context.md) — Trace what Codex sends on resume, why JSONL edits can reach the model while the transcript stays stale, and when SQLite positions affect forks and reverts.

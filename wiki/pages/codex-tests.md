@@ -1,19 +1,19 @@
 ---
 summary: "Run disposable Codex scenarios through browser HTTP and Electron preload to verify transcript sync, restore and model replay."
 paths:
-  - scripts/check-codex.mjs
+  - tests/integration/
+  - tests/e2e/
   - package.json
-  - packages/electron/scripts/
-  - packages/electron/package.json
 ---
 
 # Disposable Codex conversations
 
-Use macOS with Node 24 and ChatGPT installed. The [shared script](../../scripts/check-codex.mjs) runs each adapter with its own temporary home, backup directory and mock model. No credentials or live chats are needed.
+Install dependencies with `npm ci` at the repository root. Use macOS with Node 24.2+ and ChatGPT installed. The [shared script](../../tests/integration/codex.mjs) runs each adapter with its own temporary home, backup directory and mock model. No credentials or live chats are needed.
 
-- From the repo root, `npm run test:codex` exercises the browser HTTP API.
-- From `packages/electron/` after `npm ci`, `npm run test:codex` builds the app and runs those assertions through the renderer's [actual preload bridge](../../packages/electron/scripts/codex-adapter.mjs). Check both adapters after changing the engine.
-- In the same package, `npm run check` also tests system appearance at 420px, 768px and 1440px, drawer placement, reduced motion, subagent and entry expansion, draft retention, active compaction, manual and automatic backups, local fonts, keyboard navigation, React controls, close and quit prompts, and a draft that becomes stale when a compressed dependent appears. See the [desktop instructions](../../packages/electron/README.md).
+- Run `npm run test:codex` after changing history, IPC or browser transport. It tests both hosts.
+- Run `npm run test:codex:browser` for the [HTTP adapter](../../tests/integration/browser.mjs). It starts the real Vite preview and uses the renderer's client against the bound port. It does not click through a browser window.
+- Run `npm run test:codex:electron` for the [preload adapter](../../tests/integration/electron.mjs). It builds Electron and checks the real isolated window and sender restrictions.
+- Run `npm run check` for lint, unit and [browser bridge](../../tests/integration/browser.test.mjs) tests, type checking, a build and the [desktop UI tests](../../tests/e2e/desktop.mjs). These cover appearance at 420, 768 and 1440px, reduced motion, disclosure, filtering, keyboard navigation, backups, draft retention, close and quit prompts, and stale drafts when a compressed dependent appears.
 
 ## Where to debug
 

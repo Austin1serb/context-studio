@@ -2,31 +2,31 @@
   "version": 1,
   "pages": {
     "pages/codex-tests.md": {
-      "fingerprint": "sha256:6b861369cbeac4f65ed15d037164cf68f2d53e1e158ea7f992b86674b0c39861"
+      "fingerprint": "sha256:322970224404a8fc5d6cb070942fe886838af759e8ae44fd5455361d59814890"
     },
     "pages/editor.md": {
-      "fingerprint": "sha256:f2cc3c73795a5e4767bd69ca2d23f83fadb235e916ce2fe7a34471c3dbe69d10"
+      "fingerprint": "sha256:bc9853c9bc0839928c656288f47a1ede7d1300637ba6da47882e35d87e2ae585"
     },
     "pages/history/budget.md": {
-      "fingerprint": "sha256:ff4404133b623e20ed66e1fee430d28c80b35668d9fc62db134c2055dc92cd1e"
+      "fingerprint": "sha256:427035b25c91bbbe9cad978acff9779aacd6e38490352294f3984862e9fa581c"
     },
     "pages/history/discovery.md": {
-      "fingerprint": "sha256:9a8d68be729a559234e72d9ce70059622d0f371850b716ba18e68979b9f89e98"
+      "fingerprint": "sha256:47b9062955af437f5ad34fd4841539057c60297e5972049ea241660e119f5803"
     },
     "pages/history/entries.md": {
-      "fingerprint": "sha256:3cb5f80fd7f3f27e5e3baedeaecc48bde9b1bfb39e4793baec5ab4dc2ad0cc69"
+      "fingerprint": "sha256:2c4c9e5a61daf7c6c9006ba61e05837d1b15830623fa74e27548d6627184287c"
     },
     "pages/history/shared-history.md": {
-      "fingerprint": "sha256:8f7cae503ff8337cf3552d522ed7c042fdac04e5a258261dc08f1c7f4749abdc"
+      "fingerprint": "sha256:d18277ff0f4ae28a1b767afe40512ab683b25f86170bf4e2cb155354cdccd72f"
     },
     "pages/hosts.md": {
-      "fingerprint": "sha256:d47479e12c6f6fc3a6ba12396d2687b26a68ff5f3a2573638b3af9ae6de80940"
+      "fingerprint": "sha256:46f381bd0e501fd9281980ac681c4f8b0fa5cfe7714e458804d962fa873004e0"
     },
     "pages/writes/persistence.md": {
-      "fingerprint": "sha256:57af74b326f30f11c0ad957fa4e416c50eb97367d66ed052b1b978fd3cabe7ee"
+      "fingerprint": "sha256:89211c80091d00c535f0286d3bb6647c51d305aef5f1727881b557b7eda6875a"
     },
     "pages/writes/transcript.md": {
-      "fingerprint": "sha256:e1384c30ebc5960aa9ddbd29416c0d447000ee50f9aa0dedf0d5211c4212e617"
+      "fingerprint": "sha256:325dc6c1282142d5a26b7b26953dc70c7712cbe8d3b9f5a1591018f5c8b142db"
     }
   }
 }

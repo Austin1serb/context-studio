@@ -25,3 +25,7 @@ The owner uses the standalone website and chose offline editing over running a s
 ## 2026-12-22 | Sync the local transcript on save
 
 Keep transcript sync even though [editing active JSONL alone changed the next model request](pages/history/model-context.md). The old reply remained visible through the app-server API. Continuing the thread advanced the index checkpoint but left earlier turn positions stale. Codex reuses those positions for forks and reverts. Save therefore updates the selected segment’s display records and index together.
+
+## 2026-12-23 | Keep one editor and one history worker
+
+Electron replaced the standalone website. The React browser preview once depended on a second server with separate write and backup paths. Keeping both risked testing different behavior from the desktop app. Vite now adapts the same named requests to the same worker for browser development. Keep separate checks for the real Electron preload and sender boundary.

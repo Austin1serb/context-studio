@@ -1,191 +1,75 @@
-<div align="center">
-
-<img src="assets/context-studio-hero.svg" alt="Codex Context Studio" width="100%" />
-
-# Codex Context Studio
-
-**一个本地、Human-in-the-loop 的 Codex 上下文检查、预算与安全编辑工作台。**
-
-**直接查看官方 Token 用量以及实时缓存命中率。**
+# Context Studio macOS 版
 
 **简体中文** · [English](README.md)
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-8ef0c1.svg?style=flat-square)](LICENSE)
-[![Node.js 20+](https://img.shields.io/badge/node-%E2%89%A520-59d6a1.svg?style=flat-square)](package.json)
-[![Dependencies: zero](https://img.shields.io/badge/runtime_dependencies-0-8bb8ff.svg?style=flat-square)](package.json)
-[![Status: beta](https://img.shields.io/badge/status-beta-59d6a1.svg?style=flat-square)](#项目状态)
+Context Studio 是一款本地运行的 Electron 应用，用于查看和编辑已保存的 Codex 会话。你可以检查当前上下文、精简过长的工具输出，也可以在设置中恢复历史版本。
 
-</div>
+**保存或恢复真实会话前，请先等待当前轮次结束，再退出正在使用该会话的 ChatGPT、Codex、命令行客户端和 IDE 集成。** 应用会在使用 macOS 默认配置时检查已知客户端，但无法检测所有程序。请另行保留独立备份，尤其是在 Codex 更新之后。
 
-## 为什么需要 Context Studio？
+## 从源码运行
 
-长时间运行的 Codex 任务会积累消息、reasoning、工具事务、skill 注入、图片和 compaction 快照。Context Studio 把难以阅读的 JSONL 历史变成可审查的图形界面，并为每次写入设置结构保护。
+安装 Node.js 24.2.0 或更高版本以及 npm。在仓库根目录执行以下命令。
 
-| 看清上下文 | 减少上下文 | 保护数据 |
-| --- | --- | --- |
-| 查看模型可见历史、compaction 边界、角色、工具和官方 token 用量。 | 修改允许编辑的文本，删除已完成的完整事务，预览对有效上下文的影响。 | 重查空闲状态、检测竞态、验证结构、保存不可变原始备份并原子替换。 |
-
-## 功能亮点
-
-- **图形化 rollout 浏览器**：按任务标题、父子关系、运行状态和修改时间浏览。
-- **按来源拆分上下文**：最新 replacement history、compact 后新增内容和 compact 前原始记录各自独立成栏，再按消息、工具、可修改、可删除和只读类型筛选。
-- **上下文感知编辑**：允许修改用户/助手文本与匹配的字符串工具输出，结构字段始终锁定。
-- **安全的整项删除**：删除最新 compaction 后已完成的 reasoning、成对的工具调用与结果和纯 skill 片段。
-- **Desktop 可见记录同步**：compact 快照中能够精确匹配的消息会同步修改或删除其原始展示记录，停止服务并重新打开 Codex 即可加载已保存的记录。
-- **官方 token 校准**：把条目估算与 Codex `token_count` 事件结合。
-- **缓存命中率可视化**：在侧栏直接查看官方最近请求与会话累计命中率，并分别显示缓存与非缓存输入 Token。
-- **前缀复用影响预览**：实时判断改动是否只落在当前模型输入尾部，显示首个变化位置以及预计仍可复用的本地历史前缀 Token/比例。
-- **克制的备份策略**：第一次编辑前生成唯一原始备份，后续版本仅由用户手动创建。
-- **抗竞态写入**：空闲校验、SHA-256 对比、共享历史检查、结构验证和原子替换。
-- **暗色与亮色主题**：响应式三栏界面和高速 localhost 浏览器工作台。
-- **零运行时依赖**：只使用 Node.js 标准库。
-
-## 安全模型
-
-```mermaid
-flowchart LR
-    A[打开空闲 rollout] --> B[解析并分类]
-    B --> C[人工审查修改]
-    C --> D[校验哈希、空闲状态与结构]
-    D --> E[保护共享记录]
-    E --> F[保留原始备份]
-    F --> G[再次校验并原子替换]
+```sh
+npm ci
+npm run dev
 ```
 
-以下内容受到强制保护：
+首次启动时会下载 Electron 运行时，并打开支持热更新的开发窗口。要运行编译好的应用，请先执行 `npm run build`，再执行 `npm start`。构建文件位于 `out/`。
 
-- developer/system 指令；
-- 工具 schema 与动态工具定义；
-- 会话元数据、线程 ID、顺序号、时间戳、turn context 和 world state；
-- call ID、工具名、非字符串输出和加密 reasoning 元数据；
-- 未完成 turn 与已经变更的文件。
+### 在浏览器中开发
 
-在已经测试的 Windows 环境中，受保护的查看、编辑、备份与恢复流程可以稳定运行。Codex 的本地格式仍可能随版本变化；rollout 与备份也可能包含提示词、源代码、凭据、本地路径和敏感工具输出。
+运行 `npm run dev:browser`，打开 Vite 输出的本地地址，通常是 [127.0.0.1:5174](http://127.0.0.1:5174/)。浏览器使用同一个 React 编辑器，支持热更新。按 Ctrl+C 停止预览。验证预加载脚本、原生对话框和退出行为时，请使用 Electron。
 
-## 快速开始
+**浏览器预览也能写入磁盘。** 两种启动方式共用 `CODEX_HOME`（默认为 `~/.codex`）和相同的历史记录校验逻辑。如需隔离开发环境，可使用临时目录。
 
-### 环境要求
-
-- Node.js 20 或更高版本
-- 当前主要测试 Windows；macOS/Linux 为实验性支持
-
-### 独立检查模式
-
-```bash
-git clone https://github.com/Austin1serb/context-studio.git
-cd context-studio
-npm test
-npm start
+```sh
+export CODEX_HOME="$(mktemp -d)"
+export CONTEXT_STUDIO_BACKUP_DIR="$CODEX_HOME/backups"
+mkdir -p "$CODEX_HOME/sessions" "$CODEX_HOME/archived_sessions"
+npm run dev:browser
 ```
 
-服务只监听 `127.0.0.1`。预览模式支持查看与手动备份。关闭 Codex 后，可通过离线编辑模式保存和恢复记录。
+临时目录最初没有会话。请仅在其中使用合成测试数据。预览服务只应绑定本机回环地址，请勿转发端口。
 
-Windows 启动器：
+## 编辑会话
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start-context-studio.ps1
-```
+1. 按 ⌘K 搜索会话。选中会话后可展开子代理列表。将鼠标悬停在会话行上或用键盘聚焦该行，时间位置会显示信息按钮。点击即可查看并复制标识符和会话路径，无需切换会话。
+2. 搜索上下文，或按 **Messages**（消息）和 **Tool outputs**（工具输出）筛选。展开条目可查看详情。修改已配对工具的文本输出会保留调用记录，删除输出则会连同对应的调用一起删除。
+3. 按 ⌘S 保存。未保存的草稿仅保存在内存中。共享记录、系统和开发者指令以及结构性字段受保护。后台工作线程会检查是否存在未结束的轮次或文件冲突。
+4. 按 ⌘, 打开 **Settings**（设置），手动备份或恢复历史版本。每次保存和恢复前都会保留上一版本。备份默认位于 `$CODEX_HOME/context-studio/backups`。恢复已建立索引的会话还需要相应的会话记录快照。旧版仅含文件的备份可能缺少该快照。
 
-macOS/Linux 启动器（实验性）：
+编辑器最多列出 250 个未压缩的本地 JSONL 会话。界面显示所选片段中仍在当前上下文内的条目，包括压缩整理后的内容和只读记录。更早的上下文可能保存在其他会话中。归档或压缩存储的会话仍可能依赖共享记录，因此相关条目也会受到保护。
 
-```bash
-sh ./scripts/start-context-studio.sh
-```
-
-## 哪些内容可以修改？
-
-| 记录 | 修改文本 | 整项删除 | 说明 |
-| --- | :---: | :---: | --- |
-| 用户/助手消息 | ✅ | ✅ | 只能删除已完成历史 |
-| 匹配的字符串工具输出 | ✅ | ✅ | 调用与输出成对删除 |
-| Reasoning 状态 | ❌ | ✅ | 仅限 compaction 后已完成项目 |
-| 纯 `<skill>` 上下文 | ❌ | ✅ | 只能整体删除 |
-| Developer/system 上下文 | ❌ | ❌ | 永久保护 |
-| ID、调用、schema、world state | ❌ | ❌ | 结构上下文 |
-
-修改最新 compaction 之前的内容会更新完整日志，但通常不会减少模型当前实际输入。有效预算以 replacement history 与 compaction 后缀为准。
-
-## Token 与缓存统计
-
-每个条目的 token 值都会明确标注为估算。预算面板会尽量使用最近一次非零官方输入统计校准，并避免重复计算 compaction 前历史。
-
-缓存命中率使用 rollout 中的官方数据：
-
-```text
-缓存命中率 = cached_input_tokens / input_tokens
-```
-
-界面同时显示最近请求与会话累计命中率。没有可用 `token_count` 事件时显示“暂无官方统计”，不会编造数值。仅凭 rollout 文本无法精确重建外部 system prompt、工具 schema、memory、skill 注入和未来 Codex 转换。
-
-“前缀复用影响”按 replacement history 与 compaction 后缀的实际模型顺序逐项比较。修改最后一个条目或连续删除尾部条目会显示“仅修改尾部”；如果首个变化之后仍保留旧条目，则显示“中间前缀变化”。它是本地保守估算，不代表服务端缓存一定仍在，也不覆盖 JSONL 外部注入内容。
-
-## 备份策略
-
-- 第一次成功编辑前创建唯一、不可变的原始快照。
-- 后续保存不会自动不断生成备份版本。
-- “手动备份”才会创建新版本。
-- 恢复操作不会自动再套一层备份。
-- 可用 `CONTEXT_STUDIO_BACKUP_DIR` 把备份放到单独保护的目录。
-
-## 离线编辑模式
-
-只有 Codex 完全关闭时，才可以为独立服务启用离线编辑模式直接写入：
-
-```bash
-CONTEXT_STUDIO_ALLOW_DIRECT_WRITE=1 npm start
-```
-
-PowerShell：
-
-```powershell
-$env:CONTEXT_STUDIO_ALLOW_DIRECT_WRITE = "1"
-npm start
-```
-
-不要把 HTTP 服务、离线编辑模式或 Codex 会话目录暴露到局域网或公网。
+Token 数量为估算值。**Full history** 包含已不在当前上下文中的条目。Codex 会单独构建每次模型请求，可能补充指令、工具或其他上下文。不同版本的 Codex 也可能更改存储格式。
 
 ## 项目结构
 
-```text
-public/                 浏览器 UI
-server.mjs              独立 localhost 服务
-lib/rollout.mjs         解析、分类、token 统计和序列化
-lib/backups.mjs         不可变原始备份与手动版本
-lib/discovery.mjs       任务发现与生命周期检查
-test/                   合成 rollout 安全测试
-```
-
-## 平台支持
-
-| 平台 | 状态 |
+| 路径 | 职责 |
 | --- | --- |
-| Windows | 主要支持并持续测试 |
-| macOS | 实验性，欢迎社区测试 |
-| Linux | 实验性，欢迎社区测试 |
+| [src/main](src/main/) | 管理 Electron 窗口，验证请求来源和参数 |
+| [src/main/history](src/main/history/) | Node 工作线程、会话发现、JSONL 编辑、会话记录同步和备份 |
+| [src/preload](src/preload/) | 通过 `window.studio` 向沙箱中的渲染进程公开指定方法 |
+| [src/renderer](src/renderer/) | React 编辑器、组件和本地 Geist 样式 |
+| [src/shared](src/shared/) | Studio 方法、请求和响应类型 |
+| [scripts/dev-browser.ts](scripts/dev-browser.ts) | 仅在开发时使用的 Vite 桥接脚本 |
+| [tests](tests/) | 单元、集成和桌面界面测试 |
 
-## 项目状态
+Electron 通过 IPC 发送请求。浏览器开发模式通过 Vite 的 `POST /api/studio` 发送请求。两者使用同一个历史记录工作线程。桌面应用无需启动 HTTP 接口。
 
-Context Studio 目前处于 Beta 阶段。在已经测试的 Windows 环境中，受保护的查看、编辑、备份、恢复、Token 预算与浏览器工作台流程可以稳定运行。可以查看已有的分支并编辑允许修改的本地记录。请在 Codex 中创建新分支。
+开发模式下，点击设置旁的书本图标可打开 **Design system**，查看组件和过渡动画示例。[Geist 指南](.agents/skills/geist/SKILL.md) 介绍了共享组件、主题和视觉检查方法。
 
-计划方向：
+## 验证
 
-- 独立 Memory 分类与可见性；
-- macOS/Linux 集成测试；
-- 更丰富的 token 历史图表；
-- 为未来 Codex rollout 格式建立兼容 fixtures。
+| 命令 | 检查内容 |
+| --- | --- |
+| `npm test` | 单元测试和浏览器桥接测试 |
+| `npm run test:desktop` | 类型检查、生产构建和隔离的 Electron 界面测试 |
+| `npm run check` | Biome、`npm test` 和桌面测试 |
+| `npm run test:codex` | 使用临时会话分别验证浏览器桥接和 Electron 预加载接口 |
 
-## 开发与测试
+[Codex 集成测试](wiki/pages/codex-tests.md) 需要 macOS 版 ChatGPT 附带的 CLI，使用本地模拟模型，无需凭据。可分别运行 `npm run test:codex:browser` 或 `npm run test:codex:electron`。
 
-```bash
-npm test
-```
+请阅读[贡献指南](CONTRIBUTING.md)和[安全策略](SECURITY.md)。请勿公开真实会话文件、备份或未经脱敏的日志。
 
-测试只使用临时合成 rollout，绝对不要把测试指向真实 Codex 会话目录。
-
-## 参与贡献
-
-欢迎贡献。提交 PR 前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 的私密流程报告，不要在公开 issue 中上传真实 rollout 或未脱敏日志。
-
-## 许可证
-
-[MIT](LICENSE) © 2026 [Wenhao He](https://github.com/WenhaoHe02)
+本项目基于 [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-studio)。[MIT](LICENSE) © 2026 [Wenhao He](https://github.com/WenhaoHe02)。

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "electron-vite/node"],
+    "allowJs": true
+  },
+  "include": [
+    "electron.vite.config.ts",
+    "scripts/**/*.ts",
+    "src/main/**/*",
+    "src/preload/**/*",
+    "src/shared/**/*"
+  ]
+}

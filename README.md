@@ -1,217 +1,75 @@
-<div align="center">
-
-<img src="assets/context-studio-hero.svg" alt="Codex Context Studio" width="100%" />
-
-# Codex Context Studio
-
-**A local, human-in-the-loop workbench for inspecting, budgeting, and carefully editing Codex rollout context.**
-
-**See official token usage and live cache hit rates at a glance.**
+# Context Studio for macOS
 
 [简体中文](README.zh-CN.md) · **English**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-8ef0c1.svg?style=flat-square)](LICENSE)
-[![Node.js 20+](https://img.shields.io/badge/node-%E2%89%A520-59d6a1.svg?style=flat-square)](package.json)
-[![Dependencies: zero](https://img.shields.io/badge/runtime_dependencies-0-8bb8ff.svg?style=flat-square)](package.json)
-[![Status: beta](https://img.shields.io/badge/status-beta-59d6a1.svg?style=flat-square)](#project-status)
+Context Studio is a local Electron app for reviewing and editing saved Codex conversations. Inspect the current context, trim a long tool result, and restore an earlier version from Settings.
 
-</div>
+**Before saving or restoring live history, finish active turns and quit ChatGPT, Codex, CLI sessions and IDE integrations using that history.** The app checks for known clients on the default macOS profile. It cannot detect every client. Keep an independent backup, especially after a Codex update.
 
-## English edition for Mac
+## Run from source
 
-This fork of [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-studio) includes an English editor and a local launcher. Use Node.js 24 for SQLite thread titles, transcript sync and checking dependencies in compressed sessions. No package installation is required.
+Install Node.js 24.2.0 or later and npm. Run all commands from the repository root.
 
-### Open in a browser
-
-1. In Finder, double-click **Context Studio.command** in this checkout. You can also run `sh "Context Studio.command"` from the repository directory.
-2. Press **Return** for a preview. You can inspect history, try edits and make manual backups. Save and restore stay disabled.
-3. To write changes, stop the preview with **Control-C** in Terminal. Finish any active turns and quit ChatGPT, Codex, CLI sessions and IDE integrations using this history. Relaunch and type **EDIT**. This is an explicit offline mode. The launcher cannot verify that every client has closed.
-4. Search for a thread or expand **subagents** below a parent. Confirm the name and thread ID before editing. Choose **Tool outputs** to find file reads. **Delete entry** removes both a tool call and its result. Edit a text output to keep only the useful lines.
-5. Review **Save changes**, check the idle confirmation and save. The first save keeps the original. Use **Back up** before later edits to preserve an intermediate version. **Restore selected backup** overwrites the current version.
-6. Press **Control-C** in Terminal to stop the server before reopening Codex. Closing the browser tab alone leaves the server running.
-
-### What the editor can see
-
-The sidebar uses the saved Codex thread name. If no name is available, it falls back to the subagent label, title or opening prompt. Hover over a truncated name to see it in full.
-
-Search for **Forked** to find explicit forks or **Inherited** for other sessions that load earlier history from another thread. **Shared** marks a source that another session depends on. A fork can also be a source. The editor shows only the local records. A gold bar and lock mark protected entries. Use **Editable**, **Deletable** or **Read-only** to filter them. If only a tool call is shared, you can still edit its local text output, but deleting the pair is disabled.
-
-For paginated sessions, the editor preserves the starting record number declared by Codex. Validation covers the records stored in this file. Before a save or restore, the editor checks local and archived session headers, including compressed files. It blocks changes to records another session inherits. You can still edit later records. If validation fails, the thread header shows the reason and a line number when available.
-
-The list includes up to 250 local, uncompressed `.jsonl` sessions. It skips `.jsonl.zst` files. Subagents show their locally recorded history, which can omit inherited context. Native web searches are not individually removable. The editor cannot display the entire outgoing request or prevent Codex from injecting instructions on a future turn.
-
-For a compacted conversation, check **Compacted** and **Since compaction**. Changes to **Before compaction** generally affect the archive only. Token counts for individual entries are estimates.
-
-## Why Context Studio?
-
-Long Codex tasks accumulate messages, reasoning state, tool transactions, skill injections, images, and compaction snapshots. Context Studio turns that opaque JSONL history into a reviewable interface—with structural guardrails around every write.
-
-| Understand | Reduce | Protect |
-| --- | --- | --- |
-| See model-visible history, compaction boundaries, roles, tools, and official token usage. | Edit allowed text, remove completed whole transactions, and preview the active-context impact. | Recheck idle state, detect races, validate structure, create an immutable original backup, and replace atomically. |
-
-## Highlights
-
-- **Visual rollout explorer** — browse tasks by title, parent/child relationship, lifecycle state, and modification time.
-- **Context separated by source** — the latest replacement history, post-compaction additions, and pre-compaction source records each have their own view, followed by independent type filters.
-- **Context-aware editing** — edit user/assistant text and matched string tool outputs; structural records stay locked.
-- **Delete complete entries** including eligible reasoning records, paired tool calls and results, and pure skill fragments after the latest compaction.
-- **Save changes** updates the local history file, matching display events and the Codex transcript index for paginated sessions. Stop the editor and reopen ChatGPT or Codex to load the saved history. If the index is stale, the match is ambiguous or the transcript uses an unsupported format, Save stops and explains why.
-- **Official token calibration** — combine per-item estimates with Codex `token_count` events.
-- **Visible cache hit rates** — see official latest-request and cumulative hit rates directly in the sidebar, with cached and uncached input tokens separated.
-- **Prefix-reuse impact preview** — detect whether edits only touch the active prompt tail, and show the first changed item plus the estimated reusable local-history prefix in tokens and percent.
-- **Backup discipline** — one immutable pre-edit original, followed only by user-requested manual versions.
-- **Protect saved history** with idle checks, SHA-256 comparison, shared history checks, structural validation and atomic replacement.
-- **Light and dark themes** — responsive three-pane UI with a fast localhost browser workbench.
-- **Zero runtime dependencies** — built on Node.js standard-library APIs.
-
-## Safety model
-
-```mermaid
-flowchart LR
-    A[Open idle rollout] --> B[Parse and classify]
-    B --> C[Human reviews changes]
-    C --> D[Check hash, idle state and structure]
-    D --> E[Protect shared records]
-    E --> F[Keep original backup]
-    F --> G[Recheck and replace atomically]
+```sh
+npm ci
+npm run dev
 ```
 
-Context Studio deliberately protects:
+The first launch downloads the Electron runtime and opens the app with live updates. To run the compiled app, use `npm run build` followed by `npm start`. Build output goes to `out/`.
 
-- developer and system instructions;
-- tool schemas and dynamic tool definitions;
-- session metadata, thread IDs, ordinals, timestamps, turn context, and world state;
-- call IDs, tool names, non-string output structures, and encrypted reasoning metadata;
-- incomplete turns and stale files.
+### Develop in a browser
 
-The guarded inspect, edit, backup, and restore workflows are stable on the tested Windows setup. Codex's on-disk format can still change between Codex releases, and rollouts or backups may contain prompts, source code, credentials, local paths, and sensitive tool output.
+Run `npm run dev:browser` and open the address Vite prints, usually [127.0.0.1:5174](http://127.0.0.1:5174/). This serves the same React editor with live updates. Ctrl+C stops the preview. Use Electron to check the preload bridge, native dialogs and quit behavior.
 
-## Quick start
+**The browser preview can write to disk.** Both launch modes use `CODEX_HOME` (default `~/.codex`) and the same history checks. For an isolated development session, start with a temporary profile.
 
-### Requirements
-
-- Node.js 20 or newer
-- Windows for the currently tested path; macOS and Linux are experimental
-
-### Standalone inspection
-
-```bash
-git clone https://github.com/Austin1serb/context-studio.git
-cd context-studio
-npm test
-npm start
+```sh
+export CODEX_HOME="$(mktemp -d)"
+export CONTEXT_STUDIO_BACKUP_DIR="$CODEX_HOME/backups"
+mkdir -p "$CODEX_HOME/sessions" "$CODEX_HOME/archived_sessions"
+npm run dev:browser
 ```
 
-The server binds to `127.0.0.1` only. Preview mode supports inspection and manual backups. [Offline editing](#offline-editing) enables save and restore after you close Codex.
+The temporary profile starts empty. Use only synthetic conversations there. Keep the preview on loopback and do not forward its port.
 
-Windows launcher:
+## Edit a conversation
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start-context-studio.ps1
-```
+1. Press ⌘K to find a thread. Select a thread to reveal its subagent toggle. Hover over a thread or focus it with the keyboard to replace the timestamp with the info button. Use it to copy identifiers and the session path without switching threads.
+2. Search the context or filter by **Messages** or **Tool outputs**. Expand an entry to inspect it. Editing a matched text result preserves its tool call. Deleting the result also removes the paired call.
+3. Press ⌘S to save. Drafts stay in memory until saved. Shared records, system and developer instructions, and structural fields are protected. The worker checks for active turns, stale files and conflicting changes.
+4. Open **Settings** with ⌘, to make a manual backup or restore a version. Each save and restore preserves the previous version. Backups default to `$CODEX_HOME/context-studio/backups`. For indexed conversations, restoration also requires the corresponding transcript snapshot. Older file-only backups may lack it.
 
-macOS/Linux launcher (experimental):
+The editor lists up to 250 local, uncompressed JSONL sessions. It shows active entries from the selected segment, including compacted content and read-only entries. Earlier context may live in another thread. Archived and compressed sessions can still protect shared entries from modification.
 
-```bash
-sh ./scripts/start-context-studio.sh
-```
+Token counts are estimates. **Full history** includes inactive entries. Codex constructs each model request separately and may add instructions, tools or other context. The storage format can change between Codex releases.
 
-## What can be changed?
+## Project layout
 
-| Record | Edit text | Delete whole item | Notes |
-| --- | :---: | :---: | --- |
-| User / assistant message | ✅ | ✅ | Completed history only for deletion |
-| Matched string tool output | ✅ | ✅ | Call and output are deleted together |
-| Reasoning state | ❌ | ✅ | Completed, post-compaction item only |
-| Pure `<skill>` context | ❌ | ✅ | Whole fragment only |
-| Developer / system context | ❌ | ❌ | Permanently protected |
-| IDs, calls, schemas, world state | ❌ | ❌ | Structural context |
-
-Changes before the latest compaction update the archival log but usually do not reduce the active model input. Active budgeting follows the replacement history and post-compaction suffix.
-
-## Token and cache statistics
-
-Per-item token values are explicitly estimates. The budget panel uses the latest non-zero official input usage event when available and avoids counting pre-compaction history twice.
-
-Cache hit rate uses official rollout data:
-
-```text
-cache hit rate = cached_input_tokens / input_tokens
-```
-
-The UI reports both the latest request and cumulative session rate. Without a usable `token_count` event, it displays “unavailable” rather than inventing a value. External system prompts, tool schemas, memory, skill injection, and future Codex transformations cannot be reconstructed exactly from rollout text alone.
-
-The prefix-reuse preview compares replacement history and the post-compaction suffix in their actual model order. Editing the final item or deleting a contiguous tail reports “tail only”; retaining old items after the first change reports a broken middle prefix. This is a conservative local estimate, not proof that a server-side cache entry still exists, and it excludes context injected outside the JSONL.
-
-## Backups
-
-- The first save keeps the original for that session file. Indexed sessions also save a copy of that segment’s transcript rows. A file-only backup from an older version cannot restore an indexed chat. The first synced save keeps a new restorable version alongside it.
-- Later saves do **not** create automatic backup versions.
-- Manual backup creates an explicit version.
-- Restore does not create another backup automatically.
-- `CONTEXT_STUDIO_BACKUP_DIR` can move backups to a separately protected directory.
-
-## Offline editing
-
-Quit Codex and all clients using its history before enabling saves and restores. Keep them closed until you stop the server.
-
-```bash
-CONTEXT_STUDIO_ALLOW_DIRECT_WRITE=1 npm start
-```
-
-PowerShell:
-
-```powershell
-$env:CONTEXT_STUDIO_ALLOW_DIRECT_WRITE = "1"
-npm start
-```
-
-Never expose the HTTP server or a Codex session directory to a LAN or the public internet.
-
-## Architecture
-
-```text
-public/                 Browser UI
-server.mjs              Standalone localhost server
-lib/rollout.mjs         Parser, classifier, token accounting, serializer
-lib/transcript.mjs      Local Codex transcript synchronization
-lib/backups.mjs         Immutable original and manual versions
-lib/discovery.mjs       Task discovery and lifecycle checks
-test/                   Synthetic rollout safety tests
-```
-
-## Platform support
-
-| Platform | Status |
+| Path | Responsibility |
 | --- | --- |
-| Windows | Primary and tested |
-| macOS | Experimental; community testing welcome |
-| Linux | Experimental; community testing welcome |
+| [src/main](src/main/) | Electron window, sender checks and request validation |
+| [src/main/history](src/main/history/) | Node worker, session discovery, JSONL edits, transcript sync and backups |
+| [src/preload](src/preload/) | Named methods exposed to the sandboxed renderer through `window.studio` |
+| [src/renderer](src/renderer/) | React editor, components and local Geist styles |
+| [src/shared](src/shared/) | Studio methods and request and response types |
+| [scripts/dev-browser.ts](scripts/dev-browser.ts) | Development-only Vite bridge to the history worker |
+| [tests](tests/) | Unit, integration and desktop UI checks |
 
-## Project status
+Electron sends requests through IPC. Browser development sends them to `POST /api/studio` on the Vite server. Both use the same history worker. The desktop app runs without an HTTP API.
 
-Context Studio is in beta. Its guarded inspect, edit, backup, restore, token-budget, and browser-workbench workflows are stable on the tested Windows setup. You can inspect existing forks and edit eligible local entries. Create new forks in Codex.
+In development, open the book icon beside Settings to inspect **Design system** examples, including transitions. The [Geist guide](.agents/skills/geist/SKILL.md) covers shared controls, themes and visual checks.
 
-Planned work:
+## Verification
 
-- dedicated memory classification and visibility;
-- macOS/Linux integration testing;
-- richer token-history visualization;
-- fixtures for future Codex rollout-format changes.
+| Command | Coverage |
+| --- | --- |
+| `npm test` | Unit tests and browser bridge |
+| `npm run test:desktop` | Type checks, production build and isolated Electron UI tests |
+| `npm run check` | Biome, `npm test` and desktop checks |
+| `npm run test:codex` | Disposable conversations through both the browser bridge and Electron preload |
 
-## Development
+The [Codex scenarios](wiki/pages/codex-tests.md) require the CLI bundled with ChatGPT for Mac. They use a local mock model and need no credentials. Run one host with `npm run test:codex:browser` or `npm run test:codex:electron`.
 
-```bash
-npm test
-```
+See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). Never share real session files, backups or unredacted logs.
 
-Tests use temporary synthetic rollouts and must never target a real Codex session directory.
-
-## Contributing
-
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please report vulnerabilities through the private process in [SECURITY.md](SECURITY.md), and never attach a real rollout or unredacted log to a public issue.
-
-## License
-
-[MIT](LICENSE) © 2026 [Wenhao He](https://github.com/WenhaoHe02)
+Based on [WenhaoHe02/context-studio](https://github.com/WenhaoHe02/context-studio). [MIT](LICENSE) © 2026 [Wenhao He](https://github.com/WenhaoHe02).

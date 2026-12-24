@@ -1,54 +1,47 @@
 ---
-summary: "Launch Electron, its live React browser preview, or the reference server. Diagnose preview and offline editing and isolate the Codex home."
+summary: "Launch Electron or its Vite browser preview. Trace requests to the shared history worker and isolate the Codex home."
 paths:
-  - Context Studio.command
-  - server.mjs
-  - public/app.js
-  - lib/home.mjs
-  - lib/studio.mjs
-  - packages/electron/src/main/
-  - packages/electron/src/preload/
-  - packages/electron/src/shared/
-  - packages/electron/scripts/dev-browser.mjs
-  - packages/electron/src/renderer/browser.ts
+  - package.json
+  - electron.vite.config.ts
+  - src/main/index.ts
+  - src/main/validate.ts
+  - src/main/history-client.ts
+  - src/main/history/worker.ts
+  - src/main/history/home.mjs
+  - src/main/history/studio.mjs
+  - src/preload/
+  - src/shared/
+  - scripts/dev-browser.ts
+  - src/renderer/main.tsx
+  - src/renderer/browser.ts
 ---
 
 # Desktop and browser launch modes
 
+Run npm commands at the repo root. See [setup](../../README.md). Use Node 24.2+ for native TypeScript execution, SQLite and Zstandard support.
+
 ## Electron
 
-See [desktop setup](../../packages/electron/README.md). The renderer calls named preload methods. The main process checks the window, frame, URL and payload. The [history worker](../../packages/electron/src/main/history.ts) runs synchronous operations. [Studio checks](../../lib/studio.mjs) restrict paths to session files and check for running clients before saving or restoring the default macOS home. There is no editing mode switch. Close other clients first, especially for custom homes where the process check does not apply.
+`npm run dev` runs Electron with Vite. `npm run build` writes the main process, history worker, preload and renderer to `out/`. `npm start` launches that build.
 
-## Live React preview
+The [preload](../../src/preload/index.ts) exposes only named [Studio methods](../../src/shared/bridge.ts) on `window.studio`. The [main process](../../src/main/index.ts) checks the sending window, frame, URL and arguments. Test native close and quit handling in Electron.
 
-From `packages/electron`, run `npm run dev:browser` and use the URL printed by Vite. The [launcher](../../packages/electron/scripts/dev-browser.mjs) runs the existing server in a worker on a free loopback port and proxies `/api/` to it. In browser development mode only, [the HTTP adapter](../../packages/electron/src/renderer/browser.ts) supplies the renderer's `window.studio` methods. This worker uses the same checks and versioning as Electron and requires the Studio header on POST requests. Verify native behavior separately in Electron.
+## Browser development
 
-## Browser reference
+`npm run dev:browser` starts [Vite](../../scripts/dev-browser.ts) on 127.0.0.1 at port 5174 or the next available port. Only [browser development mode](../../src/renderer/main.tsx) loads the [HTTP adapter](../../src/renderer/browser.ts). It sends the same request objects to Vite via `POST /api/studio` with `X-Context-Studio: 1`. Keep CORS disabled and the listener on loopback. Stop Vite with Ctrl+C. Restart it after changing the worker or middleware.
 
-[Context Studio.command](../../Context%20Studio.command) starts [server.mjs](../../server.mjs) on a free loopback port. Return forces preview. Typing `EDIT` explicitly enables offline writes. With `npm start`, the server reads `CONTEXT_STUDIO_ALLOW_DIRECT_WRITE` once at startup and defaults to preview. Closing the browser leaves that process running.
+## History and write access
 
-- Preview allows inspection, draft edits and manual backups. The server rejects save and restore with `PREVIEW_ONLY`, even if a client bypasses the buttons.
-- Offline editing requires closing every Codex client first. The launcher cannot verify that step. A running client can retain the old conversation in memory. Stop the editor before reopening Codex.
-- If actions are unavailable, check `/api/config`, then `updateDirtyState` and `updateRestoreState` in [app.js](../../public/app.js). See [persistence](writes/persistence.md) for backend checks.
-
-The server listens on 127.0.0.1 and accepts requests regardless of Host or Origin. POST bodies are parsed as JSON. The page omits CSP so Codex can inject its annotation styles. Rollout path validation accepts regular JSONL files. A custom discovery root only changes listing scope.
+Both hosts use the [validator](../../src/main/validate.ts), [worker client](../../src/main/history-client.ts) and [history worker](../../src/main/history/worker.ts). The worker resolves paths inside the current sessions directory. Both hosts can save and restore. [Studio checks](../../src/main/history/studio.mjs) look for known running clients on the default macOS home. Close other clients first, especially with custom homes where the process check does not apply. See [write checks](writes/persistence.md).
 
 ## Reproduce in isolation
 
-For real conversations with a mock model, run [the bundled Codex test](codex-tests.md). The setup below uses synthetic files.
-
-[Home resolution](../../lib/home.mjs) uses `CODEX_HOME` or the user's Codex directory. Use Node 24 for built-in SQLite and Zstandard support. Missing SQLite can silently change [sidebar titles](history/discovery.md). Missing decompression can block shared history checks.
-
-Run in a temporary shell from the checkout.
+[Home resolution](../../src/main/history/home.mjs) uses `CODEX_HOME` or the user's Codex directory. Use [synthetic records](../../tests/unit/history-and-titles.test.mjs) in a temporary shell or run [disposable Codex conversations](codex-tests.md).
 
 ```sh
 fixture=$(mktemp -d)
 mkdir -p "$fixture/sessions" "$fixture/archived_sessions"
 export CODEX_HOME="$fixture"
 export CONTEXT_STUDIO_BACKUP_DIR="$fixture/backups"
-export CONTEXT_STUDIO_ALLOW_DIRECT_WRITE=0 CONTEXT_STUDIO_PORT=0
-npm test
-npm start
+npm run dev:browser
 ```
-
-Use synthetic records from [history tests](../../test/history-and-titles.test.mjs). Stop the server before leaving the fixture. The [server tests](../../test/server.test.mjs) launch both modes on disposable sessions. Follow [security guidance](../../SECURITY.md) for handling reports.

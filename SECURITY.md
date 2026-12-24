@@ -1,22 +1,17 @@
-# Security Policy
+# Security policy
 
-## Scope
-
-Security-sensitive areas include rollout path validation, local HTTP access, offline saves and restores, backup confidentiality, symlink/path traversal, race detection, and structural validation.
+Context Studio reads and modifies local Codex history. Sensitive areas include Electron IPC, the development-only Vite bridge, session path and symlink checks, backup confidentiality, concurrent writes and transcript integrity.
 
 ## Reporting a vulnerability
 
-Do not publish an exploit, real rollout, backup, session database, access token, subscription URL, or unredacted log in a public issue. Use the repository host's private security-advisory feature when available. If no private channel is configured, ask the maintainers for a private contact channel without including sensitive details.
+Use the repository host’s private security advisory feature when available. Otherwise, ask the maintainers for a private contact channel without including sensitive details.
 
-Include a minimal reproduction using synthetic data, affected versions/platforms, impact, and any proposed mitigation. Remove usernames, absolute paths, task IDs, prompt text, source code, credentials, and proxy configuration.
+Provide a minimal reproduction with synthetic data, affected versions, impact and any proposed mitigation. Never post an exploit, real session file, backup, database, access token, subscription URL or unredacted log in a public issue. Remove usernames, absolute paths, identifiers, prompts, private code, credentials and proxy settings.
 
 ## Operational guidance
 
-- Bind only to loopback; never reverse-proxy Context Studio to a LAN or the internet.
-- Keep Codex session and backup directories readable only by the local user.
-- Fully close Codex before enabling `CONTEXT_STUDIO_ALLOW_DIRECT_WRITE=1`.
-- Keep Codex and other clients closed until you stop the editing server.
-- Treat all rollout text and tool output as untrusted display content and all rollout paths as untrusted input.
-- Keep an independent backup before testing a new release.
-
-Because Codex's rollout format can change without notice, compatibility failures are possible even when no security boundary was intentionally changed.
+- Keep the Vite preview on loopback. It can write to the same files as Electron. Never expose it through a proxy, a tunnel or port forwarding.
+- Finish active turns and close all clients using the target history before saving or restoring. A custom `CODEX_HOME` can be shared with clients the worker cannot detect.
+- Restrict access to session files and backups to the local user. Keep an independent backup before testing a new version. Codex can change its storage format without notice.
+- Treat every path, message and tool result as untrusted input. Keep context isolation and sandboxing enabled, Node integration disabled, and the preload API limited to named operations.
+- Validate senders and request arguments in the backend. Keep filesystem access in the history worker and preserve active-turn, shared-history and conflict checks across both transports.

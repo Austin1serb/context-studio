@@ -1,6 +1,6 @@
 # Geist foundations
 
-The CSS files under [renderer/ui](../../../../packages/electron/src/renderer/ui/) hold the implementation. This note distinguishes observed values from local design decisions.
+The CSS files under [renderer/ui](../../../../src/renderer/ui/) hold the implementation. This note distinguishes observed values from local design decisions.
 
 ## Evidence
 
